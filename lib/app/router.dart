@@ -30,6 +30,7 @@ import '../features/permission/domain/permission_snapshot.dart';
 import '../features/permission/presentation/onboarding_screen.dart';
 import '../features/permission/presentation/permission_controller.dart';
 import '../features/permission/presentation/reliability_prompt_provider.dart';
+import '../features/places/data/place_routine_providers.dart';
 import '../features/places/domain/alert_place.dart';
 import '../features/places/presentation/place_form_screen.dart';
 import '../features/places/presentation/place_map_home_screen.dart';

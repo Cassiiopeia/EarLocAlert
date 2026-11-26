@@ -1250,6 +1250,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backupImportNone => '読み込める新しい場所がありません';
 
   @override
+  String backupImportBodyWithRoutines(int count, int routines, int existing) {
+    return 'ファイルに $count か所の場所と $routines 件のルーティンが見つかりました。現在の登録は $existing か所です。すでにある場所はスキップし、同じ名前のルーティンは場所をまとめます。';
+  }
+
+  @override
+  String backupImportResultWithRoutines(int added, int routines, int skipped) {
+    return '$added か所とルーティン $routines 件を読み込みました。スキップ $skipped か所';
+  }
+
+  @override
+  String backupReplaceBodyWithRoutines(int existing) {
+    return '現在登録されている $existing か所とルーティンが削除され、ファイルの内容に置き換わります。元に戻せません。';
+  }
+
+  @override
   String get backupImportInvalid => 'このアプリで書き出した場所ファイルではありません';
 
   @override
@@ -1703,6 +1718,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routineManage => '管理';
+
+  @override
+  String get routineHomeHint => '場所をまとめて一度にオン・オフ';
 
   @override
   String get routineNoPlaces => '場所なし';

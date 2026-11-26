@@ -436,6 +436,42 @@
     }
   },
   "backupImportNone": "没有可导入的新地点",
+  "backupImportBodyWithRoutines": "文件中找到 {count} 个地点和 {routines} 个例程，当前已登记 {existing} 个地点。已有的地点将被跳过，同名例程会合并地点。",
+  "@backupImportBodyWithRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "routines": {
+        "type": "int"
+      },
+      "existing": {
+        "type": "int"
+      }
+    }
+  },
+  "backupImportResultWithRoutines": "已导入 {added} 个地点和 {routines} 个例程，跳过 {skipped} 个",
+  "@backupImportResultWithRoutines": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "routines": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReplaceBodyWithRoutines": "当前已登记的 {existing} 个地点和例程将被删除，并替换为文件中的内容。此操作无法撤销。",
+  "@backupReplaceBodyWithRoutines": {
+    "placeholders": {
+      "existing": {
+        "type": "int"
+      }
+    }
+  },
   "backupImportInvalid": "这不是由本应用导出的地点文件",
   "backupImportNewer": "该文件由更新版本的应用创建。请更新应用后重试",
   "backupImportReadFailed": "无法读取文件",
@@ -577,6 +613,7 @@
   "routineDescription": "把一起使用的地点（如通勤路线）分成一组，就能在主屏幕一次开启或关闭。",
   "routineAdd": "新建例程",
   "routineManage": "管理",
+  "routineHomeHint": "把地点分成一组，一次开关",
   "routineNoPlaces": "无地点",
   "routinePlaceCount": "{count} 个地点",
   "routineExclusiveShort": "关闭其他",

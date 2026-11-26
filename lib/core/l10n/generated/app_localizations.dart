@@ -2388,6 +2388,24 @@ abstract class AppLocalizations {
   /// **'불러올 새 장소가 없습니다'**
   String get backupImportNone;
 
+  /// No description provided for @backupImportBodyWithRoutines.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일에서 장소 {count}곳과 루틴 {routines}개를 찾았습니다. 지금 등록된 장소는 {existing}곳입니다. 이미 있는 장소는 건너뛰고, 같은 이름의 루틴은 장소를 합칩니다.'**
+  String backupImportBodyWithRoutines(int count, int routines, int existing);
+
+  /// No description provided for @backupImportResultWithRoutines.
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 {added}곳, 루틴 {routines}개를 불러왔습니다. 건너뜀 {skipped}곳'**
+  String backupImportResultWithRoutines(int added, int routines, int skipped);
+
+  /// No description provided for @backupReplaceBodyWithRoutines.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 등록된 장소 {existing}곳과 루틴이 지워지고 파일의 내용으로 바뀝니다. 되돌릴 수 없습니다.'**
+  String backupReplaceBodyWithRoutines(int existing);
+
   /// No description provided for @backupImportInvalid.
   ///
   /// In ko, this message translates to:
@@ -3233,6 +3251,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'루틴 관리'**
   String get routineManage;
+
+  /// No description provided for @routineHomeHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'장소를 묶어 한 번에 켜고 꺼요'**
+  String get routineHomeHint;
 
   /// No description provided for @routineNoPlaces.
   ///

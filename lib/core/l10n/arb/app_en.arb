@@ -436,6 +436,42 @@
     }
   },
   "backupImportNone": "There are no new places to import",
+  "backupImportBodyWithRoutines": "Found {count} places and {routines} routines in the file. You have {existing} places now. Places you already have are skipped, and routines with the same name are merged.",
+  "@backupImportBodyWithRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "routines": {
+        "type": "int"
+      },
+      "existing": {
+        "type": "int"
+      }
+    }
+  },
+  "backupImportResultWithRoutines": "Imported {added} places and {routines} routines. Skipped {skipped}",
+  "@backupImportResultWithRoutines": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "routines": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReplaceBodyWithRoutines": "Your {existing} current places and your routines will be deleted and replaced with the file's contents. This cannot be undone.",
+  "@backupReplaceBodyWithRoutines": {
+    "placeholders": {
+      "existing": {
+        "type": "int"
+      }
+    }
+  },
   "backupImportInvalid": "This is not a places file exported from this app",
   "backupImportNewer": "This file was made by a newer version of the app. Update the app and try again",
   "backupImportReadFailed": "Could not read the file",
@@ -577,6 +613,7 @@
   "routineDescription": "Group places you use together, like your commute, and turn them on or off at once from the home screen.",
   "routineAdd": "New routine",
   "routineManage": "Manage",
+  "routineHomeHint": "Group places and switch them together",
   "routineNoPlaces": "No places",
   "routinePlaceCount": "{count} places",
   "routineExclusiveShort": "Turns others off",

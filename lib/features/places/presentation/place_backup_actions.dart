@@ -9,8 +9,11 @@ import '../../../core/diagnostics/diagnostics.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/text/two_digits.dart';
 import '../../../core/ui/feedback/app_feedback.dart';
+import '../domain/alert_place.dart';
 import '../domain/place_backup.dart';
 import '../domain/place_repository.dart';
+import '../domain/place_routine.dart';
+import '../domain/place_routine_backup.dart';
 
 /// 장소 내보내기 (이슈 #256) — JSON 파일을 만들어 공유 시트로 넘긴다
 ///
@@ -19,6 +22,9 @@ import '../domain/place_repository.dart';
 Future<void> exportPlacesBackup(
   BuildContext context, {
   required PlaceRepository repository,
+
+  /// 루틴도 같은 파일에 담음 (#394)
+  required PlaceRoutineRepository routineRepository,
   required String appVersion,
 }) async {
   final l10n = context.l10n;
@@ -44,6 +50,7 @@ Future<void> exportPlacesBackup(
     final now = DateTime.now();
     final export = PlaceBackup.encode(
       places,
+      routines: await routineRepository.findAll(),
       now: now.toUtc(),
       appVersion: appVersion,
     );
@@ -67,6 +74,7 @@ Future<void> exportPlacesBackup(
     Diagnostics.log(
       'backup',
       'export shared places=${export.placeCount} '
+          'routines=${export.routineCount} '
           'customSounds=${export.customSoundCount} '
           'status=${result.status.name}',
     );
@@ -84,6 +92,9 @@ Future<void> exportPlacesBackup(
 Future<void> importPlacesBackup(
   BuildContext context, {
   required PlaceRepository repository,
+
+  /// 파일의 루틴을 기존 루틴과 합침 (#394)
+  required PlaceRoutineRepository routineRepository,
 
   /// 등록 상한 — `FeatureAccess.placeLimit` (#294)
   required int maxPlaces,
@@ -129,12 +140,19 @@ Future<void> importPlacesBackup(
     return;
   }
 
+  final routineSection = decoded.routineSection;
   final existing = await repository.findAll();
   if (!context.mounted) return;
   final choice = await showChoiceDialog<_ImportChoice>(
     context,
     title: l10n.backupImportTitle,
-    body: l10n.backupImportBody(decoded.places.length, existing.length),
+    body: routineSection.routines.isEmpty
+        ? l10n.backupImportBody(decoded.places.length, existing.length)
+        : l10n.backupImportBodyWithRoutines(
+            decoded.places.length,
+            routineSection.routines.length,
+            existing.length,
+          ),
     choices: [
       AppDialogChoice(label: l10n.backupCancel),
       if (existing.isNotEmpty)
@@ -155,7 +173,10 @@ Future<void> importPlacesBackup(
     final confirmed = await showConfirmDialog(
       context,
       title: l10n.backupReplaceTitle,
-      body: l10n.backupReplaceBody(existing.length),
+      // 파일에 루틴 영역이 있으면 루틴도 바뀜 (#394)
+      body: routineSection.hasSection
+          ? l10n.backupReplaceBodyWithRoutines(existing.length)
+          : l10n.backupReplaceBody(existing.length),
       cancelLabel: l10n.backupCancel,
       confirmLabel: l10n.backupReplaceConfirm,
     );
@@ -180,6 +201,13 @@ Future<void> importPlacesBackup(
     for (final place in plan.toAdd) {
       await repository.save(place);
     }
+    final routinePlan = await _importRoutines(
+      routineRepository: routineRepository,
+      routineSection: routineSection,
+      placePlan: plan,
+      existingPlaces: existing,
+      replace: replace,
+    );
     final skipped =
         plan.duplicateCount + plan.overLimitCount + decoded.invalidCount;
     Diagnostics.log(
@@ -190,15 +218,55 @@ Future<void> importPlacesBackup(
           'removed=${replace ? existing.length : 0}',
     );
     if (!context.mounted) return;
-    context.showToast(
-      plan.toAdd.isEmpty
-          ? l10n.backupImportNone
-          : l10n.backupImportResult(plan.toAdd.length, skipped),
-    );
+    final importedRoutineCount = routinePlan.importedCount;
+    context.showToast(switch ((plan.toAdd.isEmpty, importedRoutineCount)) {
+      (true, 0) => l10n.backupImportNone,
+      (_, 0) => l10n.backupImportResult(plan.toAdd.length, skipped),
+      _ => l10n.backupImportResultWithRoutines(
+        plan.toAdd.length,
+        importedRoutineCount,
+        skipped,
+      ),
+    });
   } on Object catch (error) {
     Diagnostics.log('backup', 'import failed error=$error');
     if (context.mounted) context.showToast(l10n.backupImportReadFailed);
   }
+}
+
+/// 루틴 불러오기 (#394): 계획 > 삭제(모두 바꾸기) > 저장 > 기록
+Future<PlaceRoutineImportPlan> _importRoutines({
+  required PlaceRoutineRepository routineRepository,
+  required PlaceRoutineSectionDecoded routineSection,
+  required PlaceImportPlan placePlan,
+  required List<AlertPlace> existingPlaces,
+  required bool replace,
+}) async {
+  final routinePlan = PlaceRoutineBackup.plan(
+    existingRoutines: await routineRepository.findAll(),
+    incomingRoutines: routineSection.routines,
+    hasRoutineSection: routineSection.hasSection,
+    replace: replace,
+    finalPlaceIdByIncomingId: placePlan.finalPlaceIdByIncomingId,
+    existingPlaces: existingPlaces,
+    addedPlaces: placePlan.toAdd,
+  );
+  for (final routineId in routinePlan.toDeleteIds) {
+    await routineRepository.delete(routineId);
+  }
+  for (final routine in routinePlan.toSave) {
+    await routineRepository.save(routine);
+  }
+  Diagnostics.log(
+    'backup',
+    'import routines section=${routineSection.hasSection} '
+        'added=${routinePlan.addedCount} merged=${routinePlan.mergedCount} '
+        'skipped=${routinePlan.skippedCount} '
+        'invalid=${routineSection.invalidCount} '
+        'removed=${routinePlan.toDeleteIds.length} '
+        'relinked=${routinePlan.relinkedCount}',
+  );
+  return routinePlan;
 }
 
 enum _ImportChoice { add, replace }

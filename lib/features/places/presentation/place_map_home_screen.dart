@@ -67,6 +67,8 @@ class PlaceMapHomeScreen extends ConsumerStatefulWidget {
     this.onUnlockPro,
     this.unlockNudgeAlertCount,
     this.onManageRoutines,
+    this.onAddRoutine,
+    this.routineAddLockedBadge,
     required this.locationService,
     super.key,
   });
@@ -137,8 +139,14 @@ class PlaceMapHomeScreen extends ConsumerStatefulWidget {
   /// 잠금 안내를 "벌써 N번 울렸어요"로 바꿀 알림 횟수 (#366). null = 기본 문구
   final int? unlockNudgeAlertCount;
 
-  /// 루틴 관리 화면 (#315). 루틴 칩 줄 끝의 관리 칩
+  /// 루틴 관리 화면 (#315). 루틴 칩 줄 오른쪽의 관리 버튼
   final VoidCallback? onManageRoutines;
+
+  /// 루틴 칩 줄의 추가 칩 (#394). 프로면 만들기 화면, 무료면 프로 안내
+  final VoidCallback? onAddRoutine;
+
+  /// 루틴 만들기가 잠겼을 때 추가 칩에 붙일 표시 (#394). 등급 UI 는 app 계층이 넣음
+  final Widget? routineAddLockedBadge;
 
   @override
   ConsumerState<PlaceMapHomeScreen> createState() => _PlaceMapHomeScreenState();
@@ -378,6 +386,8 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
                       : null,
                   unlockNudgeAlertCount: widget.unlockNudgeAlertCount,
                   onManageRoutines: widget.onManageRoutines,
+                  onAddRoutine: widget.onAddRoutine,
+                  routineAddLockedBadge: widget.routineAddLockedBadge,
                 ),
               ),
             ),

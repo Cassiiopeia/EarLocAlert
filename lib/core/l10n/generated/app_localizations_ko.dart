@@ -1254,6 +1254,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backupImportNone => '불러올 새 장소가 없습니다';
 
   @override
+  String backupImportBodyWithRoutines(int count, int routines, int existing) {
+    return '파일에서 장소 $count곳과 루틴 $routines개를 찾았습니다. 지금 등록된 장소는 $existing곳입니다. 이미 있는 장소는 건너뛰고, 같은 이름의 루틴은 장소를 합칩니다.';
+  }
+
+  @override
+  String backupImportResultWithRoutines(int added, int routines, int skipped) {
+    return '장소 $added곳, 루틴 $routines개를 불러왔습니다. 건너뜀 $skipped곳';
+  }
+
+  @override
+  String backupReplaceBodyWithRoutines(int existing) {
+    return '지금 등록된 장소 $existing곳과 루틴이 지워지고 파일의 내용으로 바뀝니다. 되돌릴 수 없습니다.';
+  }
+
+  @override
   String get backupImportInvalid => '이 앱에서 내보낸 장소 파일이 아닙니다';
 
   @override
@@ -1707,6 +1722,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get routineManage => '루틴 관리';
+
+  @override
+  String get routineHomeHint => '장소를 묶어 한 번에 켜고 꺼요';
 
   @override
   String get routineNoPlaces => '장소 없음';

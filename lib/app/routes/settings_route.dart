@@ -205,11 +205,13 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
       onExportPlaces: () => exportPlacesBackup(
         context,
         repository: ref.read(placeRepositoryProvider),
+        routineRepository: ref.read(placeRoutineRepositoryProvider),
         appVersion: ref.read(appVersionProvider).valueOrNull ?? '-',
       ),
       onImportPlaces: () => importPlacesBackup(
         context,
         repository: ref.read(placeRepositoryProvider),
+        routineRepository: ref.read(placeRoutineRepositoryProvider),
         maxPlaces: ref.read(featureAccessControllerProvider).placeLimit,
       ),
       // 자동 백업 (#314) — 수동 백업과 같은 잠금 묶음

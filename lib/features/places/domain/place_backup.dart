@@ -8,6 +8,8 @@ import '../../../core/domain/vibration_pattern.dart';
 import '../../../core/domain/id_generator.dart';
 import '../../../core/entitlement/place_limits.dart';
 import 'alert_place.dart';
+import 'place_routine.dart';
+import 'place_routine_backup.dart';
 import 'place_validator.dart';
 
 /// 장소 내보내기·불러오기 파일 (이슈 #256)
@@ -25,6 +27,12 @@ abstract final class PlaceBackup {
   /// 지금 쓰고 읽는 모양의 버전
   static const schemaVersion = 1;
 
+  // 장소 항목의 파일 안 키 필드와 값 접두사 (p1, p2 …). 루틴이 이 키로 장소를 가리킴 (#394)
+  static const _placeKeyField = 'key';
+  static const _placeKeyPrefix = 'p';
+  // 루틴 영역 필드. 없으면 #394 이전 파일
+  static const _routinesField = 'routines';
+
   /// [places] 를 파일 내용으로 만든다.
   ///
   /// **id·createdAt 은 넣지 않는다.** 불러올 때 새로 만든다 — 같은 파일을
@@ -32,16 +40,23 @@ abstract final class PlaceBackup {
   ///
   /// 사용자가 등록한 음원(`custom:`)은 파일에 담지 못한다. 가리키는 음원이
   /// 다른 기기에는 없어 알림이 조용해질 수 있으므로 기본음으로 바꿔 적는다.
+  ///
+  /// 루틴(#394)은 장소마다 붙인 파일 안 키로 장소를 가리킨다. 옛 앱은 `key` 와
+  /// `routines` 를 모르는 필드로 건너뛰고 장소를 그대로 읽는다.
   static PlaceBackupExport encode(
     List<AlertPlace> places, {
     required DateTime now,
+    List<PlaceRoutine> routines = const [],
     String? appVersion,
   }) {
     var customSounds = 0;
     final items = <Map<String, Object?>>[];
+    final keyByPlaceId = <String, String>{};
     for (final place in places) {
       if (place.sound is CustomSoundRef) customSounds++;
-      items.add(encodePlace(place));
+      final key = '$_placeKeyPrefix${items.length + 1}';
+      keyByPlaceId[place.id] = key;
+      items.add({_placeKeyField: key, ...encodePlace(place)});
     }
 
     final json = const JsonEncoder.withIndent('  ').convert({
@@ -50,10 +65,15 @@ abstract final class PlaceBackup {
       'exportedAt': now.toUtc().toIso8601String(),
       if (appVersion != null) 'appVersion': appVersion,
       'places': items,
+      _routinesField: PlaceRoutineBackup.encodeSection(
+        routines,
+        keyByPlaceId: keyByPlaceId,
+      ),
     });
     return PlaceBackupExport(
       json: json,
       placeCount: places.length,
+      routineCount: routines.length,
       customSoundCount: customSounds,
     );
   }
@@ -112,6 +132,7 @@ abstract final class PlaceBackup {
     }
 
     final places = <AlertPlace>[];
+    final placeIdByKey = <String, String>{};
     var invalid = 0;
     for (final item in list) {
       final place = decodePlace(
@@ -121,11 +142,21 @@ abstract final class PlaceBackup {
       );
       if (place == null) {
         invalid++;
-      } else {
-        places.add(place);
+        continue;
       }
+      places.add(place);
+      final key = item is Map<String, Object?> ? item[_placeKeyField] : null;
+      if (key is String) placeIdByKey[key] = place.id;
     }
-    return PlaceBackupDecoded._(places: places, invalidCount: invalid);
+    return PlaceBackupDecoded._(
+      places: places,
+      invalidCount: invalid,
+      routineSection: PlaceRoutineBackup.decodeSection(
+        root[_routinesField],
+        placeIdByKey: placeIdByKey,
+        now: now,
+      ),
+    );
   }
 
   /// 장소 하나를 읽는다. 검증을 통과하지 못하면 null — 좌표가 범위 밖이거나
@@ -236,11 +267,14 @@ abstract final class PlaceBackup {
     final base = replace ? const <AlertPlace>[] : existing;
     final seen = [...base];
     final toAdd = <AlertPlace>[];
+    final finalPlaceIdByIncomingId = <String, String>{};
     var duplicates = 0;
     var overLimit = 0;
     for (final place in incoming) {
-      if (seen.any((other) => _isSamePlace(other, place))) {
+      final samePlace = _findSamePlace(seen, place);
+      if (samePlace != null) {
         duplicates++;
+        finalPlaceIdByIncomingId[place.id] = samePlace.id;
         continue;
       }
       if (seen.length >= maxPlaces) {
@@ -249,17 +283,26 @@ abstract final class PlaceBackup {
       }
       seen.add(place);
       toAdd.add(place);
+      finalPlaceIdByIncomingId[place.id] = place.id;
     }
     return PlaceImportPlan(
       toAdd: toAdd,
       duplicateCount: duplicates,
       overLimitCount: overLimit,
+      finalPlaceIdByIncomingId: finalPlaceIdByIncomingId,
     );
+  }
+
+  static AlertPlace? _findSamePlace(List<AlertPlace> places, AlertPlace place) {
+    for (final other in places) {
+      if (isSamePlace(other, place)) return other;
+    }
+    return null;
   }
 
   /// 이름이 같고 좌표가 1m 안쪽이면 같은 장소로 본다.
   /// 같은 파일을 두 번 불러와도 장소가 두 배가 되지 않게 한다
-  static bool _isSamePlace(AlertPlace a, AlertPlace b) {
+  static bool isSamePlace(AlertPlace a, AlertPlace b) {
     if (a.name.trim().toLowerCase() != b.name.trim().toLowerCase()) {
       return false;
     }
@@ -278,11 +321,15 @@ class PlaceBackupExport {
   const PlaceBackupExport({
     required this.json,
     required this.placeCount,
+    required this.routineCount,
     required this.customSoundCount,
   });
 
   final String json;
   final int placeCount;
+
+  /// 함께 담은 루틴 수 (#394)
+  final int routineCount;
 
   /// 사용자 음원이라 기본음으로 바꿔 적은 장소 수
   final int customSoundCount;
@@ -300,12 +347,20 @@ enum PlaceBackupError {
 }
 
 class PlaceBackupDecoded {
-  const PlaceBackupDecoded._({required this.places, required this.invalidCount})
-    : error = null;
+  const PlaceBackupDecoded._({
+    required this.places,
+    required this.invalidCount,
+    required this.routineSection,
+  }) : error = null;
 
   const PlaceBackupDecoded.failure(PlaceBackupError this.error)
     : places = const [],
-      invalidCount = 0;
+      invalidCount = 0,
+      routineSection = const PlaceRoutineSectionDecoded(
+        routines: [],
+        invalidCount: 0,
+        hasSection: false,
+      );
 
   final PlaceBackupError? error;
 
@@ -314,6 +369,9 @@ class PlaceBackupDecoded {
 
   /// 검증을 통과하지 못해 건너뛴 항목 수
   final int invalidCount;
+
+  /// 파일의 루틴 영역 (#394). 루틴의 장소 id 는 [places] 의 새 id
+  final PlaceRoutineSectionDecoded routineSection;
 }
 
 class PlaceImportPlan {
@@ -321,9 +379,15 @@ class PlaceImportPlan {
     required this.toAdd,
     required this.duplicateCount,
     required this.overLimitCount,
+    required this.finalPlaceIdByIncomingId,
   });
 
   final List<AlertPlace> toAdd;
+
+  /// 불러온 장소 id > 최종 장소 id (#394, 루틴 참조를 푸는 표)
+  ///
+  /// 추가한 장소는 자기 id, 이미 있어 건너뛴 장소는 그 기존 장소 id, 상한에 걸린 장소는 없음
+  final Map<String, String> finalPlaceIdByIncomingId;
 
   /// 같은 장소가 이미 있어 건너뛴 수
   final int duplicateCount;

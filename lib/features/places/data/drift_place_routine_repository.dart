@@ -13,11 +13,17 @@ class DriftPlaceRoutineRepository implements PlaceRoutineRepository {
   final AppDatabase _db;
 
   @override
-  Stream<List<PlaceRoutine>> watchAll() {
-    final query = _db.select(_db.placeRoutines)
-      ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]);
-    return query.watch().map((rows) => rows.map(_toDomain).toList());
-  }
+  Stream<List<PlaceRoutine>> watchAll() =>
+      _selectByCreation().watch().map((rows) => rows.map(_toDomain).toList());
+
+  @override
+  Future<List<PlaceRoutine>> findAll() async =>
+      (await _selectByCreation().get()).map(_toDomain).toList();
+
+  SimpleSelectStatement<$PlaceRoutinesTable, PlaceRoutineRow>
+  _selectByCreation() =>
+      _db.select(_db.placeRoutines)
+        ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]);
 
   @override
   Future<void> save(PlaceRoutine routine) async {

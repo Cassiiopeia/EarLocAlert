@@ -1,10 +1,13 @@
 import 'dart:convert';
 
 import 'alert_place.dart';
+import 'cloud_sync_merge_core.dart';
 import 'place_backup.dart';
+import 'place_routine.dart';
+import 'place_routine_json.dart';
 
 /// 동기화 파일 한 건 (#330): 고정 id, 수정 시각, 삭제 표시 (삭제면 장소 없음)
-class CloudSyncEntry {
+class CloudSyncEntry implements SyncRecord {
   const CloudSyncEntry({
     required this.syncId,
     required this.updatedAt,
@@ -13,22 +16,47 @@ class CloudSyncEntry {
   });
 
   /// 장소 id 그대로 (기기가 달라도 같은 장소를 알아봄)
+  @override
   final String syncId;
 
   /// 마지막 수정·삭제 시각 (UTC)
+  @override
   final DateTime updatedAt;
+  @override
   final bool isDeleted;
   final AlertPlace? place;
 }
 
+/// 동기화 파일의 루틴 한 건 (#394): 고정 id, 수정 시각, 삭제 표시 (삭제면 루틴 없음)
+///
+/// 루틴의 장소 참조는 장소 id 그대로 (동기화는 장소 id 를 유지함)
+class CloudSyncRoutineEntry implements SyncRecord {
+  const CloudSyncRoutineEntry({
+    required this.syncId,
+    required this.updatedAt,
+    this.isDeleted = false,
+    this.routine,
+  });
+
+  /// 루틴 id 그대로
+  @override
+  final String syncId;
+  @override
+  final DateTime updatedAt;
+  @override
+  final bool isDeleted;
+  final PlaceRoutine? routine;
+}
+
 /// Drive appDataFolder 의 `earlocalert-sync.json` 내용 (#330)
 ///
-/// 장소 필드는 [PlaceBackup.encodePlace] 와 같은 모양 (단일 원본)
+/// 장소 필드는 [PlaceBackup.encodePlace], 루틴 필드는 [PlaceRoutineJson] 과 같은 모양 (단일 원본)
 class CloudSyncDocument {
   const CloudSyncDocument({
     required this.updatedAt,
     required this.deviceLabel,
     required this.entries,
+    this.routineEntries = const [],
   });
 
   /// 우리 동기화 파일 표식
@@ -36,6 +64,9 @@ class CloudSyncDocument {
 
   /// 지금 쓰고 읽는 모양의 버전
   static const schemaVersion = 1;
+
+  // 루틴 영역 필드 (#394). 버전은 그대로 > 옛 앱은 건너뛰고 장소만 맞춤
+  static const _routinesField = 'routines';
 
   /// Drive 파일 이름
   static const fileName = 'earlocalert-sync.json';
@@ -45,6 +76,9 @@ class CloudSyncDocument {
   /// 마지막으로 쓴 기기 이름 (가져오기 시트에 표시)
   final String deviceLabel;
   final List<CloudSyncEntry> entries;
+
+  /// 루틴 항목 (#394). 옛 앱이 쓴 파일에는 없음
+  final List<CloudSyncRoutineEntry> routineEntries;
 
   /// 살아 있는 장소 수 (삭제 표시 제외)
   int get placeCount => entries.where((entry) => !entry.isDeleted).length;
@@ -64,6 +98,22 @@ class CloudSyncDocument {
             'place': {
               ...PlaceBackup.encodePlace(entry.place!),
               'createdAt': entry.place!.createdAt.toUtc().toIso8601String(),
+            },
+        },
+    ],
+    _routinesField: [
+      for (final entry in routineEntries)
+        {
+          'syncId': entry.syncId,
+          'updatedAt': entry.updatedAt.toUtc().toIso8601String(),
+          'deleted': entry.isDeleted,
+          if (!entry.isDeleted && entry.routine != null)
+            'routine': {
+              ...PlaceRoutineJson.encode(
+                entry.routine!,
+                placeReferences: entry.routine!.placeIds,
+              ),
+              'createdAt': entry.routine!.createdAt.toUtc().toIso8601String(),
             },
         },
     ],
@@ -101,6 +151,19 @@ class CloudSyncDocument {
         entries.add(entry);
       }
     }
+    // 루틴 영역 (#394): 없으면 빈 목록, 깨진 항목은 세고 건너뜀
+    final routineEntries = <CloudSyncRoutineEntry>[];
+    final rawRoutines = root[_routinesField];
+    if (rawRoutines is List<Object?>) {
+      for (final entryJson in rawRoutines) {
+        final entry = _decodeRoutineEntry(entryJson);
+        if (entry == null) {
+          invalid++;
+        } else {
+          routineEntries.add(entry);
+        }
+      }
+    }
     return CloudSyncDecodedOk(
       CloudSyncDocument(
         updatedAt: updatedAt,
@@ -108,8 +171,40 @@ class CloudSyncDocument {
             ? root['deviceLabel'] as String
             : '',
         entries: entries,
+        routineEntries: routineEntries,
       ),
       invalidCount: invalid,
+    );
+  }
+
+  /// 루틴 항목 하나: 필수값(syncId, 시각) 확인 > 삭제면 표시만 > 아니면 루틴 필드 검증
+  static CloudSyncRoutineEntry? _decodeRoutineEntry(Object? item) {
+    if (item is! Map<String, Object?>) return null;
+    final syncId = item['syncId'];
+    final updatedAt = _parseTime(item['updatedAt']);
+    if (syncId is! String || syncId.isEmpty || updatedAt == null) return null;
+    if (item['deleted'] == true) {
+      return CloudSyncRoutineEntry(
+        syncId: syncId,
+        updatedAt: updatedAt,
+        isDeleted: true,
+      );
+    }
+    final rawRoutine = item['routine'];
+    final fields = PlaceRoutineJson.decode(rawRoutine);
+    if (fields == null) return null;
+    return CloudSyncRoutineEntry(
+      syncId: syncId,
+      updatedAt: updatedAt,
+      routine: PlaceRoutine(
+        id: syncId,
+        name: fields.name,
+        placeIds: fields.placeReferences,
+        isExclusive: fields.isExclusive,
+        createdAt:
+            _parseTime((rawRoutine as Map<String, Object?>)['createdAt']) ??
+            updatedAt,
+      ),
     );
   }
 
