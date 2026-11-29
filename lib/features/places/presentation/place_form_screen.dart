@@ -190,8 +190,9 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
     try {
       final label = await describe(_sound);
       if (mounted) setState(() => _soundLabel = label);
-    } on Object {
+    } on Object catch (error) {
       // 이름을 못 읽어도 잠정값이 남는다 — 화면이 비지 않는다
+      Diagnostics.log('sound', 'label read failed error=$error');
     }
   }
 

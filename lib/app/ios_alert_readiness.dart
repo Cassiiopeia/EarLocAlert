@@ -66,13 +66,15 @@ Future<List<ReliabilityGap>> iosAlertReadiness(Ref ref) async {
   ArrivalAlarmStatus? alarm;
   try {
     alarm = await ref.watch(arrivalAlarmStatusProvider.future);
-  } on Object {
+  } on Object catch (error) {
+    Diagnostics.log('readiness', 'alarm status read failed error=$error');
     alarm = null;
   }
   VibrationCheckResult? vibration;
   try {
     vibration = await ref.watch(vibrationCheckProvider.future);
-  } on Object {
+  } on Object catch (error) {
+    Diagnostics.log('readiness', 'vibration check read failed error=$error');
     vibration = null;
   }
 

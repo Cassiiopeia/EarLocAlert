@@ -447,8 +447,9 @@ void _fixIosReliability(
 Future<void> _reofferReliability(BuildContext context, WidgetRef ref) async {
   try {
     await ref.read(reliabilityPromptProvider.notifier).reset();
-  } on Object {
+  } on Object catch (error) {
     // 아래 이동은 그대로 진행한다
+    Diagnostics.log('reliability', 'prompt reset failed error=$error');
   }
   if (context.mounted) context.go(AppRoutes.onboarding);
 }
