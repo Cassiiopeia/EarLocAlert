@@ -10,8 +10,10 @@ import '../domain/cloud_sync_merge.dart';
 class PrefsCloudSyncStateStore implements CloudSyncStateStore {
   const PrefsCloudSyncStateStore();
 
-  // prefs: 변경 장부 JSON 배열 [{id, sig, at, del}]
+  // prefs: 장소 변경 장부 JSON 배열 [{id, sig, at, del}]
   static const _ledgerKey = 'cloud_sync_ledger';
+  // prefs: 루틴 변경 장부 (#394, 장소 장부와 같은 모양)
+  static const _routineLedgerKey = 'cloud_sync_routine_ledger';
   // prefs: 연결한 구글 계정 이메일
   static const _accountKey = 'cloud_sync_account_email';
   // prefs: 마지막 동기화 시각 (UTC ISO-8601)
@@ -20,9 +22,23 @@ class PrefsCloudSyncStateStore implements CloudSyncStateStore {
   static const _firstReadKey = 'cloud_sync_first_read_done';
 
   @override
-  Future<List<SyncLedgerEntry>> ledger() async {
+  Future<List<SyncLedgerEntry>> ledger() => _readLedger(_ledgerKey);
+
+  @override
+  Future<void> saveLedger(List<SyncLedgerEntry> entries) =>
+      _writeLedger(_ledgerKey, entries);
+
+  @override
+  Future<List<SyncLedgerEntry>> routineLedger() =>
+      _readLedger(_routineLedgerKey);
+
+  @override
+  Future<void> saveRoutineLedger(List<SyncLedgerEntry> entries) =>
+      _writeLedger(_routineLedgerKey, entries);
+
+  Future<List<SyncLedgerEntry>> _readLedger(String key) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_ledgerKey);
+    final raw = prefs.getString(key);
     if (raw == null) return const [];
     try {
       final list = jsonDecode(raw) as List<Object?>;
@@ -36,17 +52,16 @@ class PrefsCloudSyncStateStore implements CloudSyncStateStore {
           ),
       ];
     } on Object catch (error) {
-      // 깨진 장부는 빈 장부로 > 다음 동기화가 현재 장소로 다시 만듦 (삭제 표시만 잃음)
-      Diagnostics.log('cloudsync', 'ledger read failed error=$error');
+      // 깨진 장부는 빈 장부로 > 다음 동기화가 현재 항목으로 다시 만듦 (삭제 표시만 잃음)
+      Diagnostics.log('cloudsync', 'ledger read failed key=$key error=$error');
       return const [];
     }
   }
 
-  @override
-  Future<void> saveLedger(List<SyncLedgerEntry> entries) async {
+  Future<void> _writeLedger(String key, List<SyncLedgerEntry> entries) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _ledgerKey,
+      key,
       jsonEncode([
         for (final entry in entries)
           {
@@ -101,6 +116,7 @@ class PrefsCloudSyncStateStore implements CloudSyncStateStore {
     final prefs = await SharedPreferences.getInstance();
     for (final key in [
       _ledgerKey,
+      _routineLedgerKey,
       _accountKey,
       _lastSyncedKey,
       _firstReadKey,

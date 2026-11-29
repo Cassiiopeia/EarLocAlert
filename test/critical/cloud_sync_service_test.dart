@@ -4,8 +4,9 @@ import 'package:ear_loc_alert/features/places/domain/cloud_sync.dart';
 import 'package:ear_loc_alert/features/places/domain/cloud_sync_document.dart';
 import 'package:ear_loc_alert/features/places/domain/cloud_sync_merge.dart';
 import 'package:ear_loc_alert/features/places/domain/cloud_sync_service.dart';
-import 'package:ear_loc_alert/features/places/domain/place_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'cloud_sync_fakes.dart';
 
 // 동기화 흐름 (#330): 읽지 못한 채 쓰거나, 재설치 직후 빈 목록을 올리면 Drive 의 장소가 사라진다
 void main() {
@@ -35,10 +36,11 @@ void main() {
         ],
       ).toJson();
 
-  late _FakeAccount account;
-  late _FakeRemote remote;
-  late _MemoryStateStore store;
-  late _MemoryPlaceRepository repository;
+  late FakeCloudSyncAccount account;
+  late FakeCloudSyncRemote remote;
+  late MemoryCloudSyncStateStore store;
+  late MemoryPlaceRepository repository;
+  late MemoryPlaceRoutineRepository routineRepository;
   var isPro = true;
 
   CloudSyncService service() => CloudSyncService(
@@ -46,6 +48,7 @@ void main() {
     remote: remote,
     store: store,
     repository: repository,
+    routineRepository: routineRepository,
     isPro: () => isPro,
     nowUtc: () => now,
     maximumPlaces: () => 30,
@@ -53,10 +56,11 @@ void main() {
   );
 
   setUp(() {
-    account = _FakeAccount();
-    remote = _FakeRemote();
-    store = _MemoryStateStore();
-    repository = _MemoryPlaceRepository();
+    account = FakeCloudSyncAccount();
+    remote = FakeCloudSyncRemote();
+    store = MemoryCloudSyncStateStore();
+    repository = MemoryPlaceRepository();
+    routineRepository = MemoryPlaceRoutineRepository();
     isPro = true;
   });
 
@@ -234,118 +238,4 @@ void main() {
     expect(store.email, isNull);
     expect(store.isFirstReadDone, isFalse);
   });
-}
-
-class _FakeAccount implements CloudSyncAccount {
-  String? nextEmail = 'user@gmail.com';
-  bool isSignedOut = false;
-
-  @override
-  Future<String?> signIn() async => nextEmail;
-
-  @override
-  Future<String?> signInSilently() async => nextEmail;
-
-  @override
-  Future<void> signOut() async => isSignedOut = true;
-
-  @override
-  Future<Map<String, String>?> authHeaders() async => const {};
-}
-
-class _FakeRemote implements CloudSyncRemote {
-  CloudSyncRead nextRead = const CloudSyncReadEmpty();
-  final writes = <String>[];
-  int readCount = 0;
-  int deleteAllCount = 0;
-
-  @override
-  Future<CloudSyncRead> read() async {
-    readCount++;
-    return nextRead;
-  }
-
-  @override
-  Future<bool> write(String json) async {
-    writes.add(json);
-    nextRead = CloudSyncReadFound(json);
-    return true;
-  }
-
-  @override
-  Future<bool> deleteAll() async {
-    deleteAllCount++;
-    return true;
-  }
-}
-
-class _MemoryStateStore implements CloudSyncStateStore {
-  List<SyncLedgerEntry> entries = const [];
-  String? email;
-  DateTime? lastSynced;
-  bool isFirstReadDone = false;
-
-  @override
-  Future<List<SyncLedgerEntry>> ledger() async => entries;
-
-  @override
-  Future<void> saveLedger(List<SyncLedgerEntry> value) async => entries = value;
-
-  @override
-  Future<String?> accountEmail() async => email;
-
-  @override
-  Future<void> saveAccountEmail(String? value) async => email = value;
-
-  @override
-  Future<DateTime?> lastSyncedAtUtc() async => lastSynced;
-
-  @override
-  Future<void> saveLastSyncedAt(DateTime atUtc) async => lastSynced = atUtc;
-
-  @override
-  Future<bool> hasCompletedFirstRead() async => isFirstReadDone;
-
-  @override
-  Future<void> markFirstReadDone() async => isFirstReadDone = true;
-
-  @override
-  Future<void> clear() async {
-    entries = const [];
-    email = null;
-    lastSynced = null;
-    isFirstReadDone = false;
-  }
-}
-
-class _MemoryPlaceRepository implements PlaceRepository {
-  final places = <String, AlertPlace>{};
-
-  @override
-  Future<List<AlertPlace>> findAll() async => places.values.toList();
-
-  @override
-  Future<void> save(AlertPlace place) async => places[place.id] = place;
-
-  @override
-  Future<void> delete(String id) async => places.remove(id);
-
-  @override
-  Future<AlertPlace?> findById(String id) async => places[id];
-
-  @override
-  Future<int> count() async => places.length;
-
-  @override
-  Future<List<AlertPlace>> findEnabled() async =>
-      places.values.where((value) => value.enabled).toList();
-
-  @override
-  Future<void> setEnabled(String id, {required bool enabled}) async {}
-
-  @override
-  Future<void> setEnabledMany(Map<String, bool> enabledById) async {}
-
-  @override
-  Stream<List<AlertPlace>> watchAll() => const Stream.empty();
 }

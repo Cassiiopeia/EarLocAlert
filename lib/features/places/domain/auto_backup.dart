@@ -1,6 +1,7 @@
 import '../../../core/diagnostics/diagnostics.dart';
 import 'alert_place.dart';
 import 'place_backup.dart';
+import 'place_routine.dart';
 
 /// 자동 백업 폴더 (#314): 사용자가 한 번 고른 폴더. 접근 권한 유지는 네이티브가 함
 abstract interface class AutoBackupFolder {
@@ -51,6 +52,8 @@ class AutoBackupService {
 
   Future<AutoBackupOutcome> backup(
     List<AlertPlace> places, {
+    // 루틴도 같은 파일에 담음 (#394). 루틴만 바뀌어도 서명이 달라져 다시 씀
+    List<PlaceRoutine> routines = const [],
     required DateTime nowUtc,
     required String appVersion,
     required String reason,
@@ -60,13 +63,18 @@ class AutoBackupService {
     final folderName = await folder.name();
     if (folderName == null) return _skip(AutoBackupOutcome.noFolder, reason);
 
-    final signature = PlaceBackup.encode(places, now: _signatureEpoch).json;
+    final signature = PlaceBackup.encode(
+      places,
+      routines: routines,
+      now: _signatureEpoch,
+    ).json;
     if (!force && signature == await state.lastSignature()) {
       return _skip(AutoBackupOutcome.unchanged, reason);
     }
 
     final export = PlaceBackup.encode(
       places,
+      routines: routines,
       now: nowUtc,
       appVersion: appVersion,
     );
@@ -85,7 +93,7 @@ class AutoBackupService {
     Diagnostics.log(
       'backup',
       'auto backup written reason=$reason places=${export.placeCount} '
-          'folder=$folderName',
+          'routines=${export.routineCount} folder=$folderName',
     );
     return AutoBackupOutcome.written;
   }

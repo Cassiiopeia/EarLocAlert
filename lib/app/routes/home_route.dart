@@ -62,8 +62,17 @@ class _HomeRoute extends ConsumerWidget {
           ? () => _fixIosReliability(context, ref, status.missingReliability)
           : () => _reofferReliability(context, ref),
       onOpenSettings: () => context.push(AppRoutes.settings),
-      // 루틴 칩 줄 끝 관리 칩 (#315)
+      // 루틴 칩 줄 관리 버튼 (#315)
       onManageRoutines: () => context.push(AppRoutes.routines),
+      // 루틴 칩 줄 추가 칩 (#394): 프로면 만들기 화면, 무료면 프로 안내 + PRO 표시
+      onAddRoutine: access.canUseRoutines
+          ? () => context.push(AppRoutes.routineEdit)
+          : () => unawaited(
+              showProOfferSheet(context, entry: ProOfferEntry.routines),
+            ),
+      routineAddLockedBadge: access.canUseRoutines
+          ? null
+          : const PlanLabel(isPro: true),
       onRefreshStatus: () => ref.invalidate(homeStatusProvider),
       // 첫 실행 · 설정에서 다시 보기 (#326)
       coachMarkRequestId: coachMarkRequestId,

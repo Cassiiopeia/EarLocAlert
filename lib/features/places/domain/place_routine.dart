@@ -78,6 +78,9 @@ abstract interface class PlaceRoutineRepository {
   /// 만든 순서
   Stream<List<PlaceRoutine>> watchAll();
 
+  /// 만든 순서 (백업·동기화가 한 번 읽음)
+  Future<List<PlaceRoutine>> findAll();
+
   Future<void> save(PlaceRoutine routine);
 
   Future<void> delete(String id);

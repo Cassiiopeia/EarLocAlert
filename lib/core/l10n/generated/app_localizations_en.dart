@@ -1309,6 +1309,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupImportNone => 'There are no new places to import';
 
   @override
+  String backupImportBodyWithRoutines(int count, int routines, int existing) {
+    return 'Found $count places and $routines routines in the file. You have $existing places now. Places you already have are skipped, and routines with the same name are merged.';
+  }
+
+  @override
+  String backupImportResultWithRoutines(int added, int routines, int skipped) {
+    return 'Imported $added places and $routines routines. Skipped $skipped';
+  }
+
+  @override
+  String backupReplaceBodyWithRoutines(int existing) {
+    return 'Your $existing current places and your routines will be deleted and replaced with the file\'s contents. This cannot be undone.';
+  }
+
+  @override
   String get backupImportInvalid =>
       'This is not a places file exported from this app';
 
@@ -1779,6 +1794,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineManage => 'Manage';
+
+  @override
+  String get routineHomeHint => 'Group places and switch them together';
 
   @override
   String get routineNoPlaces => 'No places';

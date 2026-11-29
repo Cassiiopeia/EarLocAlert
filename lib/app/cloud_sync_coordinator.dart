@@ -8,11 +8,12 @@ import '../core/diagnostics/diagnostics.dart';
 import '../core/entitlement/feature_access_controller.dart';
 import '../features/places/data/cloud_sync_providers.dart';
 import '../features/places/data/place_repository_provider.dart';
+import '../features/places/data/place_routine_providers.dart';
 import '../features/places/domain/cloud_sync_service.dart';
 
 part 'cloud_sync_coordinator.g.dart';
 
-/// 구글 드라이브 동기화 시점 (#330): 장소 변화 > 3초 몰아서, 앱 시작, 전면 복귀
+/// 구글 드라이브 동기화 시점 (#330): 장소·루틴 변화 > 3초 몰아서, 앱 시작, 전면 복귀
 ///
 /// 흐름·판정은 [CloudSyncService]. 여기는 언제 부를지와 화면 상태 갱신만
 class CloudSyncCoordinator {
@@ -25,6 +26,7 @@ class CloudSyncCoordinator {
   static const _debounceDuration = Duration(seconds: 3);
 
   StreamSubscription<Object?>? _placesSubscription;
+  StreamSubscription<Object?>? _routinesSubscription;
   Timer? _debounce;
 
   void start() {
@@ -33,20 +35,31 @@ class CloudSyncCoordinator {
         .read(placeRepositoryProvider)
         .watchAll()
         .listen(
-          (_) => _schedule(),
+          (_) => _schedule(reason: 'places_changed'),
           onError: (Object error) =>
               Diagnostics.log('cloudsync', 'places watch failed error=$error'),
+        );
+    // 루틴만 바뀌어도 맞춤 (#394)
+    _routinesSubscription = _ref
+        .read(placeRoutineRepositoryProvider)
+        .watchAll()
+        .listen(
+          (_) => _schedule(reason: 'routines_changed'),
+          onError: (Object error) => Diagnostics.log(
+            'cloudsync',
+            'routines watch failed error=$error',
+          ),
         );
   }
 
   /// 앱이 앞으로 옴 > 다른 기기 변경 반영
   void onResumed() => unawaited(runNow(reason: 'resumed'));
 
-  void _schedule() {
+  void _schedule({required String reason}) {
     _debounce?.cancel();
     _debounce = Timer(
       _debounceDuration,
-      () => unawaited(runNow(reason: 'places_changed')),
+      () => unawaited(runNow(reason: reason)),
     );
   }
 
@@ -78,6 +91,7 @@ class CloudSyncCoordinator {
   void dispose() {
     _debounce?.cancel();
     unawaited(_placesSubscription?.cancel());
+    unawaited(_routinesSubscription?.cancel());
   }
 }
 
@@ -88,6 +102,7 @@ CloudSyncCoordinator cloudSyncCoordinator(Ref ref) {
     remote: ref.watch(cloudSyncRemoteProvider),
     store: ref.watch(cloudSyncStateStoreProvider),
     repository: ref.watch(placeRepositoryProvider),
+    routineRepository: ref.watch(placeRoutineRepositoryProvider),
     // 매번 현재 등급을 읽음 (구매·환불이 바로 반영되게)
     isPro: () => ref.read(featureAccessControllerProvider).canUseCloudSync,
     nowUtc: () => DateTime.now().toUtc(),

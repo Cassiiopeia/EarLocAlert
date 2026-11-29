@@ -15,6 +15,8 @@ class _PlaceSheet extends ConsumerWidget {
     this.onUnlockPro,
     this.unlockNudgeAlertCount,
     this.onManageRoutines,
+    this.onAddRoutine,
+    this.routineAddLockedBadge,
     super.key,
   });
 
@@ -34,6 +36,12 @@ class _PlaceSheet extends ConsumerWidget {
 
   /// 루틴 관리 (#315). null 이면 루틴 칩 줄 숨김
   final VoidCallback? onManageRoutines;
+
+  /// 루틴 칩 줄의 추가 칩 (#394). null 이면 추가 칩 없음
+  final VoidCallback? onAddRoutine;
+
+  /// 루틴 만들기가 잠겼을 때 추가 칩에 붙일 표시 (#394)
+  final Widget? routineAddLockedBadge;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,11 +67,13 @@ class _PlaceSheet extends ConsumerWidget {
               ),
             ),
           ),
-          // 루틴 칩 줄 (#315) — 루틴이 있을 때만, 장소 목록 바로 위
+          // 루틴 칩 줄 (#315, #394) — 묶을 장소가 있으면 루틴이 없어도, 장소 목록 바로 위
           if (manageRoutines != null && places.isNotEmpty)
             PlaceRoutineChipBar(
               places: places,
               onManageRoutines: manageRoutines,
+              onAddRoutine: onAddRoutine,
+              addLockedBadge: routineAddLockedBadge,
             ),
           Expanded(child: _buildPlaceListOrEmptyState(context, ref)),
         ],

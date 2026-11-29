@@ -3,7 +3,9 @@ import 'alert_place.dart';
 import 'cloud_sync.dart';
 import 'cloud_sync_document.dart';
 import 'cloud_sync_merge.dart';
+import 'cloud_sync_routine_merge.dart';
 import 'place_repository.dart';
+import 'place_routine.dart';
 
 /// 동기화 결과: 맞춤, 바뀐 것 없음, 프로 아님, 연결 안 됨, 읽기·쓰기 실패, 새 파일 버전, 빈 목록이라 안 올림, 가져오기 확인 대기
 enum CloudSyncOutcome {
@@ -55,6 +57,7 @@ class CloudSyncService {
     required this.remote,
     required this.store,
     required this.repository,
+    required this.routineRepository,
     required this.isPro,
     required this.nowUtc,
     required this.maximumPlaces,
@@ -65,6 +68,9 @@ class CloudSyncService {
   final CloudSyncRemote remote;
   final CloudSyncStateStore store;
   final PlaceRepository repository;
+
+  /// 루틴도 같은 파일로 맞춤 (#394)
+  final PlaceRoutineRepository routineRepository;
   final bool Function() isPro;
   final DateTime Function() nowUtc;
   final int Function() maximumPlaces;
@@ -206,6 +212,12 @@ class CloudSyncService {
     );
     await _apply(mergeResult);
     await store.saveLedger(mergeResult.ledger);
+    // 루틴 (#394): 장소와 같은 규칙. 장소를 먼저 적용해 루틴이 가리킬 장소가 있게 함
+    final routineMergeResult = await _mergeRoutines(
+      remoteDocument: remoteDocument,
+      now: now,
+      isFirstRead: isFirstRead,
+    );
     await store.markFirstReadDone();
 
     // 쓰기 (로컬 장소 0개면 절대 올리지 않음)
@@ -213,7 +225,10 @@ class CloudSyncService {
         localPlaces.length +
         mergeResult.toSave.length -
         mergeResult.toDelete.length;
-    final shouldWrite = mergeResult.hasLocalChanges || remoteDocument == null;
+    final shouldWrite =
+        mergeResult.hasLocalChanges ||
+        routineMergeResult.hasLocalChanges ||
+        remoteDocument == null;
     if (shouldWrite && placeCountAfter <= 0) {
       return CloudSyncOutcome.skippedEmpty;
     }
@@ -222,15 +237,57 @@ class CloudSyncService {
         updatedAt: now,
         deviceLabel: deviceLabel,
         entries: mergeResult.mergedEntries,
+        routineEntries: routineMergeResult.mergedEntries,
       );
       if (!await remote.write(document.toJson())) {
         return CloudSyncOutcome.writeFailed;
       }
     }
     await store.saveLastSyncedAt(now);
-    return shouldWrite || mergeResult.hasRemoteChanges
+    return shouldWrite ||
+            mergeResult.hasRemoteChanges ||
+            routineMergeResult.hasRemoteChanges
         ? CloudSyncOutcome.synced
         : CloudSyncOutcome.unchanged;
+  }
+
+  /// 루틴 병합 (#394): 변화 감지 > 병합 > 적용(저장, 삭제) > 장부 저장
+  ///
+  /// 첫 읽기 전·루틴 장부가 비었으면 장부에 없는 루틴은 시각 모름 > 원격이 이김 (장소와 같음)
+  Future<CloudSyncRoutineMergeResult> _mergeRoutines({
+    required CloudSyncDocument? remoteDocument,
+    required DateTime now,
+    required bool isFirstRead,
+  }) async {
+    final localRoutines = await routineRepository.findAll();
+    final previousLedger = await store.routineLedger();
+    final ledger = CloudSyncRoutineMerge.trackLocal(
+      routines: localRoutines,
+      previous: previousLedger,
+      nowUtc: now,
+      unknownRoutinesUpdatedAt: isFirstRead || previousLedger.isEmpty
+          ? CloudSyncMerge.unknownEditTime
+          : null,
+    );
+    final routineMergeResult = CloudSyncRoutineMerge.merge(
+      local: ledger,
+      localRoutines: localRoutines,
+      remote: remoteDocument?.routineEntries ?? const [],
+    );
+    for (final routine in routineMergeResult.toSave) {
+      await routineRepository.save(routine);
+    }
+    for (final routineId in routineMergeResult.toDelete) {
+      await routineRepository.delete(routineId);
+    }
+    await store.saveRoutineLedger(routineMergeResult.ledger);
+    Diagnostics.log(
+      'cloudsync',
+      'routine merge applied imported=${routineMergeResult.toSave.length} '
+          'deleted=${routineMergeResult.toDelete.length} '
+          'upload=${routineMergeResult.hasLocalChanges}',
+    );
+    return routineMergeResult;
   }
 
   /// 병합 결과 적용: 저장(가져옴·원격 수정) > 삭제. 저장소 경로라 지오펜스도 다시 맞춰짐

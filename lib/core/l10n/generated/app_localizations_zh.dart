@@ -1238,6 +1238,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupImportNone => '没有可导入的新地点';
 
   @override
+  String backupImportBodyWithRoutines(int count, int routines, int existing) {
+    return '文件中找到 $count 个地点和 $routines 个例程，当前已登记 $existing 个地点。已有的地点将被跳过，同名例程会合并地点。';
+  }
+
+  @override
+  String backupImportResultWithRoutines(int added, int routines, int skipped) {
+    return '已导入 $added 个地点和 $routines 个例程，跳过 $skipped 个';
+  }
+
+  @override
+  String backupReplaceBodyWithRoutines(int existing) {
+    return '当前已登记的 $existing 个地点和例程将被删除，并替换为文件中的内容。此操作无法撤销。';
+  }
+
+  @override
   String get backupImportInvalid => '这不是由本应用导出的地点文件';
 
   @override
@@ -1687,6 +1702,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routineManage => '管理';
+
+  @override
+  String get routineHomeHint => '把地点分成一组，一次开关';
 
   @override
   String get routineNoPlaces => '无地点';

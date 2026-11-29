@@ -436,6 +436,42 @@
     }
   },
   "backupImportNone": "読み込める新しい場所がありません",
+  "backupImportBodyWithRoutines": "ファイルに {count} か所の場所と {routines} 件のルーティンが見つかりました。現在の登録は {existing} か所です。すでにある場所はスキップし、同じ名前のルーティンは場所をまとめます。",
+  "@backupImportBodyWithRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "routines": {
+        "type": "int"
+      },
+      "existing": {
+        "type": "int"
+      }
+    }
+  },
+  "backupImportResultWithRoutines": "{added} か所とルーティン {routines} 件を読み込みました。スキップ {skipped} か所",
+  "@backupImportResultWithRoutines": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "routines": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReplaceBodyWithRoutines": "現在登録されている {existing} か所とルーティンが削除され、ファイルの内容に置き換わります。元に戻せません。",
+  "@backupReplaceBodyWithRoutines": {
+    "placeholders": {
+      "existing": {
+        "type": "int"
+      }
+    }
+  },
   "backupImportInvalid": "このアプリで書き出した場所ファイルではありません",
   "backupImportNewer": "新しいバージョンのアプリで作成されたファイルです。アプリを更新してからもう一度お試しください",
   "backupImportReadFailed": "ファイルを読み込めませんでした",
@@ -577,6 +613,7 @@
   "routineDescription": "通勤経路のように一緒に使う場所をまとめておくと、ホームから一度にオン・オフできます。",
   "routineAdd": "ルーティンを作る",
   "routineManage": "管理",
+  "routineHomeHint": "場所をまとめて一度にオン・オフ",
   "routineNoPlaces": "場所なし",
   "routinePlaceCount": "場所{count}件",
   "routineExclusiveShort": "ほかをオフ",
