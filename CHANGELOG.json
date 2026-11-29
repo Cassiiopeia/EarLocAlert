@@ -1,14 +1,33 @@
 {
   "metadata": {
-    "lastUpdated": "2026-11-29T12:51:35Z",
-    "currentVersion": "1.59.0",
+    "lastUpdated": "2026-11-29T13:14:28Z",
+    "currentVersion": "1.59.1",
     "projectType": "flutter",
-    "totalReleases": 136,
+    "totalReleases": 137,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.59.1",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-11-29",
+      "pr_number": 407,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * Android 스토어 배포가 멈추던 문제를 고쳤어요",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "Android 스토어 배포가 멈추던 문제를 고쳤어요"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.59.0",
       "project_type": "flutter",
