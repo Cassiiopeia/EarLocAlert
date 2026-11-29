@@ -32,91 +32,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get languageUndo => '元に戻す';
 
   @override
-  String get permissionContinue => '続ける';
-
-  @override
   String get permissionLocalOnlyFootnote => '位置情報は端末内にのみ保存され、どこにも送信されません。';
-
-  @override
-  String get permissionLocationTitle => '位置情報の権限が必要です';
-
-  @override
-  String get permissionLocationBody => 'アラートを設定する場所を地図で選び、現在地を表示するために使います。';
-
-  @override
-  String get permissionBackgroundTitle => '「常に許可」が必要です';
-
-  @override
-  String get permissionBackgroundBody =>
-      'アプリを開いていなくても到着と出発をお知らせするには、バックグラウンドで位置を確認する必要があります。\n\nこの権限がないと画面を見続けなければならず、アラートの意味がなくなります。';
-
-  @override
-  String get permissionBackgroundActionAndroid => '設定で「常に許可」';
-
-  @override
-  String get permissionBackgroundFootnoteAndroid =>
-      '設定画面で位置情報の権限を「常に許可」に変更してください。\n位置情報は端末内にのみ保存され、どこにも送信されません。';
-
-  @override
-  String get permissionNotificationTitle => '通知の権限が必要です';
-
-  @override
-  String get permissionNotificationBody => '到着時や出発時にお知らせするために使います。';
-
-  @override
-  String get permissionReliabilityTitle => 'アラートを見逃さないために';
-
-  @override
-  String get permissionReliabilityBody =>
-      'スマートフォンが省電力状態のときや他のアプリを見ているときは、到着アラートが遅れたり、小さな通知だけで終わったりします。\n\n次の3つをオンにすると、画面いっぱいに表示されるアラートを止めるまで鳴り続けます。\n\n• バッテリー最適化の除外：省電力中でも時間どおりに知らせます\n• 他のアプリの上に表示：動画を見ている間もアラート画面が表示されます\n• 全画面通知：画面が消えていても自動で点灯します';
-
-  @override
-  String get permissionReliabilityAction => '3つすべてオンにする';
-
-  @override
-  String get permissionReliabilityFootnote =>
-      '設定画面が順番に開きます。スキップするとアラート画面が自動で表示されず、バイブレーションを止めるには通知をタップしてアプリを開く必要があります。';
-
-  @override
-  String get permissionOpenSettingsTitle => '設定で変更してください';
-
-  @override
-  String get permissionOpenSettingsBody =>
-      'この権限はアプリ内から再度リクエストできません。設定を開いて、次のように変更してください。';
-
-  @override
-  String get permissionOpenSettingsAction => '設定を開く';
-
-  @override
-  String get permissionSettingsLocationRow => '位置情報 → このAppの使用中、または常に';
-
-  @override
-  String get permissionSettingsBackgroundRowIos => '位置情報 → 常に';
-
-  @override
-  String get permissionSettingsBackgroundRowAndroid => '位置情報 → 常に許可';
-
-  @override
-  String get permissionSettingsNotificationRow => '通知 → 通知を許可';
-
-  @override
-  String get permissionSettingsReturnHintIos =>
-      '変更したら、画面左上の「◀ アプリ名」をタップするとアプリに戻れます。位置情報の権限を変えると、アプリが再起動することがあります。';
-
-  @override
-  String get permissionSettingsReturnHintAndroid => '変更したら、戻るボタンでアプリに戻ってください。';
-
-  @override
-  String get permissionDoneTitle => '準備ができました';
-
-  @override
-  String get permissionDoneBody => '場所を登録すると、到着と出発をお知らせします。';
-
-  @override
-  String get permissionDoneAction => 'はじめる';
-
-  @override
-  String get onboardingSkip => 'あとで';
 
   @override
   String get onboardingErrorTitle => '権限の状態を確認できませんでした';
@@ -137,13 +53,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsVibrationTitle => 'バイブレーションの強さ';
 
   @override
-  String get settingsVibrationSubtitle => 'イヤホンがないときはバイブレーションだけでお知らせします';
-
-  @override
   String get settingsVolumeTitle => 'アラート音の大きさ';
-
-  @override
-  String get settingsVolumeSubtitle => 'イヤホンで聞こえる音の大きさ';
 
   @override
   String get settingsSectionReach => 'アラートを届けるための権限';
@@ -156,9 +66,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDiagnosticsTitle => '動作ログ';
-
-  @override
-  String get settingsDiagnosticsSubtitle => 'アラートがいつなぜ鳴ったかの記録を確認し、書き出します';
 
   @override
   String get settingsPermissionGranted => '許可済み';
@@ -223,7 +130,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diagnosticsReadFailed => '記録を読み込めませんでした。';
 
   @override
-  String get diagnosticsEmpty => 'まだ記録がありません。\nアプリを再起動するか監視が始まると記録されます。';
+  String get diagnosticsEmpty => 'まだ記録がありません';
 
   @override
   String get diagnosticsCopyAll => 'すべてコピー';
@@ -601,11 +508,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeFormTimingBoth => '両方';
 
   @override
-  String get placeFormSoundTitle => 'イヤホンで音を鳴らす';
+  String get placeFormSoundTitle => 'イヤホンの音';
 
   @override
-  String get placeFormSoundDescription =>
-      'イヤホン（有線・USB-C・Bluetooth）が接続されているときだけ音が鳴ります。\nスピーカーからは絶対に鳴りません。';
+  String get placeFormSoundDescription => 'イヤホン接続時だけ鳴ります。スピーカーからは鳴りません';
 
   @override
   String get placeFormSoundLabel => 'アラート音';
@@ -775,9 +681,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsWatchTitle => 'ウォッチで通知を受け取る';
 
   @override
-  String get settingsWatchSubtitle => 'スマートウォッチで到着通知を受け取る方法';
-
-  @override
   String get watchGuideIntro =>
       'スマートウォッチを着けている場合、ウォッチでも通知を受け取れます。ウォッチ側の設定を一度オンにしてください。';
 
@@ -891,9 +794,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsAdPrivacyTitle => '広告のプライバシー設定';
-
-  @override
-  String get settingsAdPrivacySubtitle => '広告に関する同意の選択を確認または変更します';
 
   @override
   String get settingsOpenLinkFailed => 'リンクを開けませんでした。ブラウザがインストールされているか確認してください';
@@ -1152,9 +1052,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsReportTitle => '問題を報告';
 
   @override
-  String get settingsReportSubtitle => '不具合や気になる点をメールで送ります';
-
-  @override
   String get reportSheetTitle => '問題を報告';
 
   @override
@@ -1194,13 +1091,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsBackupExportTitle => '場所を書き出す';
 
   @override
-  String get settingsBackupExportSubtitle => '登録した場所をファイルに保存、または他へ送ります';
-
-  @override
   String get settingsBackupImportTitle => '場所を読み込む';
-
-  @override
-  String get settingsBackupImportSubtitle => '書き出したファイルから場所を取り込みます';
 
   @override
   String get backupExportEmpty => '書き出す場所がありません';
@@ -1346,9 +1237,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get proRowLifetime => '永久パス';
-
-  @override
-  String get proOwnedSubtitle => 'すべての機能が使えます';
 
   @override
   String proDeviceLimitReached(int max) {
@@ -1497,9 +1385,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsVibrationPatternTitle => 'バイブレーションパターン';
 
   @override
-  String get settingsVibrationPatternSubtitle => '振動だけで場所を見分けられるようにリズムを選びます';
-
-  @override
   String get vibrationPatternTitle => 'バイブレーションパターン';
 
   @override
@@ -1584,13 +1469,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsHistoryTitle => '通知の記録';
 
   @override
-  String get settingsHistorySubtitle => 'いつどこで通知が鳴ったかを確認します';
-
-  @override
   String get historyTitle => '通知の記録';
 
   @override
-  String get historyEmpty => 'まだ鳴った通知はありません。場所に着いたり離れたりするとここに残ります。';
+  String get historyEmpty => 'まだ鳴った通知はありません';
 
   @override
   String get historyRetentionNote => '直近90日の記録だけをこの端末に保存します';
@@ -1708,9 +1590,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routineTitle => 'ルーティン';
 
   @override
-  String get settingsRoutineSubtitle => '複数の場所をまとめて一度にオン・オフします';
-
-  @override
   String get routineDescription => '通勤経路のように一緒に使う場所をまとめておくと、ホームから一度にオン・オフできます。';
 
   @override
@@ -1797,14 +1676,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get coachMarkStatusBody =>
-      'オンにした場所があると、ここに「見守り中」と表示されます。イヤホンの接続状況もわかります';
+      '見守り中か、イヤホンがつながっているかをアイコンで表示します。タップすると詳しく見られます';
 
   @override
   String get coachMarkAddTitle => '場所を登録します';
 
   @override
-  String get coachMarkAddBody =>
-      '地図で場所を選び、半径と通知のタイミング(到着・出発)を決めます。通知は振動かイヤホンだけで届きます';
+  String get coachMarkAddBody => '地図で場所を選び、半径と通知のタイミング(到着・出発)を決めます';
 
   @override
   String get coachMarkSheetTitle => '登録した場所を管理します';
@@ -1828,9 +1706,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsCoachMarkTitle => '使い方をもう一度見る';
-
-  @override
-  String get settingsCoachMarkSubtitle => 'ホーム画面の基本機能の案内をもう一度表示します';
 
   @override
   String get cloudSyncTitle => 'Googleドライブ同期';
@@ -2163,4 +2038,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingSceneBattery => 'スマホが休んでいても時間どおりに起こします';
+
+  @override
+  String get placeFormSoundToggle => '音を鳴らす';
+
+  @override
+  String get historyEmptyDetail => '場所に着いたり離れたりするとここに残ります。';
+
+  @override
+  String get diagnosticsEmptyDetail => 'アプリを再起動するか監視が始まると記録されます。';
+
+  @override
+  String get routineEmptyTitle => 'まだルーティンがありません';
+
+  @override
+  String get commonRetry => '再試行';
+
+  @override
+  String get commonClearSearch => '検索語を消去';
 }

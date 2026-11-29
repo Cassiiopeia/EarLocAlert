@@ -65,6 +65,7 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
       ),
 
+      // 버튼 textStyle 은 ThemeData.fontFamily 를 물려받지 않아 글꼴을 직접 지정 (#396)
       // 보조 버튼도 전체 폭 (디자인 리뷰 #155). 화면마다 감싸지 않고 여기서
       // 정해야 새로 만드는 버튼도 따라온다. 높이는 떠 있는 보조 요소와 같은 48.
       // 테두리 대신 한 층 위 바탕으로 채운다 (이슈 #272) — iOS 보조 버튼 결
@@ -75,7 +76,10 @@ abstract final class AppTheme {
           foregroundColor: p.textPrimary,
           side: BorderSide.none,
           shape: const StadiumBorder(),
-          textStyle: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
+          textStyle: AppTypography.body.copyWith(
+            fontFamily: _fontFamily,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       // 주요 버튼 — 하단 전체 폭 캡슐 (docs/06-UX.md)
@@ -85,9 +89,12 @@ abstract final class AppTheme {
           foregroundColor: p.onAccent,
           disabledBackgroundColor: p.elevated,
           disabledForegroundColor: p.textSecondary,
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(AppControlSize.primaryButton),
           shape: const StadiumBorder(),
-          textStyle: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
+          textStyle: AppTypography.body.copyWith(
+            fontFamily: _fontFamily,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(

@@ -32,90 +32,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get languageUndo => '撤销';
 
   @override
-  String get permissionContinue => '继续';
-
-  @override
   String get permissionLocalOnlyFootnote => '位置信息仅保存在本设备上，不会发送到任何地方。';
-
-  @override
-  String get permissionLocationTitle => '需要位置权限';
-
-  @override
-  String get permissionLocationBody => '用于在地图上选择要设置提醒的地点，并显示您当前所在的大致位置。';
-
-  @override
-  String get permissionBackgroundTitle => '需要“始终允许”';
-
-  @override
-  String get permissionBackgroundBody =>
-      '要在不打开应用的情况下提醒您到达和离开，应用需要在后台确认位置。\n\n没有此权限，您就得一直盯着屏幕，提醒也就失去了意义。';
-
-  @override
-  String get permissionBackgroundActionAndroid => '在设置中选择“始终允许”';
-
-  @override
-  String get permissionBackgroundFootnoteAndroid =>
-      '请在设置页面将位置权限改为“始终允许”。\n位置信息仅保存在本设备上，不会发送到任何地方。';
-
-  @override
-  String get permissionNotificationTitle => '需要通知权限';
-
-  @override
-  String get permissionNotificationBody => '用于在您到达或离开时通知您。';
-
-  @override
-  String get permissionReliabilityTitle => '为了不错过提醒';
-
-  @override
-  String get permissionReliabilityBody =>
-      '手机处于省电状态或正在使用其他应用时，到达提醒可能会延迟，或只显示为一条小通知。\n\n开启以下三项后，全屏提醒会一直持续到您关闭为止。\n\n• 忽略电池优化：省电时也能准时提醒\n• 显示在其他应用的上层：看视频时也会弹出提醒界面\n• 全屏通知：屏幕熄灭时也会自动点亮';
-
-  @override
-  String get permissionReliabilityAction => '全部开启';
-
-  @override
-  String get permissionReliabilityFootnote =>
-      '设置页面会依次打开。如果跳过，提醒界面不会自动弹出，要停止振动就需要点击通知打开应用。';
-
-  @override
-  String get permissionOpenSettingsTitle => '请在设置中修改';
-
-  @override
-  String get permissionOpenSettingsBody => '应用内无法再次请求这项权限。请打开设置，按下面的方式修改。';
-
-  @override
-  String get permissionOpenSettingsAction => '打开设置';
-
-  @override
-  String get permissionSettingsLocationRow => '位置 → 使用App期间 或 始终';
-
-  @override
-  String get permissionSettingsBackgroundRowIos => '位置 → 始终';
-
-  @override
-  String get permissionSettingsBackgroundRowAndroid => '位置 → 始终允许';
-
-  @override
-  String get permissionSettingsNotificationRow => '通知 → 允许通知';
-
-  @override
-  String get permissionSettingsReturnHintIos =>
-      '修改后，点击屏幕左上角的“◀ 应用名称”即可返回应用。更改位置权限后，应用可能会重新启动。';
-
-  @override
-  String get permissionSettingsReturnHintAndroid => '修改后，请用返回键回到应用。';
-
-  @override
-  String get permissionDoneTitle => '准备就绪';
-
-  @override
-  String get permissionDoneBody => '现在添加地点，就会在您到达和离开时提醒您。';
-
-  @override
-  String get permissionDoneAction => '开始使用';
-
-  @override
-  String get onboardingSkip => '稍后再说';
 
   @override
   String get onboardingErrorTitle => '无法确认权限状态';
@@ -136,13 +53,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsVibrationTitle => '振动强度';
 
   @override
-  String get settingsVibrationSubtitle => '未连接耳机时仅通过振动提醒';
-
-  @override
   String get settingsVolumeTitle => '提示音音量';
-
-  @override
-  String get settingsVolumeSubtitle => '耳机中播放的音量大小';
 
   @override
   String get settingsSectionReach => '确保提醒送达的权限';
@@ -155,9 +66,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDiagnosticsTitle => '运行日志';
-
-  @override
-  String get settingsDiagnosticsSubtitle => '查看并导出提醒何时、为何触发的记录';
 
   @override
   String get settingsPermissionGranted => '已允许';
@@ -222,7 +130,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diagnosticsReadFailed => '无法读取记录。';
 
   @override
-  String get diagnosticsEmpty => '暂无记录。\n重新打开应用或开始监测后就会出现记录。';
+  String get diagnosticsEmpty => '暂无记录';
 
   @override
   String get diagnosticsCopyAll => '全部复制';
@@ -596,11 +504,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get placeFormTimingBoth => '两者';
 
   @override
-  String get placeFormSoundTitle => '耳机提示音';
+  String get placeFormSoundTitle => '耳机声音';
 
   @override
-  String get placeFormSoundDescription =>
-      '仅在连接耳机（有线、USB-C 或蓝牙）时才会发出声音。\n绝不会通过扬声器发出声音。';
+  String get placeFormSoundDescription => '仅在连接耳机时响起，不会通过扬声器播放';
 
   @override
   String get placeFormSoundLabel => '提示音';
@@ -770,9 +677,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsWatchTitle => '在手表上接收提醒';
 
   @override
-  String get settingsWatchSubtitle => '如何在智能手表上接收到达提醒';
-
-  @override
   String get watchGuideIntro => '如果您佩戴智能手表，也可以在手表上收到提醒。请在手表一侧打开一次相关设置。';
 
   @override
@@ -884,9 +788,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAdPrivacyTitle => '广告隐私设置';
-
-  @override
-  String get settingsAdPrivacySubtitle => '查看或更改你的广告同意选择';
 
   @override
   String get settingsOpenLinkFailed => '无法打开链接，请确认已安装浏览器';
@@ -1140,9 +1041,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsReportTitle => '反馈问题';
 
   @override
-  String get settingsReportSubtitle => '通过邮件反馈故障或不便之处';
-
-  @override
   String get reportSheetTitle => '反馈问题';
 
   @override
@@ -1182,13 +1080,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsBackupExportTitle => '导出地点';
 
   @override
-  String get settingsBackupExportSubtitle => '将已登记的地点保存为文件或发送到其他地方';
-
-  @override
   String get settingsBackupImportTitle => '导入地点';
-
-  @override
-  String get settingsBackupImportSubtitle => '从导出的文件中导入地点';
 
   @override
   String get backupExportEmpty => '没有可导出的地点';
@@ -1335,9 +1227,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get proRowLifetime => '终身版';
 
   @override
-  String get proOwnedSubtitle => '所有功能已解锁';
-
-  @override
   String proDeviceLimitReached(int max) {
     return '最多可添加 $max 个地点';
   }
@@ -1481,9 +1370,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsVibrationPatternTitle => '振动模式';
 
   @override
-  String get settingsVibrationPatternSubtitle => '选择节奏，仅凭振动就能分辨地点';
-
-  @override
   String get vibrationPatternTitle => '振动模式';
 
   @override
@@ -1568,13 +1454,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHistoryTitle => '提醒记录';
 
   @override
-  String get settingsHistorySubtitle => '查看何时何地响过提醒';
-
-  @override
   String get historyTitle => '提醒记录';
 
   @override
-  String get historyEmpty => '还没有响过的提醒。到达或离开地点后会记录在这里。';
+  String get historyEmpty => '还没有响过的提醒';
 
   @override
   String get historyRetentionNote => '本机只保存最近 90 天的记录';
@@ -1692,9 +1575,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routineTitle => '例程';
 
   @override
-  String get settingsRoutineSubtitle => '将多个地点分组，一次开启或关闭';
-
-  @override
   String get routineDescription => '把一起使用的地点（如通勤路线）分成一组，就能在主屏幕一次开启或关闭。';
 
   @override
@@ -1780,13 +1660,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coachMarkStatusTitle => '查看是否正在监测';
 
   @override
-  String get coachMarkStatusBody => '开启地点后,这里会显示“监测中”,同时显示耳机是否已连接';
+  String get coachMarkStatusBody => '图标显示是否正在监测、耳机是否已连接。点按可查看详情';
 
   @override
   String get coachMarkAddTitle => '添加地点';
 
   @override
-  String get coachMarkAddBody => '在地图上选好位置,再设置半径和提醒时机(到达或离开)。提醒只会通过振动或耳机传达';
+  String get coachMarkAddBody => '在地图上选好位置,再设置半径和提醒时机(到达或离开)';
 
   @override
   String get coachMarkSheetTitle => '管理已添加的地点';
@@ -1810,9 +1690,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsCoachMarkTitle => '重新查看使用指南';
-
-  @override
-  String get settingsCoachMarkSubtitle => '再次显示主页面的核心功能引导';
 
   @override
   String get cloudSyncTitle => 'Google 云端硬盘同步';
@@ -2143,4 +2020,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingSceneBattery => '手机休眠时也会准时叫醒你';
+
+  @override
+  String get placeFormSoundToggle => '播放声音';
+
+  @override
+  String get historyEmptyDetail => '到达或离开地点后会记录在这里。';
+
+  @override
+  String get diagnosticsEmptyDetail => '重新打开应用或开始监测后就会出现记录。';
+
+  @override
+  String get routineEmptyTitle => '还没有例程';
+
+  @override
+  String get commonRetry => '重试';
+
+  @override
+  String get commonClearSearch => '清除搜索';
 }

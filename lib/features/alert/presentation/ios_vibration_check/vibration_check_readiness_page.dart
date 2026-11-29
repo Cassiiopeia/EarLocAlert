@@ -138,17 +138,17 @@ class _ReadinessRow extends StatelessWidget {
     final (statusIcon, statusText, statusColor) = switch (status) {
       _ReadinessStatus.reading => (null, null, palette.textSecondary),
       _ReadinessStatus.on => (
-        Icons.check_circle,
+        Icons.check_circle_outlined,
         l10n.vibrationCheckStatusOn,
         palette.accent,
       ),
       _ReadinessStatus.off => (
-        Icons.error,
+        Icons.error_outlined,
         l10n.vibrationCheckStatusOff,
         palette.warning,
       ),
       _ReadinessStatus.byTest => (
-        Icons.help,
+        Icons.help_outlined,
         l10n.vibrationCheckStatusByTest,
         palette.textSecondary,
       ),

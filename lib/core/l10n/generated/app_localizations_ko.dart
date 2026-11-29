@@ -15,7 +15,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLanguageTitle => '언어';
 
   @override
-  String get languageSheetHint => '고르면 바로 적용됩니다';
+  String get languageSheetHint => '고르면 바로 바뀌어요';
 
   @override
   String get languageFollowDevice => '기기 설정 따르기';
@@ -26,104 +26,19 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get languageChanged => '언어를 바꿨습니다';
+  String get languageChanged => '언어를 바꿨어요';
 
   @override
   String get languageUndo => '되돌리기';
 
   @override
-  String get permissionContinue => '계속';
+  String get permissionLocalOnlyFootnote => '위치 정보는 이 기기에만 저장되고 어디에도 보내지 않아요.';
 
   @override
-  String get permissionLocalOnlyFootnote => '위치 정보는 기기에만 저장되며 어디에도 전송되지 않습니다.';
+  String get onboardingErrorTitle => '권한 상태를 확인하지 못했어요';
 
   @override
-  String get permissionLocationTitle => '위치 권한이 필요합니다';
-
-  @override
-  String get permissionLocationBody =>
-      '알림을 걸어둘 장소를 지도에서 고르고, 지금 어디쯤인지 표시하기 위해 사용합니다.';
-
-  @override
-  String get permissionBackgroundTitle => '항상 허용이 필요합니다';
-
-  @override
-  String get permissionBackgroundBody =>
-      '앱을 열어두지 않아도 도착과 출발을 알려드리려면 백그라운드에서 위치를 확인해야 합니다.\n\n이 권한이 없으면 화면을 계속 보고 있어야 해서, 알림 자체가 의미를 잃습니다.';
-
-  @override
-  String get permissionBackgroundActionAndroid => '설정에서 항상 허용';
-
-  @override
-  String get permissionBackgroundFootnoteAndroid =>
-      '설정 화면에서 위치 권한을 \"항상 허용\"으로 바꿔주세요.\n위치 정보는 기기에만 저장되며 어디에도 전송되지 않습니다.';
-
-  @override
-  String get permissionNotificationTitle => '알림 권한이 필요합니다';
-
-  @override
-  String get permissionNotificationBody => '도착하거나 떠날 때 알려드리기 위해 사용합니다.';
-
-  @override
-  String get permissionReliabilityTitle => '알림을 놓치지 않으려면';
-
-  @override
-  String get permissionReliabilityBody =>
-      '휴대폰이 절전에 들어가거나 다른 앱을 보고 있으면, 도착 알림이 늦게 오거나 작은 알림으로만 지나갑니다.\n\n다음 세 가지를 켜면 화면을 덮는 알림이 해제할 때까지 계속됩니다.\n\n• 배터리 사용량 최적화 제외: 절전 중에도 제때 알립니다\n• 다른 앱 위에 표시: 영상을 보는 중에도 알림 화면이 뜹니다\n• 전체 화면 알림: 화면이 꺼져 있어도 깨웁니다';
-
-  @override
-  String get permissionReliabilityAction => '세 가지 모두 켜기';
-
-  @override
-  String get permissionReliabilityFootnote =>
-      '설정 화면이 차례로 열립니다. 건너뛰면 알림 화면이 저절로 뜨지 않아, 진동을 끄려면 알림을 눌러 앱을 열어야 합니다.';
-
-  @override
-  String get permissionOpenSettingsTitle => '설정에서 직접 바꿔주세요';
-
-  @override
-  String get permissionOpenSettingsBody =>
-      '앱 안에서는 다시 물을 수 없는 권한이에요. 설정을 열어 아래처럼 바꿔주세요.';
-
-  @override
-  String get permissionOpenSettingsAction => '설정 열기';
-
-  @override
-  String get permissionSettingsLocationRow => '위치 → 앱을 사용하는 동안 또는 항상';
-
-  @override
-  String get permissionSettingsBackgroundRowIos => '위치 → 항상';
-
-  @override
-  String get permissionSettingsBackgroundRowAndroid => '위치 → 항상 허용';
-
-  @override
-  String get permissionSettingsNotificationRow => '알림 → 알림 허용';
-
-  @override
-  String get permissionSettingsReturnHintIos =>
-      '바꾼 뒤 화면 왼쪽 위의 ◀ 앱 이름을 누르면 앱으로 돌아와요. 위치 권한을 바꾸면 앱이 다시 시작될 수 있어요.';
-
-  @override
-  String get permissionSettingsReturnHintAndroid => '바꾼 뒤 뒤로 가기로 앱에 돌아오세요.';
-
-  @override
-  String get permissionDoneTitle => '준비되었습니다';
-
-  @override
-  String get permissionDoneBody => '이제 장소를 등록하면 도착과 출발을 알려드립니다.';
-
-  @override
-  String get permissionDoneAction => '시작하기';
-
-  @override
-  String get onboardingSkip => '나중에 하기';
-
-  @override
-  String get onboardingErrorTitle => '권한 상태를 확인하지 못했습니다';
-
-  @override
-  String get onboardingErrorHint => '잠시 후 다시 시도해주세요.';
+  String get onboardingErrorHint => '잠시 후 다시 시도해 주세요.';
 
   @override
   String get onboardingRetry => '다시 시도';
@@ -138,13 +53,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsVibrationTitle => '진동 세기';
 
   @override
-  String get settingsVibrationSubtitle => '이어폰이 없을 때는 진동만으로 알립니다';
-
-  @override
   String get settingsVolumeTitle => '알림음 크기';
-
-  @override
-  String get settingsVolumeSubtitle => '이어폰으로 들릴 소리 크기';
 
   @override
   String get settingsSectionReach => '알림 도달 권한';
@@ -159,34 +68,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDiagnosticsTitle => '동작 기록';
 
   @override
-  String get settingsDiagnosticsSubtitle => '알림이 언제 왜 울렸는지 기록을 보고 내보냅니다';
-
-  @override
   String get settingsPermissionGranted => '허용됨';
 
   @override
   String get settingsPermNotifyTitle => '알림 표시';
 
   @override
-  String get settingsPermNotifyDesc => '없으면 도착해도 알림이 뜨지 않습니다';
+  String get settingsPermNotifyDesc => '없으면 도착해도 알림이 뜨지 않아요';
 
   @override
   String get settingsPermBatteryTitle => '배터리 최적화 제외';
 
   @override
-  String get settingsPermBatteryDesc => '없으면 절전 중 알림이 늦거나 오지 않습니다';
+  String get settingsPermBatteryDesc => '없으면 절전 중에 알림이 늦거나 오지 않아요';
 
   @override
   String get settingsPermOverlayTitle => '다른 앱 위에 표시';
 
   @override
-  String get settingsPermOverlayDesc => '없으면 앱 사용 중에 알림 화면이 뜨지 않습니다';
+  String get settingsPermOverlayDesc => '없으면 다른 앱을 쓰는 중에 알림 화면이 뜨지 않아요';
 
   @override
   String get settingsPermFullScreenTitle => '전체 화면 알림';
 
   @override
-  String get settingsPermFullScreenDesc => '없으면 화면이 꺼져 있을 때 알림 화면이 뜨지 않습니다';
+  String get settingsPermFullScreenDesc => '없으면 화면이 꺼져 있을 때 알림 화면이 뜨지 않아요';
 
   @override
   String get diagnosticsTitle => '동작 기록';
@@ -207,24 +113,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get diagnosticsExportSubject => '이어폰위치알림 기록';
 
   @override
-  String get diagnosticsCopied => '클립보드에 복사했습니다';
+  String get diagnosticsCopied => '클립보드에 복사했어요';
 
   @override
   String get diagnosticsClearTitle => '기록을 지울까요?';
 
   @override
-  String get diagnosticsClearBody => '지운 기록은 되돌릴 수 없습니다.';
+  String get diagnosticsClearBody => '지운 기록은 되돌릴 수 없어요.';
 
   @override
   String diagnosticsHeader(int lineCount, String size, String maxSize) {
-    return '$lineCount건 · $size / 최대 $maxSize\n기기 안에만 저장되며 전송되지 않습니다. 가득 차면 오래된 것부터 지워집니다';
+    return '$lineCount건 · $size / 최대 $maxSize\n이 기기에만 저장되고 전송되지 않아요. 가득 차면 오래된 것부터 지워요';
   }
 
   @override
-  String get diagnosticsReadFailed => '기록을 읽지 못했습니다.';
+  String get diagnosticsReadFailed => '기록을 읽지 못했어요';
 
   @override
-  String get diagnosticsEmpty => '아직 기록이 없습니다.\n앱을 다시 켜거나 감시가 시작되면 쌓입니다.';
+  String get diagnosticsEmpty => '아직 기록이 없어요';
 
   @override
   String get diagnosticsCopyAll => '전체 복사';
@@ -233,7 +139,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get diagnosticsAppState => '앱 상태';
 
   @override
-  String get diagnosticsAppStateHint => '권한·장소·설정·기기 상태입니다. 내보내기에 함께 담깁니다';
+  String get diagnosticsAppStateHint => '권한·장소·설정·기기 상태예요. 내보내기에 함께 담겨요';
 
   @override
   String get diagnosticsSearchHint => '태그·장소·내용 검색';
@@ -269,7 +175,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get diagnosticsNoMatch => '조건에 맞는 기록이 없습니다.';
+  String get diagnosticsNoMatch => '조건에 맞는 기록이 없어요';
 
   @override
   String get routeDeletedSound => '삭제된 음원 (기본음으로 알림)';
@@ -330,30 +236,29 @@ class AppLocalizationsKo extends AppLocalizations {
       '알림 화면을 벗어났을 때 다시 돌아오는 알림입니다';
 
   @override
-  String get alertDismissedTitle => '알림을 껐습니다';
+  String get alertDismissedTitle => '알림을 껐어요';
 
   @override
   String get volumeTitle => '알림음 크기';
 
   @override
   String get volumeDescription =>
-      '알림이 울릴 때 시스템 볼륨이 이 수준보다 낮으면 여기까지 올렸다가, 끄면 원래대로 되돌립니다.';
+      '울릴 때 볼륨이 이보다 낮으면 여기까지 올리고, 알림을 끄면 원래대로 돌려놓아요.';
 
   @override
   String get volumePreviewStop => '미리듣기 멈추기';
 
   @override
-  String get volumePreviewNoHeadphones => '이어폰이 연결되어 있지 않아 미리듣기를 할 수 없습니다.';
+  String get volumePreviewNoHeadphones => '이어폰을 연결해야 미리 들을 수 있어요.';
 
   @override
-  String get volumePreviewFailed => '재생에 실패했습니다.';
+  String get volumePreviewFailed => '재생하지 못했어요.';
 
   @override
   String get vibrationTitle => '진동 세기';
 
   @override
-  String get vibrationDescription =>
-      '이어폰이 연결되지 않았을 때는 진동만으로 알립니다. 고르면 그 세기로 한 번 울려 확인할 수 있습니다.';
+  String get vibrationDescription => '이어폰이 없으면 진동으로만 알려요. 고르면 그 세기로 한 번 울려요.';
 
   @override
   String get vibrationWeak => '약하게';
@@ -397,7 +302,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get soundPickerCustomEmpty => '기기에 있는 음원 파일을 등록해 쓸 수 있습니다.';
+  String get soundPickerCustomEmpty => '기기에 있는 음원 파일을 알림음으로 쓸 수 있어요.';
 
   @override
   String get soundPickerAdd => '음원 추가';
@@ -407,20 +312,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get soundPickerHeadphoneNotice =>
-      '이어폰을 연결하면 들어볼 수 있습니다. 알림음은 이어폰이 연결됐을 때만 재생됩니다.';
+      '이어폰을 연결하면 들어볼 수 있어요. 알림음은 이어폰으로만 나와요.';
 
   @override
-  String get soundPreviewFailed => '재생할 수 없는 음원입니다';
+  String get soundPreviewFailed => '재생할 수 없는 음원이에요';
 
   @override
-  String get soundSaveFailed => '음원을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.';
+  String get soundSaveFailed => '음원을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
   @override
   String get soundDeleteTitle => '음원을 삭제할까요?';
 
   @override
   String soundDeleteBody(String name) {
-    return '$name\n\n이 음원을 쓰던 장소는 기본음으로 알립니다.';
+    return '$name\n\n이 음원을 쓰던 장소는 기본음으로 울려요.';
   }
 
   @override
@@ -430,31 +335,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String soundImportLimitReached(int max) {
-    return '음원은 최대 $max개까지 등록할 수 있습니다. 쓰지 않는 음원을 지우고 다시 시도해주세요.';
+    return '음원은 $max개까지 등록할 수 있어요. 쓰지 않는 음원을 지운 뒤 다시 시도해 주세요.';
   }
 
   @override
   String soundImportNoExtension(String allowed) {
-    return '확장자가 없는 파일입니다. $allowed 형식만 쓸 수 있습니다.';
+    return '확장자가 없는 파일이에요. $allowed 형식만 쓸 수 있어요.';
   }
 
   @override
   String soundImportUnsupported(String extension, String allowed) {
-    return '$extension 형식은 쓸 수 없습니다. $allowed 만 가능합니다.';
+    return '$extension 형식은 쓸 수 없어요. $allowed 형식만 가능해요.';
   }
 
   @override
   String soundImportTooLarge(String size, String max) {
-    return '파일이 너무 큽니다 ($size / 최대 $max).';
+    return '파일이 너무 커요 ($size / 최대 $max).';
   }
 
   @override
   String soundImportTooLong(String duration, String max) {
-    return '너무 깁니다 ($duration / 최대 $max). 알림음은 반복 재생되므로 짧아도 됩니다.';
+    return '너무 길어요 ($duration / 최대 $max). 알림음은 반복해서 울리니 짧아도 괜찮아요.';
   }
 
   @override
-  String get soundImportNotPlayable => '재생할 수 없는 파일입니다. 다른 파일을 골라주세요.';
+  String get soundImportNotPlayable => '재생할 수 없는 파일이에요. 다른 파일을 골라 주세요.';
 
   @override
   String get soundPresetDefault => '기본음';
@@ -484,10 +389,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeSearchHint => '장소·주소 검색';
 
   @override
-  String get placeSearchUnavailable => '검색을 사용할 수 없습니다. 지도를 움직여 위치를 맞춰주세요';
+  String get placeSearchUnavailable => '지금은 검색할 수 없어요. 지도를 움직여 위치를 맞춰 주세요';
 
   @override
-  String get placePickerPinHint => '지도를 움직여 핀을 맞추세요';
+  String get placePickerPinHint => '지도를 움직여 핀을 맞춰 주세요';
 
   @override
   String get placePickerConfirm => '이 위치로 선택';
@@ -525,7 +430,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String placeFormDeleteBody(String name) {
-    return '\'$name\' 장소가 목록에서 사라집니다. 삭제한 직후에는 되돌릴 수 있습니다.';
+    return '\'$name\' 장소를 지워요. 지운 직후에는 되돌릴 수 있어요.';
   }
 
   @override
@@ -535,7 +440,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeFormLeaveTitle => '저장하지 않고 나갈까요?';
 
   @override
-  String get placeFormLeaveBody => '지금까지 바꾼 내용은 사라집니다.';
+  String get placeFormLeaveBody => '바꾼 내용은 저장되지 않아요.';
 
   @override
   String get placeFormKeepEditing => '계속 편집';
@@ -565,7 +470,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeFormRepickOnMap => '지도에서 다시 선택';
 
   @override
-  String get placeFormNoLocation => '아직 위치를 고르지 않았습니다';
+  String get placeFormNoLocation => '아직 위치를 고르지 않았어요';
 
   @override
   String placeFormCoordinates(String value) {
@@ -602,11 +507,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeFormTimingBoth => '둘 다';
 
   @override
-  String get placeFormSoundTitle => '이어폰 소리 알림';
+  String get placeFormSoundTitle => '이어폰 소리';
 
   @override
-  String get placeFormSoundDescription =>
-      '이어폰(줄·블루투스)이 연결된 경우에만 소리가 납니다.\n스피커로는 절대 소리가 나지 않습니다.';
+  String get placeFormSoundDescription => '이어폰이 연결됐을 때만 울려요. 스피커로는 나지 않아요';
 
   @override
   String get placeFormSoundLabel => '알림음';
@@ -621,35 +525,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeFormSubmitSave => '저장';
 
   @override
-  String get placeErrorEmptyName => '이름을 입력해주세요';
+  String get placeErrorEmptyName => '이름을 입력해 주세요';
 
   @override
   String placeErrorRadius(int min, int max) {
-    return '반경은 ${min}m ~ ${max}m 사이여야 합니다';
+    return '반경은 ${min}m ~ ${max}m 사이로 정해 주세요';
   }
 
   @override
-  String get placeErrorCoordinates => '위치 좌표가 올바르지 않습니다';
+  String get placeErrorCoordinates => '위치 좌표가 올바르지 않아요';
 
   @override
   String placeErrorLimit(int max) {
-    return '장소는 최대 $max개까지 등록할 수 있습니다';
+    return '장소는 $max개까지 등록할 수 있어요';
   }
 
   @override
-  String get placeErrorEmptyWindow => '시간대의 시작과 종료가 같습니다. 하루 종일 알리려면 시간대를 지우세요';
+  String get placeErrorEmptyWindow =>
+      '시간대의 시작과 종료가 같아요. 하루 종일 알리려면 시간대를 지워 주세요';
 
   @override
-  String get placeErrorNoDays => '시간대에 요일을 하나 이상 골라주세요';
+  String get placeErrorNoDays => '시간대에 요일을 하나 이상 골라 주세요';
 
   @override
-  String get placeEmptyTitle => '첫 장소를 등록해주세요';
+  String get placeEmptyTitle => '첫 장소를 등록해 주세요';
 
   @override
   String get placeEmptyAction => '장소 등록';
 
   @override
-  String get placeHomeLocationUnavailable => '현재 위치를 확인할 수 없습니다. 위치 권한을 확인해주세요';
+  String get placeHomeLocationUnavailable => '현재 위치를 확인할 수 없어요. 위치 권한을 확인해 주세요';
 
   @override
   String get placeLocationSlow => '현재 위치를 찾는 중 시간이 걸리고 있어요. 잠시 후 다시 눌러주세요';
@@ -682,7 +587,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeHomeWeakFixButton => '켜기';
 
   @override
-  String get placeHomeWeakPowerSaving => '절전 중이거나 다른 앱을 쓰는 동안 알림이 약해집니다';
+  String get placeHomeWeakPowerSaving => '절전 중이거나 다른 앱을 쓰는 동안 알림이 약해져요';
 
   @override
   String placeHomeWeakMissing(String items) {
@@ -693,7 +598,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeHomeAddPlace => '장소 추가';
 
   @override
-  String get placeHomeLoadFailed => '장소를 불러오지 못했습니다';
+  String get placeHomeLoadFailed => '장소를 불러오지 못했어요';
 
   @override
   String get placeHomeSettings => '설정';
@@ -705,7 +610,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scheduleAlways => '항상 알림';
 
   @override
-  String get scheduleAlwaysHint => '항상 알림. 시간대를 더하면 그 시간에만 울립니다';
+  String get scheduleAlwaysHint => '지금은 항상 울려요. 시간대를 넣으면 그 시간에만 울려요';
 
   @override
   String get scheduleAdd => '시간대 추가';
@@ -760,12 +665,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String scheduleCrossesMidnight(String window) {
-    return '종료가 시작보다 이르므로 자정을 넘긴 것으로 봅니다 ($window)';
+    return '종료가 시작보다 이르면 다음 날까지 이어져요 ($window)';
   }
 
   @override
-  String get scheduleSameStartEnd =>
-      '시작과 종료가 같습니다. 하루 종일 알리려면 시간대를 만들지 않으면 됩니다.';
+  String get scheduleSameStartEnd => '시작과 종료가 같아요. 하루 종일 알리려면 시간대를 만들지 않아도 돼요.';
 
   @override
   String get scheduleSave => '저장';
@@ -777,32 +681,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsWatchTitle => '워치로 알림 받기';
 
   @override
-  String get settingsWatchSubtitle => '스마트워치에서도 도착 알림을 받는 방법';
-
-  @override
   String get watchGuideIntro =>
       '스마트워치를 차고 있다면 워치에서도 알림을 받을 수 있어요. 워치 쪽 설정을 한 번만 켜 주세요.';
 
   @override
-  String get watchGuideAndroidStep1 => '폰에서 Galaxy Wearable 같은 워치 앱을 엽니다';
+  String get watchGuideAndroidStep1 => '폰에서 Galaxy Wearable 같은 워치 앱을 열어요';
 
   @override
-  String get watchGuideAndroidStep2 => '워치 설정 → 알림 → 앱 알림으로 들어갑니다';
+  String get watchGuideAndroidStep2 => '워치 설정 → 알림 → 앱 알림으로 들어가요';
 
   @override
   String watchGuideAndroidStep3(String appName) {
-    return '목록에서 \"$appName\"을 켭니다';
+    return '목록에서 \"$appName\"을 켜요';
   }
 
   @override
-  String get watchGuideIosStep1 => 'iPhone 에서 Watch 앱을 엽니다';
+  String get watchGuideIosStep1 => 'iPhone에서 Watch 앱을 열어요';
 
   @override
-  String get watchGuideIosStep2 => '알림으로 들어갑니다';
+  String get watchGuideIosStep2 => '알림으로 들어가요';
 
   @override
   String watchGuideIosStep3(String appName) {
-    return '\"$appName\"이 보이면 켭니다. iPhone 이 잠겨 있을 때 워치로 알림이 갑니다';
+    return '\"$appName\"이 보이면 켜요. iPhone이 잠겨 있을 때 워치로 알림이 가요';
   }
 
   @override
@@ -833,7 +734,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themeUndo => '되돌리기';
 
   @override
-  String get placeFormSaveFailed => '저장하지 못했습니다. 잠시 후 다시 시도해주세요.';
+  String get placeFormSaveFailed => '저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
   @override
   String get scheduleCancel => '취소';
@@ -892,9 +793,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsAdPrivacyTitle => '광고 개인정보 설정';
-
-  @override
-  String get settingsAdPrivacySubtitle => '광고 동의 선택을 다시 확인하거나 바꿉니다';
 
   @override
   String get settingsOpenLinkFailed => '링크를 열 수 없어요. 브라우저가 설치되어 있는지 확인해 주세요';
@@ -1156,20 +1054,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsReportTitle => '문제 신고';
 
   @override
-  String get settingsReportSubtitle => '불편한 점이나 오류를 메일로 보냅니다';
-
-  @override
   String get reportSheetTitle => '문제 신고';
 
   @override
-  String get reportSheetHint => '메일 앱이 열립니다. 내용을 적고 직접 보내 주세요.';
+  String get reportSheetHint => '메일 앱이 열려요. 내용을 적어 직접 보내 주세요.';
 
   @override
   String get reportAttachLog => '동작 기록 함께 보내기';
 
   @override
   String get reportAttachLogNote =>
-      '위치 좌표·등록 장소·설정이 담긴 기록이 첨부됩니다. 보내기 전에 메일에서 확인할 수 있고, 직접 보낼 때만 전송됩니다.';
+      '위치 좌표·장소·설정이 담긴 기록이 붙어요. 메일에서 확인한 뒤 직접 보낼 때만 전송돼요.';
 
   @override
   String get reportOpenMail => '메일 앱 열기';
@@ -1181,15 +1076,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reportMailPrompt => '어떤 문제가 있었는지 적어 주세요.';
 
   @override
-  String get reportMailInfoHeader => '아래는 확인에 필요한 기기 정보입니다. 지우지 말아 주세요.';
+  String get reportMailInfoHeader => '아래는 확인에 필요한 기기 정보예요. 지우지 말아 주세요.';
 
   @override
   String reportFallbackNotice(String address) {
-    return '메일 계정이 없어 공유 화면으로 열었습니다. 받는 사람은 $address 입니다.';
+    return '메일 계정이 없어 공유 화면으로 열었어요. 받는 사람은 $address예요.';
   }
 
   @override
-  String get reportFailed => '메일을 열지 못했습니다. 받는 사람 주소를 복사했습니다.';
+  String get reportFailed => '메일을 열지 못했어요. 받는 사람 주소를 복사했어요.';
 
   @override
   String get settingsSectionBackup => '백업';
@@ -1198,23 +1093,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsBackupExportTitle => '장소 내보내기';
 
   @override
-  String get settingsBackupExportSubtitle => '등록한 장소를 파일로 저장하거나 다른 곳으로 보냅니다';
-
-  @override
   String get settingsBackupImportTitle => '장소 불러오기';
 
   @override
-  String get settingsBackupImportSubtitle => '내보낸 파일에서 장소를 가져옵니다';
-
-  @override
-  String get backupExportEmpty => '내보낼 장소가 없습니다';
+  String get backupExportEmpty => '내보낼 장소가 없어요';
 
   @override
   String get backupExportSubject => '이어폰위치알림 장소 백업';
 
   @override
   String backupExportCustomSound(int count) {
-    return '내 음원을 쓰는 장소 $count곳은 기본 알림음으로 담았습니다';
+    return '내 음원을 쓰는 장소 $count곳은 기본 알림음으로 담았어요';
   }
 
   @override
@@ -1222,7 +1111,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String backupImportBody(int count, int existing) {
-    return '파일에서 장소 $count곳을 찾았습니다. 지금 등록된 장소는 $existing곳입니다. 이미 있는 장소는 건너뜁니다.';
+    return '파일에서 장소 $count곳을 찾았어요. 지금 등록된 장소는 $existing곳이에요. 이미 있는 장소는 건너뛰어요.';
   }
 
   @override
@@ -1239,7 +1128,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String backupReplaceBody(int existing) {
-    return '지금 등록된 장소 $existing곳이 지워지고 파일의 장소로 바뀝니다. 되돌릴 수 없습니다.';
+    return '지금 등록된 장소 $existing곳이 지워지고 파일의 장소로 바뀌어요. 되돌릴 수 없어요.';
   }
 
   @override
@@ -1247,35 +1136,35 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String backupImportResult(int added, int skipped) {
-    return '장소 $added곳을 불러왔습니다. 건너뜀 $skipped곳';
+    return '장소 $added곳을 불러왔어요. 건너뜀 $skipped곳';
   }
 
   @override
-  String get backupImportNone => '불러올 새 장소가 없습니다';
+  String get backupImportNone => '불러올 새 장소가 없어요';
 
   @override
   String backupImportBodyWithRoutines(int count, int routines, int existing) {
-    return '파일에서 장소 $count곳과 루틴 $routines개를 찾았습니다. 지금 등록된 장소는 $existing곳입니다. 이미 있는 장소는 건너뛰고, 같은 이름의 루틴은 장소를 합칩니다.';
+    return '파일에서 장소 $count곳과 루틴 $routines개를 찾았어요. 지금 등록된 장소는 $existing곳이에요. 이미 있는 장소는 건너뛰고, 이름이 같은 루틴은 장소를 합쳐요.';
   }
 
   @override
   String backupImportResultWithRoutines(int added, int routines, int skipped) {
-    return '장소 $added곳, 루틴 $routines개를 불러왔습니다. 건너뜀 $skipped곳';
+    return '장소 $added곳, 루틴 $routines개를 불러왔어요. 건너뜀 $skipped곳';
   }
 
   @override
   String backupReplaceBodyWithRoutines(int existing) {
-    return '지금 등록된 장소 $existing곳과 루틴이 지워지고 파일의 내용으로 바뀝니다. 되돌릴 수 없습니다.';
+    return '지금 등록된 장소 $existing곳과 루틴이 지워지고 파일의 내용으로 바뀌어요. 되돌릴 수 없어요.';
   }
 
   @override
-  String get backupImportInvalid => '이 앱에서 내보낸 장소 파일이 아닙니다';
+  String get backupImportInvalid => '이 앱에서 내보낸 장소 파일이 아니에요';
 
   @override
-  String get backupImportNewer => '더 새로운 버전의 앱에서 만든 파일입니다. 앱을 업데이트한 뒤 다시 불러오세요';
+  String get backupImportNewer => '더 새 버전의 앱에서 만든 파일이에요. 앱을 업데이트한 뒤 다시 불러와 주세요';
 
   @override
-  String get backupImportReadFailed => '파일을 읽지 못했습니다';
+  String get backupImportReadFailed => '파일을 읽지 못했어요';
 
   @override
   String get proSheetTitle => '평생 이용권';
@@ -1349,9 +1238,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get proRowLifetime => '평생 이용권';
-
-  @override
-  String get proOwnedSubtitle => '모든 기능이 열려 있어요';
 
   @override
   String proDeviceLimitReached(int max) {
@@ -1500,9 +1386,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsVibrationPatternTitle => '진동 패턴';
 
   @override
-  String get settingsVibrationPatternSubtitle => '진동만으로 장소를 구분할 수 있게 리듬을 골라요';
-
-  @override
   String get vibrationPatternTitle => '진동 패턴';
 
   @override
@@ -1588,13 +1471,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsHistoryTitle => '도착 기록';
 
   @override
-  String get settingsHistorySubtitle => '언제 어디서 알림이 울렸는지 봐요';
-
-  @override
   String get historyTitle => '도착 기록';
 
   @override
-  String get historyEmpty => '아직 울린 알림이 없어요. 장소에 도착하거나 떠나면 여기에 남아요.';
+  String get historyEmpty => '아직 울린 알림이 없어요';
 
   @override
   String get historyRetentionNote => '최근 90일 기록만 이 기기에 보관해요';
@@ -1712,9 +1592,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routineTitle => '루틴';
 
   @override
-  String get settingsRoutineSubtitle => '장소 여러 개를 묶어 한 번에 켜고 꺼요';
-
-  @override
   String get routineDescription => '출근길처럼 함께 쓰는 장소를 묶어 두면 홈에서 한 번에 켜고 끌 수 있어요.';
 
   @override
@@ -1801,14 +1678,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coachMarkStatusBody =>
-      '켜 둔 장소가 있으면 여기에 \'감시 중\'이 떠요. 이어폰이 연결됐는지도 함께 알려 줘요';
+      '감시 중인지, 이어폰이 연결됐는지 아이콘으로 보여요. 누르면 지금 상태를 자세히 알려 줘요';
 
   @override
   String get coachMarkAddTitle => '장소를 등록해요';
 
   @override
-  String get coachMarkAddBody =>
-      '지도에서 위치를 고르고 반경과 알림 방향(도착·출발)을 정해요. 알림은 진동이나 이어폰으로만 와요';
+  String get coachMarkAddBody => '지도에서 위치를 고르고 반경과 알림 시점(도착·출발)을 정해요';
 
   @override
   String get coachMarkSheetTitle => '등록한 장소를 관리해요';
@@ -1833,9 +1709,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsCoachMarkTitle => '사용법 다시 보기';
-
-  @override
-  String get settingsCoachMarkSubtitle => '홈 화면의 핵심 기능 안내를 다시 보여줘요';
 
   @override
   String get cloudSyncTitle => '구글 드라이브 동기화';
@@ -2169,4 +2042,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingSceneBattery => '휴대폰이 쉬고 있어도 제때 깨워요';
+
+  @override
+  String get placeFormSoundToggle => '소리 내기';
+
+  @override
+  String get historyEmptyDetail => '장소에 도착하거나 떠나면 여기에 남아요';
+
+  @override
+  String get diagnosticsEmptyDetail => '앱을 다시 켜거나 감시가 시작되면 쌓여요';
+
+  @override
+  String get routineEmptyTitle => '아직 루틴이 없어요';
+
+  @override
+  String get commonRetry => '다시 시도';
+
+  @override
+  String get commonClearSearch => '검색어 지우기';
 }

@@ -160,7 +160,7 @@ class _ComparisonValue extends StatelessWidget {
     final color = isPro ? colors.accent : colors.textSecondary;
     final text = value;
     if (text == null) {
-      return Icon(Icons.check_rounded, size: AppIconSize.inline, color: color);
+      return Icon(Icons.check_outlined, size: AppIconSize.inline, color: color);
     }
     return Text(
       text.isEmpty ? '—' : context.keepAllText(text),

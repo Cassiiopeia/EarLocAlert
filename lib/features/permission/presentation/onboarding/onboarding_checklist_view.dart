@@ -148,12 +148,12 @@ class OnboardingChecklistView extends StatelessWidget {
         l10n.onboardingRowBackgroundWhy,
       ),
       PermissionKind.batteryOptimization => (
-        Icons.battery_charging_full_rounded,
+        Icons.battery_charging_full_outlined,
         l10n.onboardingRowBattery,
         l10n.onboardingRowBatteryWhy,
       ),
       _ => (
-        Icons.notifications_none_rounded,
+        Icons.notifications_none_outlined,
         l10n.onboardingRowNotification,
         l10n.onboardingRowNotificationWhy,
       ),
@@ -177,7 +177,7 @@ class OnboardingChecklistView extends StatelessWidget {
         OnboardingPermissionRow(
           icon: kind == PermissionKind.overlay
               ? Icons.layers_outlined
-              : Icons.fullscreen_rounded,
+              : Icons.fullscreen_outlined,
           title: kind == PermissionKind.overlay
               ? l10n.onboardingRowOverlay
               : l10n.onboardingRowFullScreen,

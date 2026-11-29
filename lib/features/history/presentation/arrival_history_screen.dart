@@ -8,6 +8,7 @@ import '../../../core/ui/components/grouped_list_row.dart';
 import '../../../core/ui/components/grouped_list_section.dart';
 import '../../../core/ui/components/loading_indicator.dart';
 import '../../../core/ui/components/locked_content_blur.dart';
+import '../../../core/ui/feedback/empty_state_message.dart';
 import '../../../core/ui/foundation/alert_direction_appearance.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
 import '../../../core/ui/foundation/app_semantic_colors.dart';
@@ -57,7 +58,7 @@ class _ArrivalHistoryScreenState extends State<ArrivalHistoryScreen> {
           : RefreshIndicator(
               onRefresh: widget.onRefresh,
               child: records.isEmpty
-                  ? _EmptyHistory(message: l10n.historyEmpty)
+                  ? const _EmptyHistory()
                   : _buildList(context, records),
             ),
     );
@@ -249,24 +250,15 @@ class _PlaceFilterChips extends StatelessWidget {
 
 /// 기록 없음 (당겨서 새로고침이 되게 스크롤 가능)
 class _EmptyHistory extends StatelessWidget {
-  const _EmptyHistory({required this.message});
-
-  final String message;
+  const _EmptyHistory();
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.lg),
     children: [
-      Icon(
-        Icons.history_outlined,
-        size: AppIconSize.hero,
-        color: context.appColors.textSecondary,
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      Text(
-        context.keepAllText(message),
-        style: context.appTextStyles.body,
-        textAlign: TextAlign.center,
+      EmptyStateMessage(
+        icon: Icons.history_outlined,
+        title: context.l10n.historyEmpty,
+        detail: context.l10n.historyEmptyDetail,
       ),
     ],
   );

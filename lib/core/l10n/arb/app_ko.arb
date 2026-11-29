@@ -2,10 +2,10 @@
   "@@locale": "ko",
   "appName": "이어폰위치알림",
   "settingsLanguageTitle": "언어",
-  "languageSheetHint": "고르면 바로 적용됩니다",
+  "languageSheetHint": "고르면 바로 바뀌어요",
   "languageFollowDevice": "기기 설정 따르기",
   "languageFollowDeviceHint": "지금은 {language}",
-  "languageChanged": "언어를 바꿨습니다",
+  "languageChanged": "언어를 바꿨어요",
   "languageUndo": "되돌리기",
   "@languageFollowDeviceHint": {
     "placeholders": {
@@ -14,66 +14,37 @@
       }
     }
   },
-  "permissionContinue": "계속",
-  "permissionLocalOnlyFootnote": "위치 정보는 기기에만 저장되며 어디에도 전송되지 않습니다.",
-  "permissionLocationTitle": "위치 권한이 필요합니다",
-  "permissionLocationBody": "알림을 걸어둘 장소를 지도에서 고르고, 지금 어디쯤인지 표시하기 위해 사용합니다.",
-  "permissionBackgroundTitle": "항상 허용이 필요합니다",
-  "permissionBackgroundBody": "앱을 열어두지 않아도 도착과 출발을 알려드리려면 백그라운드에서 위치를 확인해야 합니다.\n\n이 권한이 없으면 화면을 계속 보고 있어야 해서, 알림 자체가 의미를 잃습니다.",
-  "permissionBackgroundActionAndroid": "설정에서 항상 허용",
-  "permissionBackgroundFootnoteAndroid": "설정 화면에서 위치 권한을 \"항상 허용\"으로 바꿔주세요.\n위치 정보는 기기에만 저장되며 어디에도 전송되지 않습니다.",
-  "permissionNotificationTitle": "알림 권한이 필요합니다",
-  "permissionNotificationBody": "도착하거나 떠날 때 알려드리기 위해 사용합니다.",
-  "permissionReliabilityTitle": "알림을 놓치지 않으려면",
-  "permissionReliabilityBody": "휴대폰이 절전에 들어가거나 다른 앱을 보고 있으면, 도착 알림이 늦게 오거나 작은 알림으로만 지나갑니다.\n\n다음 세 가지를 켜면 화면을 덮는 알림이 해제할 때까지 계속됩니다.\n\n• 배터리 사용량 최적화 제외: 절전 중에도 제때 알립니다\n• 다른 앱 위에 표시: 영상을 보는 중에도 알림 화면이 뜹니다\n• 전체 화면 알림: 화면이 꺼져 있어도 깨웁니다",
-  "permissionReliabilityAction": "세 가지 모두 켜기",
-  "permissionReliabilityFootnote": "설정 화면이 차례로 열립니다. 건너뛰면 알림 화면이 저절로 뜨지 않아, 진동을 끄려면 알림을 눌러 앱을 열어야 합니다.",
-  "permissionOpenSettingsTitle": "설정에서 직접 바꿔주세요",
-  "permissionOpenSettingsBody": "앱 안에서는 다시 물을 수 없는 권한이에요. 설정을 열어 아래처럼 바꿔주세요.",
-  "permissionOpenSettingsAction": "설정 열기",
-  "permissionSettingsLocationRow": "위치 → 앱을 사용하는 동안 또는 항상",
-  "permissionSettingsBackgroundRowIos": "위치 → 항상",
-  "permissionSettingsBackgroundRowAndroid": "위치 → 항상 허용",
-  "permissionSettingsNotificationRow": "알림 → 알림 허용",
-  "permissionSettingsReturnHintIos": "바꾼 뒤 화면 왼쪽 위의 ◀ 앱 이름을 누르면 앱으로 돌아와요. 위치 권한을 바꾸면 앱이 다시 시작될 수 있어요.",
-  "permissionSettingsReturnHintAndroid": "바꾼 뒤 뒤로 가기로 앱에 돌아오세요.",
-  "permissionDoneTitle": "준비되었습니다",
-  "permissionDoneBody": "이제 장소를 등록하면 도착과 출발을 알려드립니다.",
-  "permissionDoneAction": "시작하기",
-  "onboardingSkip": "나중에 하기",
-  "onboardingErrorTitle": "권한 상태를 확인하지 못했습니다",
-  "onboardingErrorHint": "잠시 후 다시 시도해주세요.",
+  "permissionLocalOnlyFootnote": "위치 정보는 이 기기에만 저장되고 어디에도 보내지 않아요.",
+  "onboardingErrorTitle": "권한 상태를 확인하지 못했어요",
+  "onboardingErrorHint": "잠시 후 다시 시도해 주세요.",
   "onboardingRetry": "다시 시도",
   "settingsTitle": "설정",
   "settingsSectionAlert": "알림",
   "settingsVibrationTitle": "진동 세기",
-  "settingsVibrationSubtitle": "이어폰이 없을 때는 진동만으로 알립니다",
   "settingsVolumeTitle": "알림음 크기",
-  "settingsVolumeSubtitle": "이어폰으로 들릴 소리 크기",
   "settingsSectionReach": "알림 도달 권한",
   "settingsSectionGeneral": "일반",
   "settingsSectionTroubleshoot": "문제 해결",
   "settingsDiagnosticsTitle": "동작 기록",
-  "settingsDiagnosticsSubtitle": "알림이 언제 왜 울렸는지 기록을 보고 내보냅니다",
   "settingsPermissionGranted": "허용됨",
   "settingsPermNotifyTitle": "알림 표시",
-  "settingsPermNotifyDesc": "없으면 도착해도 알림이 뜨지 않습니다",
+  "settingsPermNotifyDesc": "없으면 도착해도 알림이 뜨지 않아요",
   "settingsPermBatteryTitle": "배터리 최적화 제외",
-  "settingsPermBatteryDesc": "없으면 절전 중 알림이 늦거나 오지 않습니다",
+  "settingsPermBatteryDesc": "없으면 절전 중에 알림이 늦거나 오지 않아요",
   "settingsPermOverlayTitle": "다른 앱 위에 표시",
-  "settingsPermOverlayDesc": "없으면 앱 사용 중에 알림 화면이 뜨지 않습니다",
+  "settingsPermOverlayDesc": "없으면 다른 앱을 쓰는 중에 알림 화면이 뜨지 않아요",
   "settingsPermFullScreenTitle": "전체 화면 알림",
-  "settingsPermFullScreenDesc": "없으면 화면이 꺼져 있을 때 알림 화면이 뜨지 않습니다",
+  "settingsPermFullScreenDesc": "없으면 화면이 꺼져 있을 때 알림 화면이 뜨지 않아요",
   "diagnosticsTitle": "동작 기록",
   "diagnosticsRefresh": "새로고침",
   "diagnosticsClear": "지우기",
   "diagnosticsCancel": "취소",
   "diagnosticsExport": "내보내기",
   "diagnosticsExportSubject": "이어폰위치알림 기록",
-  "diagnosticsCopied": "클립보드에 복사했습니다",
+  "diagnosticsCopied": "클립보드에 복사했어요",
   "diagnosticsClearTitle": "기록을 지울까요?",
-  "diagnosticsClearBody": "지운 기록은 되돌릴 수 없습니다.",
-  "diagnosticsHeader": "{lineCount}건 · {size} / 최대 {maxSize}\n기기 안에만 저장되며 전송되지 않습니다. 가득 차면 오래된 것부터 지워집니다",
+  "diagnosticsClearBody": "지운 기록은 되돌릴 수 없어요.",
+  "diagnosticsHeader": "{lineCount}건 · {size} / 최대 {maxSize}\n이 기기에만 저장되고 전송되지 않아요. 가득 차면 오래된 것부터 지워요",
   "@diagnosticsHeader": {
     "placeholders": {
       "lineCount": {
@@ -87,11 +58,11 @@
       }
     }
   },
-  "diagnosticsReadFailed": "기록을 읽지 못했습니다.",
-  "diagnosticsEmpty": "아직 기록이 없습니다.\n앱을 다시 켜거나 감시가 시작되면 쌓입니다.",
+  "diagnosticsReadFailed": "기록을 읽지 못했어요",
+  "diagnosticsEmpty": "아직 기록이 없어요",
   "diagnosticsCopyAll": "전체 복사",
   "diagnosticsAppState": "앱 상태",
-  "diagnosticsAppStateHint": "권한·장소·설정·기기 상태입니다. 내보내기에 함께 담깁니다",
+  "diagnosticsAppStateHint": "권한·장소·설정·기기 상태예요. 내보내기에 함께 담겨요",
   "diagnosticsSearchHint": "태그·장소·내용 검색",
   "diagnosticsProblemsOnly": "문제만 {count}",
   "@diagnosticsProblemsOnly": {
@@ -125,7 +96,7 @@
       }
     }
   },
-  "diagnosticsNoMatch": "조건에 맞는 기록이 없습니다.",
+  "diagnosticsNoMatch": "조건에 맞는 기록이 없어요",
   "routeDeletedSound": "삭제된 음원 (기본음으로 알림)",
   "notificationChannelName": "도착·출발 알림",
   "notificationChannelDescription": "등록한 장소에 도착하거나 떠날 때 알립니다",
@@ -173,14 +144,14 @@
   },
   "alertNotificationChannelName": "알림 진행 중",
   "alertNotificationChannelDescription": "알림 화면을 벗어났을 때 다시 돌아오는 알림입니다",
-  "alertDismissedTitle": "알림을 껐습니다",
+  "alertDismissedTitle": "알림을 껐어요",
   "volumeTitle": "알림음 크기",
-  "volumeDescription": "알림이 울릴 때 시스템 볼륨이 이 수준보다 낮으면 여기까지 올렸다가, 끄면 원래대로 되돌립니다.",
+  "volumeDescription": "울릴 때 볼륨이 이보다 낮으면 여기까지 올리고, 알림을 끄면 원래대로 돌려놓아요.",
   "volumePreviewStop": "미리듣기 멈추기",
-  "volumePreviewNoHeadphones": "이어폰이 연결되어 있지 않아 미리듣기를 할 수 없습니다.",
-  "volumePreviewFailed": "재생에 실패했습니다.",
+  "volumePreviewNoHeadphones": "이어폰을 연결해야 미리 들을 수 있어요.",
+  "volumePreviewFailed": "재생하지 못했어요.",
   "vibrationTitle": "진동 세기",
-  "vibrationDescription": "이어폰이 연결되지 않았을 때는 진동만으로 알립니다. 고르면 그 세기로 한 번 울려 확인할 수 있습니다.",
+  "vibrationDescription": "이어폰이 없으면 진동으로만 알려요. 고르면 그 세기로 한 번 울려요.",
   "vibrationWeak": "약하게",
   "vibrationNormal": "보통",
   "vibrationStrong": "강하게",
@@ -204,14 +175,14 @@
       }
     }
   },
-  "soundPickerCustomEmpty": "기기에 있는 음원 파일을 등록해 쓸 수 있습니다.",
+  "soundPickerCustomEmpty": "기기에 있는 음원 파일을 알림음으로 쓸 수 있어요.",
   "soundPickerAdd": "음원 추가",
   "soundPickerChecking": "확인 중…",
-  "soundPickerHeadphoneNotice": "이어폰을 연결하면 들어볼 수 있습니다. 알림음은 이어폰이 연결됐을 때만 재생됩니다.",
-  "soundPreviewFailed": "재생할 수 없는 음원입니다",
-  "soundSaveFailed": "음원을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.",
+  "soundPickerHeadphoneNotice": "이어폰을 연결하면 들어볼 수 있어요. 알림음은 이어폰으로만 나와요.",
+  "soundPreviewFailed": "재생할 수 없는 음원이에요",
+  "soundSaveFailed": "음원을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "soundDeleteTitle": "음원을 삭제할까요?",
-  "soundDeleteBody": "{name}\n\n이 음원을 쓰던 장소는 기본음으로 알립니다.",
+  "soundDeleteBody": "{name}\n\n이 음원을 쓰던 장소는 기본음으로 울려요.",
   "@soundDeleteBody": {
     "placeholders": {
       "name": {
@@ -230,7 +201,7 @@
       }
     }
   },
-  "soundImportLimitReached": "음원은 최대 {max}개까지 등록할 수 있습니다. 쓰지 않는 음원을 지우고 다시 시도해주세요.",
+  "soundImportLimitReached": "음원은 {max}개까지 등록할 수 있어요. 쓰지 않는 음원을 지운 뒤 다시 시도해 주세요.",
   "@soundImportLimitReached": {
     "placeholders": {
       "max": {
@@ -238,7 +209,7 @@
       }
     }
   },
-  "soundImportNoExtension": "확장자가 없는 파일입니다. {allowed} 형식만 쓸 수 있습니다.",
+  "soundImportNoExtension": "확장자가 없는 파일이에요. {allowed} 형식만 쓸 수 있어요.",
   "@soundImportNoExtension": {
     "placeholders": {
       "allowed": {
@@ -246,7 +217,7 @@
       }
     }
   },
-  "soundImportUnsupported": "{extension} 형식은 쓸 수 없습니다. {allowed} 만 가능합니다.",
+  "soundImportUnsupported": "{extension} 형식은 쓸 수 없어요. {allowed} 형식만 가능해요.",
   "@soundImportUnsupported": {
     "placeholders": {
       "extension": {
@@ -257,7 +228,7 @@
       }
     }
   },
-  "soundImportTooLarge": "파일이 너무 큽니다 ({size} / 최대 {max}).",
+  "soundImportTooLarge": "파일이 너무 커요 ({size} / 최대 {max}).",
   "@soundImportTooLarge": {
     "placeholders": {
       "size": {
@@ -268,7 +239,7 @@
       }
     }
   },
-  "soundImportTooLong": "너무 깁니다 ({duration} / 최대 {max}). 알림음은 반복 재생되므로 짧아도 됩니다.",
+  "soundImportTooLong": "너무 길어요 ({duration} / 최대 {max}). 알림음은 반복해서 울리니 짧아도 괜찮아요.",
   "@soundImportTooLong": {
     "placeholders": {
       "duration": {
@@ -279,7 +250,7 @@
       }
     }
   },
-  "soundImportNotPlayable": "재생할 수 없는 파일입니다. 다른 파일을 골라주세요.",
+  "soundImportNotPlayable": "재생할 수 없는 파일이에요. 다른 파일을 골라 주세요.",
   "soundPresetDefault": "기본음",
   "soundPresetBell": "종소리",
   "soundPresetElectronic": "전자음",
@@ -289,8 +260,8 @@
   "placePickerTitle": "지도에서 선택",
   "placeMyLocation": "내 위치",
   "placeSearchHint": "장소·주소 검색",
-  "placeSearchUnavailable": "검색을 사용할 수 없습니다. 지도를 움직여 위치를 맞춰주세요",
-  "placePickerPinHint": "지도를 움직여 핀을 맞추세요",
+  "placeSearchUnavailable": "지금은 검색할 수 없어요. 지도를 움직여 위치를 맞춰 주세요",
+  "placePickerPinHint": "지도를 움직여 핀을 맞춰 주세요",
   "placePickerConfirm": "이 위치로 선택",
   "placeDirectionEnter": "도착 알림",
   "placeDirectionExit": "출발 알림",
@@ -318,7 +289,7 @@
   "placeSwipeDeleteLabel": "삭제",
   "placeFormDelete": "이 장소 삭제",
   "placeFormDeleteTitle": "이 장소를 삭제할까요?",
-  "placeFormDeleteBody": "'{name}' 장소가 목록에서 사라집니다. 삭제한 직후에는 되돌릴 수 있습니다.",
+  "placeFormDeleteBody": "'{name}' 장소를 지워요. 지운 직후에는 되돌릴 수 있어요.",
   "@placeFormDeleteBody": {
     "placeholders": {
       "name": {
@@ -328,7 +299,7 @@
   },
   "placeDeleteCancel": "취소",
   "placeFormLeaveTitle": "저장하지 않고 나갈까요?",
-  "placeFormLeaveBody": "지금까지 바꾼 내용은 사라집니다.",
+  "placeFormLeaveBody": "바꾼 내용은 저장되지 않아요.",
   "placeFormKeepEditing": "계속 편집",
   "placeFormLeave": "나가기",
   "placeFormTitleNew": "장소 등록",
@@ -338,7 +309,7 @@
   "placeFormLocationLabel": "위치",
   "placeFormPickOnMap": "지도에서 선택",
   "placeFormRepickOnMap": "지도에서 다시 선택",
-  "placeFormNoLocation": "아직 위치를 고르지 않았습니다",
+  "placeFormNoLocation": "아직 위치를 고르지 않았어요",
   "placeFormCoordinates": "좌표  {value}",
   "@placeFormCoordinates": {
     "placeholders": {
@@ -363,14 +334,14 @@
   "placeFormTimingEnter": "도착",
   "placeFormTimingExit": "출발",
   "placeFormTimingBoth": "둘 다",
-  "placeFormSoundTitle": "이어폰 소리 알림",
-  "placeFormSoundDescription": "이어폰(줄·블루투스)이 연결된 경우에만 소리가 납니다.\n스피커로는 절대 소리가 나지 않습니다.",
+  "placeFormSoundTitle": "이어폰 소리",
+  "placeFormSoundDescription": "이어폰이 연결됐을 때만 울려요. 스피커로는 나지 않아요",
   "placeFormSoundLabel": "알림음",
   "placeFormCustomSound": "내 음원",
   "placeFormSubmitNew": "등록",
   "placeFormSubmitSave": "저장",
-  "placeErrorEmptyName": "이름을 입력해주세요",
-  "placeErrorRadius": "반경은 {min}m ~ {max}m 사이여야 합니다",
+  "placeErrorEmptyName": "이름을 입력해 주세요",
+  "placeErrorRadius": "반경은 {min}m ~ {max}m 사이로 정해 주세요",
   "@placeErrorRadius": {
     "placeholders": {
       "min": {
@@ -381,8 +352,8 @@
       }
     }
   },
-  "placeErrorCoordinates": "위치 좌표가 올바르지 않습니다",
-  "placeErrorLimit": "장소는 최대 {max}개까지 등록할 수 있습니다",
+  "placeErrorCoordinates": "위치 좌표가 올바르지 않아요",
+  "placeErrorLimit": "장소는 {max}개까지 등록할 수 있어요",
   "@placeErrorLimit": {
     "placeholders": {
       "max": {
@@ -390,11 +361,11 @@
       }
     }
   },
-  "placeErrorEmptyWindow": "시간대의 시작과 종료가 같습니다. 하루 종일 알리려면 시간대를 지우세요",
-  "placeErrorNoDays": "시간대에 요일을 하나 이상 골라주세요",
-  "placeEmptyTitle": "첫 장소를 등록해주세요",
+  "placeErrorEmptyWindow": "시간대의 시작과 종료가 같아요. 하루 종일 알리려면 시간대를 지워 주세요",
+  "placeErrorNoDays": "시간대에 요일을 하나 이상 골라 주세요",
+  "placeEmptyTitle": "첫 장소를 등록해 주세요",
   "placeEmptyAction": "장소 등록",
-  "placeHomeLocationUnavailable": "현재 위치를 확인할 수 없습니다. 위치 권한을 확인해주세요",
+  "placeHomeLocationUnavailable": "현재 위치를 확인할 수 없어요. 위치 권한을 확인해 주세요",
   "placeLocationSlow": "현재 위치를 찾는 중 시간이 걸리고 있어요. 잠시 후 다시 눌러주세요",
   "placeHomeStatusWatching": "감시 중",
   "placeHomeStatusOff": "감시 꺼짐",
@@ -405,7 +376,7 @@
   "placeHomeWeakTitle": "알림이 안 울릴 수 있어요",
   "placeHomeWeakChip": "알림 약함",
   "placeHomeWeakFixButton": "켜기",
-  "placeHomeWeakPowerSaving": "절전 중이거나 다른 앱을 쓰는 동안 알림이 약해집니다",
+  "placeHomeWeakPowerSaving": "절전 중이거나 다른 앱을 쓰는 동안 알림이 약해져요",
   "placeHomeWeakMissing": "{items} 꺼짐 · 눌러서 켜기",
   "@placeHomeWeakMissing": {
     "placeholders": {
@@ -415,11 +386,11 @@
     }
   },
   "placeHomeAddPlace": "장소 추가",
-  "placeHomeLoadFailed": "장소를 불러오지 못했습니다",
+  "placeHomeLoadFailed": "장소를 불러오지 못했어요",
   "placeHomeSettings": "설정",
   "scheduleTitle": "알림 시간대",
   "scheduleAlways": "항상 알림",
-  "scheduleAlwaysHint": "항상 알림. 시간대를 더하면 그 시간에만 울립니다",
+  "scheduleAlwaysHint": "지금은 항상 울려요. 시간대를 넣으면 그 시간에만 울려요",
   "scheduleAdd": "시간대 추가",
   "scheduleRemove": "이 시간대 삭제",
   "scheduleSheetAddTitle": "시간대 추가",
@@ -437,7 +408,7 @@
   "scheduleDaySun": "일",
   "scheduleStart": "시작",
   "scheduleEnd": "종료",
-  "scheduleCrossesMidnight": "종료가 시작보다 이르므로 자정을 넘긴 것으로 봅니다 ({window})",
+  "scheduleCrossesMidnight": "종료가 시작보다 이르면 다음 날까지 이어져요 ({window})",
   "@scheduleCrossesMidnight": {
     "placeholders": {
       "window": {
@@ -445,15 +416,14 @@
       }
     }
   },
-  "scheduleSameStartEnd": "시작과 종료가 같습니다. 하루 종일 알리려면 시간대를 만들지 않으면 됩니다.",
+  "scheduleSameStartEnd": "시작과 종료가 같아요. 하루 종일 알리려면 시간대를 만들지 않아도 돼요.",
   "scheduleSave": "저장",
   "scheduleAddButton": "추가",
   "settingsWatchTitle": "워치로 알림 받기",
-  "settingsWatchSubtitle": "스마트워치에서도 도착 알림을 받는 방법",
   "watchGuideIntro": "스마트워치를 차고 있다면 워치에서도 알림을 받을 수 있어요. 워치 쪽 설정을 한 번만 켜 주세요.",
-  "watchGuideAndroidStep1": "폰에서 Galaxy Wearable 같은 워치 앱을 엽니다",
-  "watchGuideAndroidStep2": "워치 설정 → 알림 → 앱 알림으로 들어갑니다",
-  "watchGuideAndroidStep3": "목록에서 \"{appName}\"을 켭니다",
+  "watchGuideAndroidStep1": "폰에서 Galaxy Wearable 같은 워치 앱을 열어요",
+  "watchGuideAndroidStep2": "워치 설정 → 알림 → 앱 알림으로 들어가요",
+  "watchGuideAndroidStep3": "목록에서 \"{appName}\"을 켜요",
   "@watchGuideAndroidStep3": {
     "placeholders": {
       "appName": {
@@ -461,9 +431,9 @@
       }
     }
   },
-  "watchGuideIosStep1": "iPhone 에서 Watch 앱을 엽니다",
-  "watchGuideIosStep2": "알림으로 들어갑니다",
-  "watchGuideIosStep3": "\"{appName}\"이 보이면 켭니다. iPhone 이 잠겨 있을 때 워치로 알림이 갑니다",
+  "watchGuideIosStep1": "iPhone에서 Watch 앱을 열어요",
+  "watchGuideIosStep2": "알림으로 들어가요",
+  "watchGuideIosStep3": "\"{appName}\"이 보이면 켜요. iPhone이 잠겨 있을 때 워치로 알림이 가요",
   "@watchGuideIosStep3": {
     "placeholders": {
       "appName": {
@@ -480,7 +450,7 @@
   "themeSheetHint": "알림이 울리는 화면은 눈부시지 않게 항상 어둡게 보여요.",
   "themeChanged": "화면 모드를 바꿨어요",
   "themeUndo": "되돌리기",
-  "placeFormSaveFailed": "저장하지 못했습니다. 잠시 후 다시 시도해주세요.",
+  "placeFormSaveFailed": "저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "scheduleCancel": "취소",
   "scheduleWindow": "{days} {start} ~ {end}",
   "@scheduleWindow": {
@@ -553,7 +523,6 @@
   "settingsPrivacyTitle": "개인정보처리방침",
   "settingsLicensesTitle": "오픈소스 라이선스",
   "settingsAdPrivacyTitle": "광고 개인정보 설정",
-  "settingsAdPrivacySubtitle": "광고 동의 선택을 다시 확인하거나 바꿉니다",
   "settingsOpenLinkFailed": "링크를 열 수 없어요. 브라우저가 설치되어 있는지 확인해 주세요",
   "settingsLockAlarmTitle": "잠금화면 알람",
   "settingsLockAlarmOn": "화면이 꺼져 있으면 잠금 화면 전체에 알람을 띄워요",
@@ -643,16 +612,15 @@
   "settingsLockScreenNotifyDesc": "꺼져 있으면 화면이 꺼진 채 도착했을 때 아무것도 보이지 않아요",
   "notificationActionDismiss": "알림 끄기",
   "settingsReportTitle": "문제 신고",
-  "settingsReportSubtitle": "불편한 점이나 오류를 메일로 보냅니다",
   "reportSheetTitle": "문제 신고",
-  "reportSheetHint": "메일 앱이 열립니다. 내용을 적고 직접 보내 주세요.",
+  "reportSheetHint": "메일 앱이 열려요. 내용을 적어 직접 보내 주세요.",
   "reportAttachLog": "동작 기록 함께 보내기",
-  "reportAttachLogNote": "위치 좌표·등록 장소·설정이 담긴 기록이 첨부됩니다. 보내기 전에 메일에서 확인할 수 있고, 직접 보낼 때만 전송됩니다.",
+  "reportAttachLogNote": "위치 좌표·장소·설정이 담긴 기록이 붙어요. 메일에서 확인한 뒤 직접 보낼 때만 전송돼요.",
   "reportOpenMail": "메일 앱 열기",
   "reportMailSubject": "[이어폰위치알림] 문제 신고",
   "reportMailPrompt": "어떤 문제가 있었는지 적어 주세요.",
-  "reportMailInfoHeader": "아래는 확인에 필요한 기기 정보입니다. 지우지 말아 주세요.",
-  "reportFallbackNotice": "메일 계정이 없어 공유 화면으로 열었습니다. 받는 사람은 {address} 입니다.",
+  "reportMailInfoHeader": "아래는 확인에 필요한 기기 정보예요. 지우지 말아 주세요.",
+  "reportFallbackNotice": "메일 계정이 없어 공유 화면으로 열었어요. 받는 사람은 {address}예요.",
   "@reportFallbackNotice": {
     "placeholders": {
       "address": {
@@ -660,15 +628,13 @@
       }
     }
   },
-  "reportFailed": "메일을 열지 못했습니다. 받는 사람 주소를 복사했습니다.",
+  "reportFailed": "메일을 열지 못했어요. 받는 사람 주소를 복사했어요.",
   "settingsSectionBackup": "백업",
   "settingsBackupExportTitle": "장소 내보내기",
-  "settingsBackupExportSubtitle": "등록한 장소를 파일로 저장하거나 다른 곳으로 보냅니다",
   "settingsBackupImportTitle": "장소 불러오기",
-  "settingsBackupImportSubtitle": "내보낸 파일에서 장소를 가져옵니다",
-  "backupExportEmpty": "내보낼 장소가 없습니다",
+  "backupExportEmpty": "내보낼 장소가 없어요",
   "backupExportSubject": "이어폰위치알림 장소 백업",
-  "backupExportCustomSound": "내 음원을 쓰는 장소 {count}곳은 기본 알림음으로 담았습니다",
+  "backupExportCustomSound": "내 음원을 쓰는 장소 {count}곳은 기본 알림음으로 담았어요",
   "@backupExportCustomSound": {
     "placeholders": {
       "count": {
@@ -677,7 +643,7 @@
     }
   },
   "backupImportTitle": "장소를 불러올까요?",
-  "backupImportBody": "파일에서 장소 {count}곳을 찾았습니다. 지금 등록된 장소는 {existing}곳입니다. 이미 있는 장소는 건너뜁니다.",
+  "backupImportBody": "파일에서 장소 {count}곳을 찾았어요. 지금 등록된 장소는 {existing}곳이에요. 이미 있는 장소는 건너뛰어요.",
   "@backupImportBody": {
     "placeholders": {
       "count": {
@@ -692,7 +658,7 @@
   "backupImportReplace": "모두 바꾸기",
   "backupCancel": "취소",
   "backupReplaceTitle": "기존 장소를 모두 지울까요?",
-  "backupReplaceBody": "지금 등록된 장소 {existing}곳이 지워지고 파일의 장소로 바뀝니다. 되돌릴 수 없습니다.",
+  "backupReplaceBody": "지금 등록된 장소 {existing}곳이 지워지고 파일의 장소로 바뀌어요. 되돌릴 수 없어요.",
   "@backupReplaceBody": {
     "placeholders": {
       "existing": {
@@ -701,7 +667,7 @@
     }
   },
   "backupReplaceConfirm": "바꾸기",
-  "backupImportResult": "장소 {added}곳을 불러왔습니다. 건너뜀 {skipped}곳",
+  "backupImportResult": "장소 {added}곳을 불러왔어요. 건너뜀 {skipped}곳",
   "@backupImportResult": {
     "placeholders": {
       "added": {
@@ -712,8 +678,8 @@
       }
     }
   },
-  "backupImportNone": "불러올 새 장소가 없습니다",
-  "backupImportBodyWithRoutines": "파일에서 장소 {count}곳과 루틴 {routines}개를 찾았습니다. 지금 등록된 장소는 {existing}곳입니다. 이미 있는 장소는 건너뛰고, 같은 이름의 루틴은 장소를 합칩니다.",
+  "backupImportNone": "불러올 새 장소가 없어요",
+  "backupImportBodyWithRoutines": "파일에서 장소 {count}곳과 루틴 {routines}개를 찾았어요. 지금 등록된 장소는 {existing}곳이에요. 이미 있는 장소는 건너뛰고, 이름이 같은 루틴은 장소를 합쳐요.",
   "@backupImportBodyWithRoutines": {
     "placeholders": {
       "count": {
@@ -727,7 +693,7 @@
       }
     }
   },
-  "backupImportResultWithRoutines": "장소 {added}곳, 루틴 {routines}개를 불러왔습니다. 건너뜀 {skipped}곳",
+  "backupImportResultWithRoutines": "장소 {added}곳, 루틴 {routines}개를 불러왔어요. 건너뜀 {skipped}곳",
   "@backupImportResultWithRoutines": {
     "placeholders": {
       "added": {
@@ -741,7 +707,7 @@
       }
     }
   },
-  "backupReplaceBodyWithRoutines": "지금 등록된 장소 {existing}곳과 루틴이 지워지고 파일의 내용으로 바뀝니다. 되돌릴 수 없습니다.",
+  "backupReplaceBodyWithRoutines": "지금 등록된 장소 {existing}곳과 루틴이 지워지고 파일의 내용으로 바뀌어요. 되돌릴 수 없어요.",
   "@backupReplaceBodyWithRoutines": {
     "placeholders": {
       "existing": {
@@ -749,9 +715,9 @@
       }
     }
   },
-  "backupImportInvalid": "이 앱에서 내보낸 장소 파일이 아닙니다",
-  "backupImportNewer": "더 새로운 버전의 앱에서 만든 파일입니다. 앱을 업데이트한 뒤 다시 불러오세요",
-  "backupImportReadFailed": "파일을 읽지 못했습니다",
+  "backupImportInvalid": "이 앱에서 내보낸 장소 파일이 아니에요",
+  "backupImportNewer": "더 새 버전의 앱에서 만든 파일이에요. 앱을 업데이트한 뒤 다시 불러와 주세요",
+  "backupImportReadFailed": "파일을 읽지 못했어요",
   "proSheetTitle": "평생 이용권",
   "proSheetBuy": "평생 이용권 {price}",
   "@proSheetBuy": {
@@ -792,7 +758,6 @@
     }
   },
   "proRowLifetime": "평생 이용권",
-  "proOwnedSubtitle": "모든 기능이 열려 있어요",
   "proDeviceLimitReached": "장소는 최대 {max}개까지 등록할 수 있어요",
   "@proDeviceLimitReached": {
     "placeholders": {
@@ -859,7 +824,6 @@
   "homeAudioVibrationOnlyDescription": "이어폰이 없어서 진동으로만 알려요",
   "homeStatusFixButton": "권한 확인하러 가기",
   "settingsVibrationPatternTitle": "진동 패턴",
-  "settingsVibrationPatternSubtitle": "진동만으로 장소를 구분할 수 있게 리듬을 골라요",
   "vibrationPatternTitle": "진동 패턴",
   "vibrationPatternDescription": "고르면 실제 알림처럼 반복해서 울려 확인할 수 있어요. 다른 걸 고르거나 닫으면 멈춰요. 진동 세기 설정이 함께 적용돼요.",
   "vibrationPatternIosNote": "iOS 정책상 앱 화면이 앞에 없으면 진동이 울리지 않을 수 있어요.",
@@ -894,9 +858,8 @@
   "vibrationPatternDone": "완료",
   "proValueDefaultPattern": "기본 1개",
   "settingsHistoryTitle": "도착 기록",
-  "settingsHistorySubtitle": "언제 어디서 알림이 울렸는지 봐요",
   "historyTitle": "도착 기록",
-  "historyEmpty": "아직 울린 알림이 없어요. 장소에 도착하거나 떠나면 여기에 남아요.",
+  "historyEmpty": "아직 울린 알림이 없어요",
   "historyRetentionNote": "최근 90일 기록만 이 기기에 보관해요",
   "historyArrived": "도착",
   "historyDeparted": "출발",
@@ -972,7 +935,6 @@
   "autoBackupDone": "백업했어요",
   "autoBackupFailed": "백업하지 못했어요. 폴더를 다시 골라 주세요",
   "routineTitle": "루틴",
-  "settingsRoutineSubtitle": "장소 여러 개를 묶어 한 번에 켜고 꺼요",
   "routineDescription": "출근길처럼 함께 쓰는 장소를 묶어 두면 홈에서 한 번에 켜고 끌 수 있어요.",
   "routineAdd": "루틴 만들기",
   "routineManage": "루틴 관리",
@@ -1014,9 +976,9 @@
   "proRowRoutines": "루틴 묶음",
   "proLockedRoutines": "루틴으로 장소 묶기",
   "coachMarkStatusTitle": "지금 감시 중인지 보여요",
-  "coachMarkStatusBody": "켜 둔 장소가 있으면 여기에 '감시 중'이 떠요. 이어폰이 연결됐는지도 함께 알려 줘요",
+  "coachMarkStatusBody": "감시 중인지, 이어폰이 연결됐는지 아이콘으로 보여요. 누르면 지금 상태를 자세히 알려 줘요",
   "coachMarkAddTitle": "장소를 등록해요",
-  "coachMarkAddBody": "지도에서 위치를 고르고 반경과 알림 방향(도착·출발)을 정해요. 알림은 진동이나 이어폰으로만 와요",
+  "coachMarkAddBody": "지도에서 위치를 고르고 반경과 알림 시점(도착·출발)을 정해요",
   "coachMarkSheetTitle": "등록한 장소를 관리해요",
   "coachMarkSheetBody": "스위치로 켜고 끌 수 있고, 누르면 수정할 수 있어요. 위로 끌어 올리면 전체 목록이 보여요",
   "coachMarkNext": "다음",
@@ -1034,7 +996,6 @@
     }
   },
   "settingsCoachMarkTitle": "사용법 다시 보기",
-  "settingsCoachMarkSubtitle": "홈 화면의 핵심 기능 안내를 다시 보여줘요",
   "cloudSyncTitle": "구글 드라이브 동기화",
   "cloudSyncDescription": "구글 계정에 장소를 저장해요. 앱을 다시 깔거나 다른 기기(iPhone 포함)에서 같은 계정으로 연결하면 장소가 그대로 돌아와요.",
   "cloudSyncPrivacyNote": "내 Drive 의 이 앱 전용 공간에만 저장돼요. 다른 파일은 보지 않아요.",
@@ -1184,5 +1145,11 @@
   "onboardingReadyAddPlace": "첫 장소 정하기",
   "onboardingReadyLater": "나중에 할게요",
   "onboardingGuideBattery": "마지막으로 배터리 항목이에요. 창이 뜨면 ‘허용’을 눌러 주세요.",
-  "onboardingSceneBattery": "휴대폰이 쉬고 있어도 제때 깨워요"
+  "onboardingSceneBattery": "휴대폰이 쉬고 있어도 제때 깨워요",
+  "placeFormSoundToggle": "소리 내기",
+  "historyEmptyDetail": "장소에 도착하거나 떠나면 여기에 남아요",
+  "diagnosticsEmptyDetail": "앱을 다시 켜거나 감시가 시작되면 쌓여요",
+  "routineEmptyTitle": "아직 루틴이 없어요",
+  "commonRetry": "다시 시도",
+  "commonClearSearch": "검색어 지우기"
 }

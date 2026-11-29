@@ -95,13 +95,14 @@ class _PlaceSheet extends ConsumerWidget {
         controller: scrollController,
         padding: messagePadding,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Text(
-              context.l10n.placeHomeLoadFailed,
-              style: context.appTextStyles.caption,
-              textAlign: TextAlign.center,
-            ),
+          // 실패 문구만 두면 앱을 다시 켜는 것 말고 할 일이 없다 — 다시 읽기 버튼 (#396)
+          EmptyStateMessage(
+            title: context.l10n.placeHomeLoadFailed,
+            actionLabel: context.l10n.commonRetry,
+            onAction: () {
+              Diagnostics.log('place', 'home list retry requested');
+              ref.invalidate(placeListProvider);
+            },
           ),
         ],
       );
