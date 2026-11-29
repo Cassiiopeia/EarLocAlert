@@ -33,6 +33,13 @@ abstract final class PlaceBackup {
   // 루틴 영역 필드. 없으면 #394 이전 파일
   static const _routinesField = 'routines';
 
+  // 시간 창 분 범위: 자정 기준 0 ~ 1439 (AlertSchedule)
+  static const _lastMinuteOfDay = 24 * 60 - 1;
+
+  // 같은 장소 판정: 위도 1도 거리(미터, 근사)와 허용 거리
+  static const _metersPerDegreeLatitude = 111320.0;
+  static const _samePlaceToleranceMeters = 1.0;
+
   /// [places] 를 파일 내용으로 만든다.
   ///
   /// **id·createdAt 은 넣지 않는다.** 불러올 때 새로 만든다 — 같은 파일을
@@ -49,11 +56,11 @@ abstract final class PlaceBackup {
     List<PlaceRoutine> routines = const [],
     String? appVersion,
   }) {
-    var customSounds = 0;
+    var customSoundCount = 0;
     final items = <Map<String, Object?>>[];
     final keyByPlaceId = <String, String>{};
     for (final place in places) {
-      if (place.sound is CustomSoundRef) customSounds++;
+      if (place.sound is CustomSoundRef) customSoundCount++;
       final key = '$_placeKeyPrefix${items.length + 1}';
       keyByPlaceId[place.id] = key;
       items.add({_placeKeyField: key, ...encodePlace(place)});
@@ -74,7 +81,7 @@ abstract final class PlaceBackup {
       json: json,
       placeCount: places.length,
       routineCount: routines.length,
-      customSoundCount: customSounds,
+      customSoundCount: customSoundCount,
     );
   }
 
@@ -133,7 +140,7 @@ abstract final class PlaceBackup {
 
     final places = <AlertPlace>[];
     final placeIdByKey = <String, String>{};
-    var invalid = 0;
+    var invalidCount = 0;
     for (final item in list) {
       final place = decodePlace(
         item,
@@ -141,7 +148,7 @@ abstract final class PlaceBackup {
         createdAt: now,
       );
       if (place == null) {
-        invalid++;
+        invalidCount++;
         continue;
       }
       places.add(place);
@@ -150,7 +157,7 @@ abstract final class PlaceBackup {
     }
     return PlaceBackupDecoded._(
       places: places,
-      invalidCount: invalid,
+      invalidCount: invalidCount,
       routineSection: PlaceRoutineBackup.decodeSection(
         root[_routinesField],
         placeIdByKey: placeIdByKey,
@@ -243,14 +250,21 @@ abstract final class PlaceBackup {
     final start = raw['start'];
     final end = raw['end'];
     if (days is! List<Object?> || start is! int || end is! int) return null;
-    if (days.any((day) => day is! int || day < 1 || day > 7)) return null;
-    if (start < 0 || start > 1439 || end < 0 || end > 1439) return null;
+    if (days.any(
+      (day) => day is! int || day < DateTime.monday || day > DateTime.sunday,
+    )) {
+      return null;
+    }
+    if (!_isMinuteOfDay(start) || !_isMinuteOfDay(end)) return null;
     return AlertSchedule(
       daysOfWeek: {for (final day in days) day as int},
       startMinuteOfDay: start,
       endMinuteOfDay: end,
     );
   }
+
+  static bool _isMinuteOfDay(int minute) =>
+      minute >= 0 && minute <= _lastMinuteOfDay;
 
   /// 불러올 장소를 기존 목록과 맞춰 넣을 것·건너뛸 것으로 나눈다.
   ///
@@ -306,13 +320,17 @@ abstract final class PlaceBackup {
     if (a.name.trim().toLowerCase() != b.name.trim().toLowerCase()) {
       return false;
     }
-    const metersPerDegree = 111320.0;
-    final dLat = (a.latitude - b.latitude) * metersPerDegree;
-    final dLon =
+    final latitudeGapMeters =
+        (a.latitude - b.latitude) * _metersPerDegreeLatitude;
+    final longitudeGapMeters =
         (a.longitude - b.longitude) *
-        metersPerDegree *
+        _metersPerDegreeLatitude *
         math.cos(a.latitude * math.pi / 180);
-    return math.sqrt(dLat * dLat + dLon * dLon) <= 1;
+    return math.sqrt(
+          latitudeGapMeters * latitudeGapMeters +
+              longitudeGapMeters * longitudeGapMeters,
+        ) <=
+        _samePlaceToleranceMeters;
   }
 }
 
@@ -356,11 +374,7 @@ class PlaceBackupDecoded {
   const PlaceBackupDecoded.failure(PlaceBackupError this.error)
     : places = const [],
       invalidCount = 0,
-      routineSection = const PlaceRoutineSectionDecoded(
-        routines: [],
-        invalidCount: 0,
-        hasSection: false,
-      );
+      routineSection = PlaceRoutineSectionDecoded.absent;
 
   final PlaceBackupError? error;
 

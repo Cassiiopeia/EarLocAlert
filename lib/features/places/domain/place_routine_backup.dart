@@ -31,13 +31,7 @@ abstract final class PlaceRoutineBackup {
     required Map<String, String> placeIdByKey,
     required DateTime now,
   }) {
-    if (section is! List<Object?>) {
-      return const PlaceRoutineSectionDecoded(
-        routines: [],
-        invalidCount: 0,
-        hasSection: false,
-      );
-    }
+    if (section is! List<Object?>) return PlaceRoutineSectionDecoded.absent;
     final routines = <PlaceRoutine>[];
     var invalidCount = 0;
     for (final item in section) {
@@ -198,6 +192,13 @@ class PlaceRoutineSectionDecoded {
     required this.invalidCount,
     required this.hasSection,
   });
+
+  /// 루틴 영역 없음 (#394 이전 파일, 읽기 실패)
+  static const absent = PlaceRoutineSectionDecoded(
+    routines: [],
+    invalidCount: 0,
+    hasSection: false,
+  );
 
   /// 새 id 가 붙은 루틴 (장소 id 는 같은 파일에서 읽은 장소의 새 id)
   final List<PlaceRoutine> routines;
