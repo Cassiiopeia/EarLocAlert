@@ -244,7 +244,9 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
       },
       // 무료/프로 (#294) — 맨 위 카드와 백업 잠금
       planCard: ProSettingsCard(
-        placeCount: ref.watch(placeListProvider).valueOrNull?.length ?? 0,
+        placeCount: ref.watch(
+          placeListProvider.select((places) => places.valueOrNull?.length ?? 0),
+        ),
       ),
       isPlaceBackupLocked: !ref
           .watch(featureAccessControllerProvider)

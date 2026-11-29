@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -64,6 +65,25 @@ class HomeStatus {
   /// 화면을 덮지 못한다. 감시 자체는 정상이라 **고장이 아니라 약함**으로
   /// 표시하고, 켜러 가는 경로를 준다.
   final bool canAlertReliably;
+
+  // 값 비교 — 복귀·동기화마다 같은 상태가 다시 계산돼도 홈(지도)을 다시 그리지 않게 (#396)
+  @override
+  bool operator ==(Object other) =>
+      other is HomeStatus &&
+      other.isKnown == isKnown &&
+      other.isMonitoring == isMonitoring &&
+      other.isHeadphoneConnected == isHeadphoneConnected &&
+      other.canAlertReliably == canAlertReliably &&
+      listEquals(other.missingReliability, missingReliability);
+
+  @override
+  int get hashCode => Object.hash(
+    isKnown,
+    isMonitoring,
+    isHeadphoneConnected,
+    canAlertReliably,
+    Object.hashAll(missingReliability),
+  );
 }
 
 /// **실패를 예외로 올리지 않는다.** 상태 표시가 안 된다고 홈 화면이

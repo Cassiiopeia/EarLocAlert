@@ -12,9 +12,16 @@ class _HomeRoute extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status =
-        ref.watch(homeStatusProvider).valueOrNull ?? HomeStatus.unknown;
-    final placeCount = ref.watch(placeListProvider).valueOrNull?.length ?? 0;
+    // 값만 본다 — 다시 읽는 중(loading)과 같은 결과로는 다시 그리지 않음 (#396)
+    final status = ref.watch(
+      homeStatusProvider.select(
+        (homeStatus) => homeStatus.valueOrNull ?? HomeStatus.unknown,
+      ),
+    );
+    // 개수만 본다 — 장소를 켜고 끌 때마다 라우트까지 다시 그리지 않게 (#396)
+    final placeCount = ref.watch(
+      placeListProvider.select((places) => places.valueOrNull?.length ?? 0),
+    );
     final access = ref.watch(featureAccessControllerProvider);
     final coachMarkRequestId =
         ref.watch(homeCoachMarkRequestProvider).valueOrNull ?? 0;

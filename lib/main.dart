@@ -15,20 +15,23 @@ import 'app/background/watch_engine_entrypoint.dart' as watch_engine;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 스플래시 핀을 미리 디코드한다 (이슈 #150).
+  // 첫 프레임 전 준비 4개를 함께 기다린다 (#396) — 핀 디코드와 SharedPreferences 첫 로드가 서로를 기다리지 않게
   //
+  // 스플래시 핀 미리 디코드 (이슈 #150).
   // **여기서 기다리는 동안 화면에는 네이티브 스플래시가 그대로 떠 있다** —
   // 빈 화면이 보이는 대기가 아니다. 반대로 데우지 않으면 첫 프레임에
   // 핀 없는 검은 판이 잠깐 뜬다. 상한이 걸려 있어 실패해도 앱은 뜬다.
-  await SplashOverlay.warmUp();
-
+  //
   // 앱 언어를 첫 프레임 전에 읽는다 (이슈 #163). 비동기로 읽으면 기기 언어로
   // 그려졌다가 바뀌는 깜빡임이 생긴다. 읽기에 실패해도 기기 언어로 뜬다.
-  final language = await const AppLanguageStore().read();
   // 화면 모드도 같은 이유로 첫 프레임 전에 읽는다 (이슈 #272)
-  final themePreference = await const AppThemeStore().read();
   // 무료/프로도 첫 프레임 전에 읽는다 — 잠긴 화면이 열렸다 닫히는 깜빡임 방지 (#294)
-  final proSource = await _readInitialProSource();
+  final (_, language, themePreference, proSource) = await (
+    SplashOverlay.warmUp(),
+    const AppLanguageStore().read(),
+    const AppThemeStore().read(),
+    _readInitialProSource(),
+  ).wait;
 
   runApp(
     ProviderScope(
