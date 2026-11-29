@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 
 import '../domain/alert_effects.dart';
 import '../../../core/platform/channel_names.dart';
+import '../../../core/diagnostics/diagnostics.dart';
 
 /// [SystemVolumeService] 의 네이티브 채널 구현 (이슈 #86)
 ///
@@ -26,9 +27,15 @@ class SystemVolumeChannel implements SystemVolumeService {
   Future<void> _invoke(String method, Map<String, Object?>? args) async {
     try {
       await _channel.invokeMethod<void>(method, args);
-    } on Object {
-      // iOS(채널 없음)와 Android 의 방해금지 제한(SecurityException) 모두
-      // 정상 경로다 — 볼륨을 못 올려도 재생과 진동은 계속된다.
+    } on MissingPluginException {
+      // iOS: 채널 없음 — 정상 경로라 기록하지 않음
+    } on Object catch (error) {
+      // Android 방해금지 제한(SecurityException) 등 — 볼륨을 못 올려도 재생과 진동은 계속.
+      // "왜 소리가 작았나"의 단서라 사유는 남김 (#86)
+      Diagnostics.log(
+        'sound',
+        'system volume call failed method=$method error=$error',
+      );
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:just_audio/just_audio.dart';
 
 import '../domain/sound_probe.dart';
+import '../../../core/diagnostics/diagnostics.dart';
 
 /// `just_audio` 로 실제 로드를 시도한다 (이슈 #121)
 ///
@@ -19,8 +20,9 @@ class JustAudioSoundProbe implements SoundProbe {
       // setFilePath 는 로딩이 끝나면 길이를 돌려준다.
       // 디코딩할 수 없으면 여기서 예외가 난다.
       return await player.setFilePath(filePath);
-    } on Object {
-      // 디코딩 실패는 정상적인 결과 중 하나다 — 던지지 않는다
+    } on Object catch (error) {
+      // 디코딩 실패는 정상적인 결과 중 하나다 — 던지지 않는다 (거절 사유는 남김)
+      Diagnostics.log('sound', 'sound probe failed error=$error');
       return null;
     } finally {
       await player.dispose();

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import '../../../core/platform/channel_names.dart';
+import '../../../core/diagnostics/diagnostics.dart';
 
 /// 네이티브에 이미 박혀 있는 Google Maps API 키를 읽어온다.
 ///
@@ -17,7 +18,8 @@ abstract final class MapsApiKeyChannel {
       final key = await _channel.invokeMethod<String>('getMapsApiKey');
       if (key == null || key.isEmpty) return null;
       return key;
-    } on Object {
+    } on Object catch (error) {
+      Diagnostics.log('map', 'maps api key read failed error=$error');
       return null;
     }
   }

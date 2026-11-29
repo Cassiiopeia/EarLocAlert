@@ -250,10 +250,11 @@ class AlertController {
 
     // 오디오는 알림 전달을 막지 않는다. 결과가 늦게 와도
     // 이미 해제됐으면 무시한다. 결과는 [audioDecision] 으로만 읽는다
-    _audioDecision = _resolveAudio(
-      request,
-      token,
-    ).catchError((Object _) => null);
+    _audioDecision = _resolveAudio(request, token).catchError((Object error) {
+      // 판정 중 예상 밖 실패 — 세션은 무음 그대로, 사유는 남김
+      Diagnostics.log('alert', 'audio decision failed error=$error');
+      return null;
+    });
     unawaited(_audioDecision);
 
     return session;
