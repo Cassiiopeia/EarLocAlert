@@ -29,11 +29,13 @@ class CloudSyncCoordinator {
   StreamSubscription<Object?>? _routinesSubscription;
   Timer? _debounce;
 
+  /// 변화 구독 시작. 구독 직후 오는 현재 목록은 건너뜀 — 시작 직후 동기화는 [onResumed] 가 함 (Drive 중복 읽기 방지, #396)
   void start() {
     if (_placesSubscription != null) return;
     _placesSubscription = _ref
         .read(placeRepositoryProvider)
         .watchAll()
+        .skip(1)
         .listen(
           (_) => _schedule(reason: 'places_changed'),
           onError: (Object error) =>
@@ -43,6 +45,7 @@ class CloudSyncCoordinator {
     _routinesSubscription = _ref
         .read(placeRoutineRepositoryProvider)
         .watchAll()
+        .skip(1)
         .listen(
           (_) => _schedule(reason: 'routines_changed'),
           onError: (Object error) => Diagnostics.log(
