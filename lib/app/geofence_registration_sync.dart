@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import '../core/diagnostics/diagnostics.dart';
 import '../core/diagnostics/log_format.dart';
 import '../features/geofence/domain/geofence_monitor.dart';
@@ -66,10 +68,23 @@ class GeofenceRegistrationSync {
   /// 감시를 시작한다 — 현재 목록으로 1회 동기화 후 변경을 구독한다.
   Future<void> start() async {
     if (_subscription != null) return;
-    await _apply(await _places.findAll());
-    _subscription = _places.watchAll().listen(
-      (places) => unawaited(_applyInOrder(places)),
-    );
+    final initialPlaces = await _places.findAll();
+    await _apply(initialPlaces);
+    var isFirstEmission = true;
+    _subscription = _places.watchAll().listen((places) {
+      // 구독 즉시 오는 현재 목록이 방금 반영한 목록과 같으면 건너뜀 (위치 조회·OS 재등록 중복 방지, #396)
+      if (isFirstEmission) {
+        isFirstEmission = false;
+        if (listEquals(places, initialPlaces)) {
+          Diagnostics.log(
+            'sync',
+            'initial emission skipped reason=unchanged count=${places.length}',
+          );
+          return;
+        }
+      }
+      unawaited(_applyInOrder(places));
+    });
   }
 
   /// 등록을 지금 목록으로 다시 밀어 넣는다 (이슈 #164).
