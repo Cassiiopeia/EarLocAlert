@@ -65,8 +65,9 @@ class SplashOverlay extends ConsumerStatefulWidget {
     try {
       await done.future.timeout(budget);
       isWarm = true;
-    } on Object {
+    } on Object catch (error) {
       // 못 데워도 앱은 뜬다 — 애니메이션만 생략된다
+      Diagnostics.log('splash', 'image warm-up skipped error=$error');
     } finally {
       stream.removeListener(listener);
     }

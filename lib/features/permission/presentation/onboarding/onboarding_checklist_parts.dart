@@ -110,7 +110,7 @@ class _GuideLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            Icons.arrow_forward_rounded,
+            Icons.arrow_forward_outlined,
             size: AppIconSize.inline,
             color: colors.accent,
           ),
@@ -186,7 +186,7 @@ class _OptionalSectionState extends State<_OptionalSection> {
                   turns: _isExpanded ? 0.5 : 0,
                   duration: const Duration(milliseconds: 300),
                   child: Icon(
-                    Icons.expand_more_rounded,
+                    Icons.expand_more_outlined,
                     color: colors.textSecondary,
                   ),
                 ),

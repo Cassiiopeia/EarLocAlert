@@ -190,8 +190,9 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
     try {
       final label = await describe(_sound);
       if (mounted) setState(() => _soundLabel = label);
-    } on Object {
+    } on Object catch (error) {
       // 이름을 못 읽어도 잠정값이 남는다 — 화면이 비지 않는다
+      Diagnostics.log('sound', 'label read failed error=$error');
     }
   }
 
@@ -298,12 +299,12 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
             bottom: false,
             child: ListView(
               controller: _scroll,
-              // 떠 있는 버튼(56) 아래로 마지막 칸이 가려지지 않게 비운다
+              // 떠 있는 저장 버튼 아래로 마지막 칸이 가려지지 않게 비운다
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 AppSpacing.md,
                 AppSpacing.md,
-                AppSpacing.md * 2 + 56,
+                AppSpacing.md * 2 + AppControlSize.primaryButton,
               ),
               // 폼을 훑어 내리면 키보드가 비켜준다 (이슈 #228). iOS 숫자 자판에는
               // 닫기 키가 없어 좌표를 입력하면 키보드를 내릴 방법이 없었다
@@ -485,8 +486,8 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
                   headerIndent: 0,
                   children: [
                     GroupedListRow.toggle(
-                      title: l10n.placeFormSoundDescription,
-                      keepTitleWordsTogether: true,
+                      title: l10n.placeFormSoundToggle,
+                      subtitle: l10n.placeFormSoundDescription,
                       value: _soundEnabled,
                       onChanged: (value) =>
                           setState(() => _soundEnabled = value),
@@ -553,7 +554,7 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
               child: Container(
                 height:
                     AppSpacing.md * 2 +
-                    56 +
+                    AppControlSize.primaryButton +
                     MediaQuery.paddingOf(context).bottom,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

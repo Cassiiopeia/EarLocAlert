@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../core/audio/alert_sound_source.dart';
+import '../../../core/diagnostics/diagnostics.dart';
 import '../domain/sound_preview_player.dart';
 
 /// `just_audio` 기반 미리듣기 (이슈 #121)
@@ -31,15 +32,20 @@ class JustAudioPreviewPlayer implements SoundPreviewPlayer {
 
     // 재생 완료를 기다리지 않는다 — 기다리면 목록이 멈춘 것처럼 보인다.
     // 실패는 삼킨다: 미리듣기가 안 되는 것이 화면을 죽일 이유는 없다.
-    unawaited(player.play().catchError((Object _) {}));
+    unawaited(
+      player.play().catchError((Object error) {
+        Diagnostics.log('sound', 'preview play failed error=$error');
+      }),
+    );
   }
 
   @override
   Future<void> stop() async {
     try {
       await _player?.stop();
-    } on Object {
-      // 중단 실패를 삼킨다
+    } on Object catch (error) {
+      // 중단 실패를 삼킨다 (사유는 남김)
+      Diagnostics.log('sound', 'preview stop failed error=$error');
     }
   }
 }

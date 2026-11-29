@@ -191,8 +191,12 @@ class AlertSoundServiceImpl implements AlertSoundService {
       //
       // 다만 에러는 삼켜야 한다. 기다리지 않는 Future 가 실패하면 처리되지 않은
       // 비동기 예외가 되어 앱 전역으로 번진다. 여기서 실패해도 진동은
-      // 이미 울리고 있고, 해제는 영향을 받지 않는다.
-      unawaited(player.play().catchError((Object _) {}));
+      // 이미 울리고 있고, 해제는 영향을 받지 않는다. 삼키되 사유는 남김
+      unawaited(
+        player.play().catchError((Object error) {
+          Diagnostics.log('sound', 'alert tone play failed error=$error');
+        }),
+      );
     } on Object catch (error) {
       // 호출자는 이 예외를 받아 재시도 없이 진동으로 떨어진다. 사유 줄은
       // 호출자(AlertController)가 남긴다
@@ -213,7 +217,11 @@ class AlertSoundServiceImpl implements AlertSoundService {
       await player.setAsset(silenceAssetPath);
       await player.setLoopMode(LoopMode.one);
       // play() 는 반복 재생이 끝날 때 완료된다 — 기다리지 않는다 (play 와 같은 이유)
-      unawaited(player.play().catchError((Object _) {}));
+      unawaited(
+        player.play().catchError((Object error) {
+          Diagnostics.log('sound', 'silent keepalive play failed error=$error');
+        }),
+      );
       Diagnostics.log(
         'alert',
         'silent keepalive started session=${granted ? "active" : "inactive"}',

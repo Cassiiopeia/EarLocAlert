@@ -48,11 +48,12 @@ class DiagnosticFilterBar extends StatelessWidget {
             decoration: InputDecoration(
               isDense: true,
               hintText: l10n.diagnosticsSearchHint,
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const Icon(Icons.search_outlined),
               suffixIcon: filter.query.isEmpty
                   ? null
                   : IconButton(
-                      icon: const Icon(Icons.clear),
+                      icon: const Icon(Icons.close_outlined),
+                      tooltip: l10n.commonClearSearch,
                       onPressed: () {
                         searchController.clear();
                         onFilterChanged(filter.copyWith(query: ''));

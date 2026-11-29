@@ -132,7 +132,10 @@ class _ProOwnedRow extends StatelessWidget {
           title: context.l10n.proRowLifetime,
           trailing: const Row(
             mainAxisSize: MainAxisSize.min,
-            children: [PlanLabel(isPro: true), Icon(Icons.chevron_right)],
+            children: [
+              PlanLabel(isPro: true),
+              Icon(Icons.chevron_right_outlined),
+            ],
           ),
           onTap: () => showProInfoSheet(context),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/diagnostics/diagnostics.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/components/bottom_sheet_with_header_layout.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
@@ -67,8 +68,12 @@ class _VibrationIntensitySheetState
     setState(() => _selected = intensity);
     try {
       await ref.read(vibrationIntensityStoreProvider).save(intensity);
-    } on Object {
+    } on Object catch (error) {
       // 저장 실패는 다음 선택에서 다시 시도된다
+      Diagnostics.log(
+        'vibration',
+        'intensity save failed intensity=${intensity.name} error=$error',
+      );
     }
     try {
       final vibration = _vibration;
@@ -81,8 +86,12 @@ class _VibrationIntensitySheetState
         Duration(milliseconds: intensity.pulseMs + 120),
       );
       await vibration.stop();
-    } on Object {
+    } on Object catch (error) {
       // 미리보기 실패는 설정을 막지 않는다
+      Diagnostics.log(
+        'vibration',
+        'intensity preview failed intensity=${intensity.name} error=$error',
+      );
     }
   }
 

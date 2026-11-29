@@ -243,13 +243,11 @@ class SettingsScreen extends StatelessWidget {
       GroupedListRow.navigation(
         icon: Icons.upload_file_outlined,
         title: context.l10n.settingsBackupExportTitle,
-        subtitle: context.l10n.settingsBackupExportSubtitle,
         onTap: onExportPlaces,
       ),
       GroupedListRow.navigation(
         icon: Icons.file_open_outlined,
         title: context.l10n.settingsBackupImportTitle,
-        subtitle: context.l10n.settingsBackupImportSubtitle,
         onTap: onImportPlaces,
       ),
       GroupedListRow.navigation(
@@ -283,6 +281,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(context.l10n.settingsTitle)),
       body: SafeArea(
         // iOS 설정 앱처럼 묶음마다 둥근 카드에 담는다 (이슈 #272)
+        // 부제는 지금 값·상태만 둔다. 제목으로 뜻이 드러나는 줄에 설명을 달지 않음 (#396)
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.sm,
@@ -298,31 +297,26 @@ class SettingsScreen extends StatelessWidget {
                 GroupedListRow.navigation(
                   icon: Icons.history_outlined,
                   title: context.l10n.settingsHistoryTitle,
-                  subtitle: context.l10n.settingsHistorySubtitle,
                   onTap: onOpenArrivalHistory,
                 ),
                 GroupedListRow.navigation(
                   icon: Icons.route_outlined,
                   title: context.l10n.routineTitle,
-                  subtitle: context.l10n.settingsRoutineSubtitle,
                   onTap: onOpenRoutines,
                 ),
                 GroupedListRow.navigation(
                   icon: Icons.vibration_outlined,
                   title: context.l10n.settingsVibrationTitle,
-                  subtitle: context.l10n.settingsVibrationSubtitle,
                   onTap: onOpenVibrationSettings,
                 ),
                 GroupedListRow.navigation(
                   icon: Icons.graphic_eq_outlined,
                   title: context.l10n.settingsVibrationPatternTitle,
-                  subtitle: context.l10n.settingsVibrationPatternSubtitle,
                   onTap: onOpenVibrationPatternSettings,
                 ),
                 GroupedListRow.navigation(
                   icon: Icons.tune_outlined,
                   title: context.l10n.settingsVolumeTitle,
-                  subtitle: context.l10n.settingsVolumeSubtitle,
                   onTap: onOpenVolumeSettings,
                 ),
                 // 화면이 꺼진 채 도착했을 때 무엇이 보이는지를 정하는 항목이라 알림 묶음에 둔다
@@ -341,7 +335,6 @@ class SettingsScreen extends StatelessWidget {
                   GroupedListRow.navigation(
                     icon: Icons.watch_outlined,
                     title: context.l10n.settingsWatchTitle,
-                    subtitle: context.l10n.settingsWatchSubtitle,
                     onTap: onOpenWatchGuide!,
                   ),
               ],
@@ -379,7 +372,6 @@ class SettingsScreen extends StatelessWidget {
                 GroupedListRow.navigation(
                   icon: Icons.help_outline,
                   title: context.l10n.settingsCoachMarkTitle,
-                  subtitle: context.l10n.settingsCoachMarkSubtitle,
                   onTap: onReplayCoachMarks,
                 ),
               ],
@@ -392,13 +384,11 @@ class SettingsScreen extends StatelessWidget {
                 GroupedListRow.navigation(
                   icon: Icons.receipt_long_outlined,
                   title: context.l10n.settingsDiagnosticsTitle,
-                  subtitle: context.l10n.settingsDiagnosticsSubtitle,
                   onTap: onOpenDiagnostics,
                 ),
                 GroupedListRow.navigation(
                   icon: Icons.mail_outlined,
                   title: context.l10n.settingsReportTitle,
-                  subtitle: context.l10n.settingsReportSubtitle,
                   onTap: onReportProblem,
                 ),
               ],
@@ -430,7 +420,6 @@ class SettingsScreen extends StatelessWidget {
                   GroupedListRow.navigation(
                     icon: Icons.ads_click_outlined,
                     title: context.l10n.settingsAdPrivacyTitle,
-                    subtitle: context.l10n.settingsAdPrivacySubtitle,
                     onTap: onOpenAdPrivacy!,
                   ),
                 GroupedListRow.navigation(
