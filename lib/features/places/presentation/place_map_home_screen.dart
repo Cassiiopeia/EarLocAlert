@@ -170,7 +170,9 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
   final _sheet = DraggableScrollableController();
 
   /// 시트가 차지한 화면 비율. FAB 이 시트에 가리지 않게 따라 올라간다
-  double _sheetExtent = _sheetInitial;
+  ///
+  /// setState 대신 알림값 — 드래그 프레임마다 지도·시트 전체가 다시 그려지지 않게 버튼만 갱신 (#396)
+  final _sheetExtent = ValueNotifier<double>(_sheetInitial);
 
   /// 상태 물방울이 떠 있는가 — 상단 알약을 누르면 토글 (#306)
   bool _isStatusBubbleOpen = false;
@@ -241,6 +243,7 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _sheet.dispose();
+    _sheetExtent.dispose();
     _map?.dispose();
     super.dispose();
   }
@@ -349,19 +352,20 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
               pillKey: _statusPillKey,
             ),
 
-            _MapControls(
-              bottomFraction: _sheetExtent,
-              onMyLocation: _moveToCurrentLocation,
-              onAddPlace: widget.onAddPlace,
-              addButtonKey: _addButtonKey,
+            ValueListenableBuilder<double>(
+              valueListenable: _sheetExtent,
+              builder: (context, sheetExtent, _) => _MapControls(
+                bottomFraction: sheetExtent,
+                onMyLocation: _moveToCurrentLocation,
+                onAddPlace: widget.onAddPlace,
+                addButtonKey: _addButtonKey,
+              ),
             ),
 
             NotificationListener<DraggableScrollableNotification>(
               onNotification: (notification) {
                 // 시트가 움직이는 동안 FAB 이 따라 올라간다
-                if (notification.extent != _sheetExtent) {
-                  setState(() => _sheetExtent = notification.extent);
-                }
+                _sheetExtent.value = notification.extent;
                 return false;
               },
               child: DraggableScrollableSheet(
