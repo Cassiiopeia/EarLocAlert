@@ -558,7 +558,8 @@ jobs:
 
   deploy-playstore:
     name: Play Store 배포
-    runs-on: ubuntu-latest
+    # ubuntu-latest(26.04) 에는 Ruby 3.4.1 빌드가 없음 (#404)
+    runs-on: ubuntu-24.04
     needs: [prepare-build, build-android]
     defaults:
       run:
