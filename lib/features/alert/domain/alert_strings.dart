@@ -4,6 +4,7 @@ import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/app_language_store.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/locale_resolver.dart';
+import '../../../core/diagnostics/diagnostics.dart';
 
 /// 컨텍스트 없이 알림 문구를 찾는다 (이슈 #163)
 ///
@@ -20,14 +21,22 @@ Future<AppLocalizations> resolveAlertStrings() async {
     language = await const AppLanguageStore().readFresh().timeout(
       const Duration(seconds: 1),
     );
-  } on Object {
+  } on Object catch (error) {
     // 읽지 못하면 기기 언어를 따른다
+    Diagnostics.log(
+      'alert',
+      'alert language read failed, using device locale error=$error',
+    );
   }
   try {
     return AppStrings.forLocale(
       resolveAppLocale(language, PlatformDispatcher.instance.locales),
     );
-  } on Object {
+  } on Object catch (error) {
+    Diagnostics.log(
+      'alert',
+      'alert strings lookup failed, using fallback locale error=$error',
+    );
     return AppStrings.forLocale(fallbackAppLocale);
   }
 }

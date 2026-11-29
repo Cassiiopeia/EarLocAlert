@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 
 import '../domain/sound_file_picker.dart';
+import '../../../core/diagnostics/diagnostics.dart';
 
 /// `file_picker` 기반 파일 선택 (이슈 #121)
 ///
@@ -35,7 +36,8 @@ class FilePickerSoundSource implements SoundFilePicker {
         displayName: file.name,
         sizeBytes: file.size,
       );
-    } on Object {
+    } on Object catch (error) {
+      Diagnostics.log('picker', 'sound file picker failed error=$error');
       // 선택기를 열지 못하는 것은 등록 실패일 뿐 앱이 죽을 일이 아니다.
       // 호출자는 null 을 취소와 같게 다룬다.
       return null;

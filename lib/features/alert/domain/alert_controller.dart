@@ -3,56 +3,15 @@ import 'dart:async';
 import '../../../core/diagnostics/diagnostics.dart';
 import '../../../core/domain/alert_direction.dart';
 import 'alert_effects.dart';
+import 'alert_request.dart';
 import 'alert_strings.dart';
 import 'alert_session.dart';
 import 'audio_route.dart';
 import 'vibration_intensity.dart';
 import 'vibration_waveform.dart';
 
-/// 알림 발화 요청 — feature 간 값 전달 (docs/02-ARCHITECTURE.md 규칙 1)
-///
-/// `alert` 는 `places` 를 import 하지 않는다. 필요한 값만 받는다.
-class AlertRequest {
-  const AlertRequest({
-    required this.placeId,
-    required this.placeName,
-    required this.direction,
-    required this.soundEnabled,
-    required this.occurredAt,
-    this.soundSource,
-    this.vibrationPattern,
-    this.latitude,
-    this.longitude,
-    this.radiusMeters,
-  });
-
-  final String placeId;
-  final String placeName;
-
-  /// 진입인지 이탈인지 — 화면 표시에 쓴다
-  final AlertDirection direction;
-
-  final bool soundEnabled;
-  final DateTime occurredAt;
-
-  /// 이 장소에 지정된 음원 (이슈 #121).
-  ///
-  /// **`app` 이 해석해서 넣는다** — 프리셋인지 사용자 파일인지, 파일이
-  /// 실제로 있는지를 여기서 판단하지 않는다 (규칙 1).
-  /// `null` 이면 기본 음원이다.
-  final AlertSoundSource? soundSource;
-
-  /// 이 장소에 지정된 진동 패턴 (#311). null 이면 기본 패턴 설정을 따름
-  final VibrationPattern? vibrationPattern;
-
-  /// 장소 좌표와 반경 — 알림 화면이 지도를 그리는 데 쓴다 (이슈 #142).
-  ///
-  /// **`app` 이 넣는다.** alert 는 places 를 모르므로 값으로 받는다
-  /// (규칙 1). 없으면 지도 없이 울린다.
-  final double? latitude;
-  final double? longitude;
-  final int? radiusMeters;
-}
+// 요청 값은 alert_request.dart 에 있음 — 이 파일을 import 하던 곳이 그대로 쓰게 다시 내보냄
+export 'alert_request.dart';
 
 /// 알림 발화·해제 조율 (docs/03-DOMAIN.md 규칙 4·5)
 ///
@@ -250,10 +209,11 @@ class AlertController {
 
     // 오디오는 알림 전달을 막지 않는다. 결과가 늦게 와도
     // 이미 해제됐으면 무시한다. 결과는 [audioDecision] 으로만 읽는다
-    _audioDecision = _resolveAudio(
-      request,
-      token,
-    ).catchError((Object _) => null);
+    _audioDecision = _resolveAudio(request, token).catchError((Object error) {
+      // 판정 중 예상 밖 실패 — 세션은 무음 그대로, 사유는 남김
+      Diagnostics.log('alert', 'audio decision failed error=$error');
+      return null;
+    });
     unawaited(_audioDecision);
 
     return session;
