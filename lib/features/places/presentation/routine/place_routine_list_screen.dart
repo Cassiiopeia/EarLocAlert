@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/text/keep_all.dart';
 import '../../../../core/ui/components/grouped_list_row.dart';
 import '../../../../core/ui/components/grouped_list_section.dart';
 import '../../../../core/ui/components/loading_indicator.dart';
 import '../../../../core/ui/components/locked_content_blur.dart';
-import '../../../../core/ui/foundation/app_color_palette.dart';
+import '../../../../core/ui/feedback/empty_state_message.dart';
 import '../../../../core/ui/foundation/app_spacing.dart';
 import '../../data/place_routine_providers.dart';
 import '../../domain/alert_place.dart';
@@ -51,11 +50,6 @@ class PlaceRoutineListScreen extends ConsumerWidget {
                 AppSpacing.lg,
               ),
               children: [
-                Text(
-                  context.keepAllText(l10n.routineDescription),
-                  style: context.appTextStyles.caption,
-                ),
-                const SizedBox(height: AppSpacing.sm),
                 if (routines.isNotEmpty)
                   GroupedListSection(
                     children: [
@@ -76,6 +70,13 @@ class PlaceRoutineListScreen extends ConsumerWidget {
                     actionLabel: l10n.proUnlockAction,
                     onUnlock: onUnlockPro,
                     child: const _ExampleRoutines(),
+                  )
+                else
+                  // 설명은 루틴이 없을 때만 — 목록이 차면 자리만 차지한다 (#396)
+                  EmptyStateMessage(
+                    icon: Icons.route_outlined,
+                    title: l10n.routineEmptyTitle,
+                    detail: l10n.routineDescription,
                   ),
                 const SizedBox(height: AppSpacing.sm),
                 OutlinedButton.icon(

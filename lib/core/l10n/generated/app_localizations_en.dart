@@ -32,100 +32,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageUndo => 'Undo';
 
   @override
-  String get permissionContinue => 'Continue';
-
-  @override
   String get permissionLocalOnlyFootnote =>
       'Your location stays on this device and is never sent anywhere.';
-
-  @override
-  String get permissionLocationTitle => 'Location permission needed';
-
-  @override
-  String get permissionLocationBody =>
-      'Used to pick places on the map for your alerts and to show roughly where you are now.';
-
-  @override
-  String get permissionBackgroundTitle => 'Allow location all the time';
-
-  @override
-  String get permissionBackgroundBody =>
-      'To alert you on arrival and departure without keeping the app open, the app has to check your location in the background.\n\nWithout it you would have to keep watching the screen, which defeats the purpose of alerts.';
-
-  @override
-  String get permissionBackgroundActionAndroid =>
-      'Allow all the time in Settings';
-
-  @override
-  String get permissionBackgroundFootnoteAndroid =>
-      'In settings, change the location permission to \"Allow all the time\".\nYour location stays on this device and is never sent anywhere.';
-
-  @override
-  String get permissionNotificationTitle => 'Notification permission needed';
-
-  @override
-  String get permissionNotificationBody =>
-      'Used to let you know when you arrive or leave.';
-
-  @override
-  String get permissionReliabilityTitle => 'So you never miss an alert';
-
-  @override
-  String get permissionReliabilityBody =>
-      'When your phone is in power saving or you are using another app, arrival alerts can come late or show up only as a small notification.\n\nTurn on all three and the full-screen alert stays on until you dismiss it.\n\n• Unrestricted battery use: alerts on time even in power saving\n• Display over other apps: the alert screen appears even while you watch a video\n• Full-screen notifications: wakes the screen when it is off';
-
-  @override
-  String get permissionReliabilityAction => 'Turn on all three';
-
-  @override
-  String get permissionReliabilityFootnote =>
-      'Settings screens will open one after another. If you skip, the alert screen will not appear on its own, so you would have to tap the notification to open the app and stop the vibration.';
-
-  @override
-  String get permissionOpenSettingsTitle => 'Change it in Settings';
-
-  @override
-  String get permissionOpenSettingsBody =>
-      'The app can\'t ask for this again. Open Settings and change it like this.';
-
-  @override
-  String get permissionOpenSettingsAction => 'Open Settings';
-
-  @override
-  String get permissionSettingsLocationRow =>
-      'Location → While Using the App or Always';
-
-  @override
-  String get permissionSettingsBackgroundRowIos => 'Location → Always';
-
-  @override
-  String get permissionSettingsBackgroundRowAndroid =>
-      'Location → Allow all the time';
-
-  @override
-  String get permissionSettingsNotificationRow =>
-      'Notifications → Allow Notifications';
-
-  @override
-  String get permissionSettingsReturnHintIos =>
-      'After changing it, tap ◀ with the app name at the top left to come back. Changing the location permission may restart the app.';
-
-  @override
-  String get permissionSettingsReturnHintAndroid =>
-      'After changing it, use the back button to return to the app.';
-
-  @override
-  String get permissionDoneTitle => 'All set';
-
-  @override
-  String get permissionDoneBody =>
-      'Add a place and you will be alerted when you arrive or leave.';
-
-  @override
-  String get permissionDoneAction => 'Get started';
-
-  @override
-  String get onboardingSkip => 'Not now';
 
   @override
   String get onboardingErrorTitle => 'Could not check permission status';
@@ -146,14 +54,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVibrationTitle => 'Vibration strength';
 
   @override
-  String get settingsVibrationSubtitle =>
-      'Without earphones, alerts use vibration only';
-
-  @override
   String get settingsVolumeTitle => 'Alert sound volume';
-
-  @override
-  String get settingsVolumeSubtitle => 'How loud it plays in your earphones';
 
   @override
   String get settingsSectionReach => 'Permissions for reliable alerts';
@@ -166,10 +67,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDiagnosticsTitle => 'Activity log';
-
-  @override
-  String get settingsDiagnosticsSubtitle =>
-      'View and export a record of when and why alerts fired';
 
   @override
   String get settingsPermissionGranted => 'Allowed';
@@ -238,8 +135,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticsReadFailed => 'Could not read the log.';
 
   @override
-  String get diagnosticsEmpty =>
-      'No log entries yet.\nThey will appear when you reopen the app or monitoring starts.';
+  String get diagnosticsEmpty => 'No log entries yet';
 
   @override
   String get diagnosticsCopyAll => 'Copy all';
@@ -625,11 +521,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeFormTimingBoth => 'Both';
 
   @override
-  String get placeFormSoundTitle => 'Sound alert on earphones';
+  String get placeFormSoundTitle => 'Earphone sound';
 
   @override
   String get placeFormSoundDescription =>
-      'Plays sound only when earphones (wired or Bluetooth) are connected.\nNever plays through the speaker.';
+      'Plays only when earphones are connected. Never through the speaker';
 
   @override
   String get placeFormSoundLabel => 'Alert sound';
@@ -733,7 +629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleAlwaysHint =>
-      'Alerts at any time. add a time range to limit them';
+      'Alerts at any time. Add a time range to limit them';
 
   @override
   String get scheduleAdd => 'Add time range';
@@ -803,10 +699,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsWatchTitle => 'Get alerts on your watch';
-
-  @override
-  String get settingsWatchSubtitle =>
-      'How to receive arrival alerts on a smartwatch';
 
   @override
   String get watchGuideIntro =>
@@ -926,10 +818,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAdPrivacyTitle => 'Ad privacy settings';
-
-  @override
-  String get settingsAdPrivacySubtitle =>
-      'Review or change your ad consent choices';
 
   @override
   String get settingsOpenLinkFailed =>
@@ -1205,10 +1093,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReportTitle => 'Report a problem';
 
   @override
-  String get settingsReportSubtitle =>
-      'Email us about a bug or something that felt wrong';
-
-  @override
   String get reportSheetTitle => 'Report a problem';
 
   @override
@@ -1251,15 +1135,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBackupExportTitle => 'Export places';
 
   @override
-  String get settingsBackupExportSubtitle =>
-      'Save your places as a file or send them elsewhere';
-
-  @override
   String get settingsBackupImportTitle => 'Import places';
-
-  @override
-  String get settingsBackupImportSubtitle =>
-      'Bring in places from an exported file';
 
   @override
   String get backupExportEmpty => 'There are no places to export';
@@ -1407,9 +1283,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proRowLifetime => 'Lifetime pass';
-
-  @override
-  String get proOwnedSubtitle => 'Every feature is unlocked';
 
   @override
   String proDeviceLimitReached(int max) {
@@ -1565,10 +1438,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVibrationPatternTitle => 'Vibration pattern';
 
   @override
-  String get settingsVibrationPatternSubtitle =>
-      'Pick a rhythm so you can tell places apart by feel';
-
-  @override
   String get vibrationPatternTitle => 'Vibration pattern';
 
   @override
@@ -1655,14 +1524,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHistoryTitle => 'Alert history';
 
   @override
-  String get settingsHistorySubtitle => 'See when and where alerts went off';
-
-  @override
   String get historyTitle => 'Alert history';
 
   @override
-  String get historyEmpty =>
-      'No alerts yet. When you arrive at or leave a place, it shows up here.';
+  String get historyEmpty => 'No alerts yet';
 
   @override
   String get historyRetentionNote =>
@@ -1782,10 +1647,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routineTitle => 'Routines';
 
   @override
-  String get settingsRoutineSubtitle =>
-      'Group places and turn them on or off at once';
-
-  @override
   String get routineDescription =>
       'Group places you use together, like your commute, and turn them on or off at once from the home screen.';
 
@@ -1875,14 +1736,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachMarkStatusBody =>
-      'When a place is turned on, it shows Watching here, along with whether earphones are connected';
+      'Icons show whether monitoring is on and earphones are connected. Tap for details';
 
   @override
   String get coachMarkAddTitle => 'Add a place';
 
   @override
   String get coachMarkAddBody =>
-      'Pick a spot on the map, then set the radius and when to alert (arrive or leave). Alerts come only by vibration or earphones';
+      'Pick a spot on the map, then set the radius and when to alert (arrive or leave)';
 
   @override
   String get coachMarkSheetTitle => 'Manage your places';
@@ -1907,9 +1768,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCoachMarkTitle => 'Replay the tour';
-
-  @override
-  String get settingsCoachMarkSubtitle => 'Show the home screen tips again';
 
   @override
   String get cloudSyncTitle => 'Google Drive sync';
@@ -2264,4 +2122,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSceneBattery =>
       'Wakes you on time even while your phone rests';
+
+  @override
+  String get placeFormSoundToggle => 'Play sound';
+
+  @override
+  String get historyEmptyDetail =>
+      'When you arrive at or leave a place, it shows up here.';
+
+  @override
+  String get diagnosticsEmptyDetail =>
+      'They will appear when you reopen the app or monitoring starts.';
+
+  @override
+  String get routineEmptyTitle => 'No routines yet';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get commonClearSearch => 'Clear search';
 }

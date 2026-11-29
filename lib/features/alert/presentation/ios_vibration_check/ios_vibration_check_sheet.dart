@@ -234,7 +234,7 @@ class _SuccessBadge extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Icon(
-        Icons.check_rounded,
+        Icons.check_outlined,
         size: AppIconSize.hero,
         color: palette.accent,
       ),

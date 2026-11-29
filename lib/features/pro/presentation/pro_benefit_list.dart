@@ -136,7 +136,7 @@ class _ProBenefitRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           if (value == null)
             Icon(
-              Icons.check_rounded,
+              Icons.check_outlined,
               size: AppIconSize.inline,
               color: colors.accent,
             )

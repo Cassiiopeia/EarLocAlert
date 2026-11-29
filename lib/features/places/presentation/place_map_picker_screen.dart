@@ -525,6 +525,7 @@ class _SearchOverlay extends StatelessWidget {
                               Icons.close_outlined,
                               size: AppIconSize.standard,
                             ),
+                            tooltip: context.l10n.commonClearSearch,
                             onPressed: () {
                               controller.clear();
                               onChanged('');

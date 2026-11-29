@@ -13,6 +13,7 @@ import '../../../core/ui/foundation/app_color_palette.dart';
 import '../../../core/ui/foundation/app_spacing.dart';
 import '../../../core/text/keep_all.dart';
 import '../../../core/ui/feedback/app_feedback.dart';
+import '../../../core/ui/feedback/empty_state_message.dart';
 import '../../../core/text/two_digits.dart';
 import '../../../core/ui/components/loading_indicator.dart';
 import '../domain/diagnostic_line_filter.dart';
@@ -414,33 +415,14 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final failed = readError.isNotEmpty;
-    final message = isFiltered
-        ? context.l10n.diagnosticsNoMatch
+    final l10n = context.l10n;
+    final (title, detail) = isFiltered
+        ? (l10n.diagnosticsNoMatch, null)
         : failed
-        ? context.l10n.diagnosticsReadFailed
-        : context.l10n.diagnosticsEmpty;
+        ? (l10n.diagnosticsReadFailed, readError)
+        : (l10n.diagnosticsEmpty, l10n.diagnosticsEmptyDetail);
 
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            context.keepAllText(message),
-            textAlign: TextAlign.center,
-            style: context.appTextStyles.body,
-          ),
-          if (failed) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              context.keepAllText(readError),
-              textAlign: TextAlign.center,
-              style: context.appTextStyles.caption,
-            ),
-          ],
-        ],
-      ),
-    );
+    return EmptyStateMessage(title: title, detail: detail);
   }
 }
 

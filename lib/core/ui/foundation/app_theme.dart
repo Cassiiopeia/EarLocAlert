@@ -89,7 +89,7 @@ abstract final class AppTheme {
           foregroundColor: p.onAccent,
           disabledBackgroundColor: p.elevated,
           disabledForegroundColor: p.textSecondary,
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(AppControlSize.primaryButton),
           shape: const StadiumBorder(),
           textStyle: AppTypography.body.copyWith(
             fontFamily: _fontFamily,

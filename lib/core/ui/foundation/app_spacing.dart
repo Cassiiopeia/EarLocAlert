@@ -37,6 +37,9 @@ abstract final class AppControlSize {
 
   /// 주 동작(장소 추가)의 보이는 지름 — 보조보다 한 단계 크다
   static const double primary = 56;
+
+  /// 하단 전체 폭 주 버튼(FilledButton) 높이 — 테마와 그 위로 비우는 여백이 함께 읽음
+  static const double primaryButton = 56;
 }
 
 /// 모서리 토큰 (docs/06-UX.md)

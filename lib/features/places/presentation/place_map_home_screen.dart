@@ -23,6 +23,7 @@ import '../../../core/ui/components/status_bar_icons_following_theme.dart';
 import '../../../core/ui/components/coach_mark.dart';
 import '../../../core/ui/components/floating_circle_button.dart';
 import '../../../core/ui/components/locked_content_blur.dart';
+import '../../../core/ui/feedback/empty_state_message.dart';
 import '../domain/current_location_service.dart';
 import '../domain/alert_place.dart';
 import 'current_location_message.dart';

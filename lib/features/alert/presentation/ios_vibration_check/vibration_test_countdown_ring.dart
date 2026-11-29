@@ -38,7 +38,7 @@ class VibrationTestCountdownRing extends StatelessWidget {
                       style: context.appTextStyles.displayLarge,
                     )
                   : Icon(
-                      Icons.vibration,
+                      Icons.vibration_outlined,
                       size: AppIconSize.hero,
                       color: palette.accent,
                     ),

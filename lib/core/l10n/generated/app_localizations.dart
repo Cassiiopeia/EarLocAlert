@@ -117,7 +117,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageSheetHint.
   ///
   /// In ko, this message translates to:
-  /// **'고르면 바로 적용됩니다'**
+  /// **'고르면 바로 바뀌어요'**
   String get languageSheetHint;
 
   /// No description provided for @languageFollowDevice.
@@ -135,7 +135,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageChanged.
   ///
   /// In ko, this message translates to:
-  /// **'언어를 바꿨습니다'**
+  /// **'언어를 바꿨어요'**
   String get languageChanged;
 
   /// No description provided for @languageUndo.
@@ -144,178 +144,22 @@ abstract class AppLocalizations {
   /// **'되돌리기'**
   String get languageUndo;
 
-  /// No description provided for @permissionContinue.
-  ///
-  /// In ko, this message translates to:
-  /// **'계속'**
-  String get permissionContinue;
-
   /// No description provided for @permissionLocalOnlyFootnote.
   ///
   /// In ko, this message translates to:
-  /// **'위치 정보는 기기에만 저장되며 어디에도 전송되지 않습니다.'**
+  /// **'위치 정보는 이 기기에만 저장되고 어디에도 보내지 않아요.'**
   String get permissionLocalOnlyFootnote;
-
-  /// No description provided for @permissionLocationTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'위치 권한이 필요합니다'**
-  String get permissionLocationTitle;
-
-  /// No description provided for @permissionLocationBody.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림을 걸어둘 장소를 지도에서 고르고, 지금 어디쯤인지 표시하기 위해 사용합니다.'**
-  String get permissionLocationBody;
-
-  /// No description provided for @permissionBackgroundTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'항상 허용이 필요합니다'**
-  String get permissionBackgroundTitle;
-
-  /// No description provided for @permissionBackgroundBody.
-  ///
-  /// In ko, this message translates to:
-  /// **'앱을 열어두지 않아도 도착과 출발을 알려드리려면 백그라운드에서 위치를 확인해야 합니다.\n\n이 권한이 없으면 화면을 계속 보고 있어야 해서, 알림 자체가 의미를 잃습니다.'**
-  String get permissionBackgroundBody;
-
-  /// No description provided for @permissionBackgroundActionAndroid.
-  ///
-  /// In ko, this message translates to:
-  /// **'설정에서 항상 허용'**
-  String get permissionBackgroundActionAndroid;
-
-  /// No description provided for @permissionBackgroundFootnoteAndroid.
-  ///
-  /// In ko, this message translates to:
-  /// **'설정 화면에서 위치 권한을 \"항상 허용\"으로 바꿔주세요.\n위치 정보는 기기에만 저장되며 어디에도 전송되지 않습니다.'**
-  String get permissionBackgroundFootnoteAndroid;
-
-  /// No description provided for @permissionNotificationTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 권한이 필요합니다'**
-  String get permissionNotificationTitle;
-
-  /// No description provided for @permissionNotificationBody.
-  ///
-  /// In ko, this message translates to:
-  /// **'도착하거나 떠날 때 알려드리기 위해 사용합니다.'**
-  String get permissionNotificationBody;
-
-  /// No description provided for @permissionReliabilityTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림을 놓치지 않으려면'**
-  String get permissionReliabilityTitle;
-
-  /// No description provided for @permissionReliabilityBody.
-  ///
-  /// In ko, this message translates to:
-  /// **'휴대폰이 절전에 들어가거나 다른 앱을 보고 있으면, 도착 알림이 늦게 오거나 작은 알림으로만 지나갑니다.\n\n다음 세 가지를 켜면 화면을 덮는 알림이 해제할 때까지 계속됩니다.\n\n• 배터리 사용량 최적화 제외: 절전 중에도 제때 알립니다\n• 다른 앱 위에 표시: 영상을 보는 중에도 알림 화면이 뜹니다\n• 전체 화면 알림: 화면이 꺼져 있어도 깨웁니다'**
-  String get permissionReliabilityBody;
-
-  /// No description provided for @permissionReliabilityAction.
-  ///
-  /// In ko, this message translates to:
-  /// **'세 가지 모두 켜기'**
-  String get permissionReliabilityAction;
-
-  /// No description provided for @permissionReliabilityFootnote.
-  ///
-  /// In ko, this message translates to:
-  /// **'설정 화면이 차례로 열립니다. 건너뛰면 알림 화면이 저절로 뜨지 않아, 진동을 끄려면 알림을 눌러 앱을 열어야 합니다.'**
-  String get permissionReliabilityFootnote;
-
-  /// No description provided for @permissionOpenSettingsTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'설정에서 직접 바꿔주세요'**
-  String get permissionOpenSettingsTitle;
-
-  /// No description provided for @permissionOpenSettingsBody.
-  ///
-  /// In ko, this message translates to:
-  /// **'앱 안에서는 다시 물을 수 없는 권한이에요. 설정을 열어 아래처럼 바꿔주세요.'**
-  String get permissionOpenSettingsBody;
-
-  /// No description provided for @permissionOpenSettingsAction.
-  ///
-  /// In ko, this message translates to:
-  /// **'설정 열기'**
-  String get permissionOpenSettingsAction;
-
-  /// No description provided for @permissionSettingsLocationRow.
-  ///
-  /// In ko, this message translates to:
-  /// **'위치 → 앱을 사용하는 동안 또는 항상'**
-  String get permissionSettingsLocationRow;
-
-  /// No description provided for @permissionSettingsBackgroundRowIos.
-  ///
-  /// In ko, this message translates to:
-  /// **'위치 → 항상'**
-  String get permissionSettingsBackgroundRowIos;
-
-  /// No description provided for @permissionSettingsBackgroundRowAndroid.
-  ///
-  /// In ko, this message translates to:
-  /// **'위치 → 항상 허용'**
-  String get permissionSettingsBackgroundRowAndroid;
-
-  /// No description provided for @permissionSettingsNotificationRow.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 → 알림 허용'**
-  String get permissionSettingsNotificationRow;
-
-  /// No description provided for @permissionSettingsReturnHintIos.
-  ///
-  /// In ko, this message translates to:
-  /// **'바꾼 뒤 화면 왼쪽 위의 ◀ 앱 이름을 누르면 앱으로 돌아와요. 위치 권한을 바꾸면 앱이 다시 시작될 수 있어요.'**
-  String get permissionSettingsReturnHintIos;
-
-  /// No description provided for @permissionSettingsReturnHintAndroid.
-  ///
-  /// In ko, this message translates to:
-  /// **'바꾼 뒤 뒤로 가기로 앱에 돌아오세요.'**
-  String get permissionSettingsReturnHintAndroid;
-
-  /// No description provided for @permissionDoneTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'준비되었습니다'**
-  String get permissionDoneTitle;
-
-  /// No description provided for @permissionDoneBody.
-  ///
-  /// In ko, this message translates to:
-  /// **'이제 장소를 등록하면 도착과 출발을 알려드립니다.'**
-  String get permissionDoneBody;
-
-  /// No description provided for @permissionDoneAction.
-  ///
-  /// In ko, this message translates to:
-  /// **'시작하기'**
-  String get permissionDoneAction;
-
-  /// No description provided for @onboardingSkip.
-  ///
-  /// In ko, this message translates to:
-  /// **'나중에 하기'**
-  String get onboardingSkip;
 
   /// No description provided for @onboardingErrorTitle.
   ///
   /// In ko, this message translates to:
-  /// **'권한 상태를 확인하지 못했습니다'**
+  /// **'권한 상태를 확인하지 못했어요'**
   String get onboardingErrorTitle;
 
   /// No description provided for @onboardingErrorHint.
   ///
   /// In ko, this message translates to:
-  /// **'잠시 후 다시 시도해주세요.'**
+  /// **'잠시 후 다시 시도해 주세요.'**
   String get onboardingErrorHint;
 
   /// No description provided for @onboardingRetry.
@@ -342,23 +186,11 @@ abstract class AppLocalizations {
   /// **'진동 세기'**
   String get settingsVibrationTitle;
 
-  /// No description provided for @settingsVibrationSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'이어폰이 없을 때는 진동만으로 알립니다'**
-  String get settingsVibrationSubtitle;
-
   /// No description provided for @settingsVolumeTitle.
   ///
   /// In ko, this message translates to:
   /// **'알림음 크기'**
   String get settingsVolumeTitle;
-
-  /// No description provided for @settingsVolumeSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'이어폰으로 들릴 소리 크기'**
-  String get settingsVolumeSubtitle;
 
   /// No description provided for @settingsSectionReach.
   ///
@@ -384,12 +216,6 @@ abstract class AppLocalizations {
   /// **'동작 기록'**
   String get settingsDiagnosticsTitle;
 
-  /// No description provided for @settingsDiagnosticsSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림이 언제 왜 울렸는지 기록을 보고 내보냅니다'**
-  String get settingsDiagnosticsSubtitle;
-
   /// No description provided for @settingsPermissionGranted.
   ///
   /// In ko, this message translates to:
@@ -405,7 +231,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPermNotifyDesc.
   ///
   /// In ko, this message translates to:
-  /// **'없으면 도착해도 알림이 뜨지 않습니다'**
+  /// **'없으면 도착해도 알림이 뜨지 않아요'**
   String get settingsPermNotifyDesc;
 
   /// No description provided for @settingsPermBatteryTitle.
@@ -417,7 +243,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPermBatteryDesc.
   ///
   /// In ko, this message translates to:
-  /// **'없으면 절전 중 알림이 늦거나 오지 않습니다'**
+  /// **'없으면 절전 중에 알림이 늦거나 오지 않아요'**
   String get settingsPermBatteryDesc;
 
   /// No description provided for @settingsPermOverlayTitle.
@@ -429,7 +255,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPermOverlayDesc.
   ///
   /// In ko, this message translates to:
-  /// **'없으면 앱 사용 중에 알림 화면이 뜨지 않습니다'**
+  /// **'없으면 다른 앱을 쓰는 중에 알림 화면이 뜨지 않아요'**
   String get settingsPermOverlayDesc;
 
   /// No description provided for @settingsPermFullScreenTitle.
@@ -441,7 +267,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPermFullScreenDesc.
   ///
   /// In ko, this message translates to:
-  /// **'없으면 화면이 꺼져 있을 때 알림 화면이 뜨지 않습니다'**
+  /// **'없으면 화면이 꺼져 있을 때 알림 화면이 뜨지 않아요'**
   String get settingsPermFullScreenDesc;
 
   /// No description provided for @diagnosticsTitle.
@@ -483,7 +309,7 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsCopied.
   ///
   /// In ko, this message translates to:
-  /// **'클립보드에 복사했습니다'**
+  /// **'클립보드에 복사했어요'**
   String get diagnosticsCopied;
 
   /// No description provided for @diagnosticsClearTitle.
@@ -495,25 +321,25 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsClearBody.
   ///
   /// In ko, this message translates to:
-  /// **'지운 기록은 되돌릴 수 없습니다.'**
+  /// **'지운 기록은 되돌릴 수 없어요.'**
   String get diagnosticsClearBody;
 
   /// No description provided for @diagnosticsHeader.
   ///
   /// In ko, this message translates to:
-  /// **'{lineCount}건 · {size} / 최대 {maxSize}\n기기 안에만 저장되며 전송되지 않습니다. 가득 차면 오래된 것부터 지워집니다'**
+  /// **'{lineCount}건 · {size} / 최대 {maxSize}\n이 기기에만 저장되고 전송되지 않아요. 가득 차면 오래된 것부터 지워요'**
   String diagnosticsHeader(int lineCount, String size, String maxSize);
 
   /// No description provided for @diagnosticsReadFailed.
   ///
   /// In ko, this message translates to:
-  /// **'기록을 읽지 못했습니다.'**
+  /// **'기록을 읽지 못했어요'**
   String get diagnosticsReadFailed;
 
   /// No description provided for @diagnosticsEmpty.
   ///
   /// In ko, this message translates to:
-  /// **'아직 기록이 없습니다.\n앱을 다시 켜거나 감시가 시작되면 쌓입니다.'**
+  /// **'아직 기록이 없어요'**
   String get diagnosticsEmpty;
 
   /// No description provided for @diagnosticsCopyAll.
@@ -531,7 +357,7 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsAppStateHint.
   ///
   /// In ko, this message translates to:
-  /// **'권한·장소·설정·기기 상태입니다. 내보내기에 함께 담깁니다'**
+  /// **'권한·장소·설정·기기 상태예요. 내보내기에 함께 담겨요'**
   String get diagnosticsAppStateHint;
 
   /// No description provided for @diagnosticsSearchHint.
@@ -591,7 +417,7 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsNoMatch.
   ///
   /// In ko, this message translates to:
-  /// **'조건에 맞는 기록이 없습니다.'**
+  /// **'조건에 맞는 기록이 없어요'**
   String get diagnosticsNoMatch;
 
   /// No description provided for @routeDeletedSound.
@@ -699,7 +525,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertDismissedTitle.
   ///
   /// In ko, this message translates to:
-  /// **'알림을 껐습니다'**
+  /// **'알림을 껐어요'**
   String get alertDismissedTitle;
 
   /// No description provided for @volumeTitle.
@@ -711,7 +537,7 @@ abstract class AppLocalizations {
   /// No description provided for @volumeDescription.
   ///
   /// In ko, this message translates to:
-  /// **'알림이 울릴 때 시스템 볼륨이 이 수준보다 낮으면 여기까지 올렸다가, 끄면 원래대로 되돌립니다.'**
+  /// **'울릴 때 볼륨이 이보다 낮으면 여기까지 올리고, 알림을 끄면 원래대로 돌려놓아요.'**
   String get volumeDescription;
 
   /// No description provided for @volumePreviewStop.
@@ -723,13 +549,13 @@ abstract class AppLocalizations {
   /// No description provided for @volumePreviewNoHeadphones.
   ///
   /// In ko, this message translates to:
-  /// **'이어폰이 연결되어 있지 않아 미리듣기를 할 수 없습니다.'**
+  /// **'이어폰을 연결해야 미리 들을 수 있어요.'**
   String get volumePreviewNoHeadphones;
 
   /// No description provided for @volumePreviewFailed.
   ///
   /// In ko, this message translates to:
-  /// **'재생에 실패했습니다.'**
+  /// **'재생하지 못했어요.'**
   String get volumePreviewFailed;
 
   /// No description provided for @vibrationTitle.
@@ -741,7 +567,7 @@ abstract class AppLocalizations {
   /// No description provided for @vibrationDescription.
   ///
   /// In ko, this message translates to:
-  /// **'이어폰이 연결되지 않았을 때는 진동만으로 알립니다. 고르면 그 세기로 한 번 울려 확인할 수 있습니다.'**
+  /// **'이어폰이 없으면 진동으로만 알려요. 고르면 그 세기로 한 번 울려요.'**
   String get vibrationDescription;
 
   /// No description provided for @vibrationWeak.
@@ -825,7 +651,7 @@ abstract class AppLocalizations {
   /// No description provided for @soundPickerCustomEmpty.
   ///
   /// In ko, this message translates to:
-  /// **'기기에 있는 음원 파일을 등록해 쓸 수 있습니다.'**
+  /// **'기기에 있는 음원 파일을 알림음으로 쓸 수 있어요.'**
   String get soundPickerCustomEmpty;
 
   /// No description provided for @soundPickerAdd.
@@ -843,19 +669,19 @@ abstract class AppLocalizations {
   /// No description provided for @soundPickerHeadphoneNotice.
   ///
   /// In ko, this message translates to:
-  /// **'이어폰을 연결하면 들어볼 수 있습니다. 알림음은 이어폰이 연결됐을 때만 재생됩니다.'**
+  /// **'이어폰을 연결하면 들어볼 수 있어요. 알림음은 이어폰으로만 나와요.'**
   String get soundPickerHeadphoneNotice;
 
   /// No description provided for @soundPreviewFailed.
   ///
   /// In ko, this message translates to:
-  /// **'재생할 수 없는 음원입니다'**
+  /// **'재생할 수 없는 음원이에요'**
   String get soundPreviewFailed;
 
   /// No description provided for @soundSaveFailed.
   ///
   /// In ko, this message translates to:
-  /// **'음원을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.'**
+  /// **'음원을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'**
   String get soundSaveFailed;
 
   /// No description provided for @soundDeleteTitle.
@@ -867,7 +693,7 @@ abstract class AppLocalizations {
   /// No description provided for @soundDeleteBody.
   ///
   /// In ko, this message translates to:
-  /// **'{name}\n\n이 음원을 쓰던 장소는 기본음으로 알립니다.'**
+  /// **'{name}\n\n이 음원을 쓰던 장소는 기본음으로 울려요.'**
   String soundDeleteBody(String name);
 
   /// No description provided for @soundDurationMinutesSeconds.
@@ -879,37 +705,37 @@ abstract class AppLocalizations {
   /// No description provided for @soundImportLimitReached.
   ///
   /// In ko, this message translates to:
-  /// **'음원은 최대 {max}개까지 등록할 수 있습니다. 쓰지 않는 음원을 지우고 다시 시도해주세요.'**
+  /// **'음원은 {max}개까지 등록할 수 있어요. 쓰지 않는 음원을 지운 뒤 다시 시도해 주세요.'**
   String soundImportLimitReached(int max);
 
   /// No description provided for @soundImportNoExtension.
   ///
   /// In ko, this message translates to:
-  /// **'확장자가 없는 파일입니다. {allowed} 형식만 쓸 수 있습니다.'**
+  /// **'확장자가 없는 파일이에요. {allowed} 형식만 쓸 수 있어요.'**
   String soundImportNoExtension(String allowed);
 
   /// No description provided for @soundImportUnsupported.
   ///
   /// In ko, this message translates to:
-  /// **'{extension} 형식은 쓸 수 없습니다. {allowed} 만 가능합니다.'**
+  /// **'{extension} 형식은 쓸 수 없어요. {allowed} 형식만 가능해요.'**
   String soundImportUnsupported(String extension, String allowed);
 
   /// No description provided for @soundImportTooLarge.
   ///
   /// In ko, this message translates to:
-  /// **'파일이 너무 큽니다 ({size} / 최대 {max}).'**
+  /// **'파일이 너무 커요 ({size} / 최대 {max}).'**
   String soundImportTooLarge(String size, String max);
 
   /// No description provided for @soundImportTooLong.
   ///
   /// In ko, this message translates to:
-  /// **'너무 깁니다 ({duration} / 최대 {max}). 알림음은 반복 재생되므로 짧아도 됩니다.'**
+  /// **'너무 길어요 ({duration} / 최대 {max}). 알림음은 반복해서 울리니 짧아도 괜찮아요.'**
   String soundImportTooLong(String duration, String max);
 
   /// No description provided for @soundImportNotPlayable.
   ///
   /// In ko, this message translates to:
-  /// **'재생할 수 없는 파일입니다. 다른 파일을 골라주세요.'**
+  /// **'재생할 수 없는 파일이에요. 다른 파일을 골라 주세요.'**
   String get soundImportNotPlayable;
 
   /// No description provided for @soundPresetDefault.
@@ -969,13 +795,13 @@ abstract class AppLocalizations {
   /// No description provided for @placeSearchUnavailable.
   ///
   /// In ko, this message translates to:
-  /// **'검색을 사용할 수 없습니다. 지도를 움직여 위치를 맞춰주세요'**
+  /// **'지금은 검색할 수 없어요. 지도를 움직여 위치를 맞춰 주세요'**
   String get placeSearchUnavailable;
 
   /// No description provided for @placePickerPinHint.
   ///
   /// In ko, this message translates to:
-  /// **'지도를 움직여 핀을 맞추세요'**
+  /// **'지도를 움직여 핀을 맞춰 주세요'**
   String get placePickerPinHint;
 
   /// No description provided for @placePickerConfirm.
@@ -1041,7 +867,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormDeleteBody.
   ///
   /// In ko, this message translates to:
-  /// **'\'{name}\' 장소가 목록에서 사라집니다. 삭제한 직후에는 되돌릴 수 있습니다.'**
+  /// **'\'{name}\' 장소를 지워요. 지운 직후에는 되돌릴 수 있어요.'**
   String placeFormDeleteBody(String name);
 
   /// No description provided for @placeDeleteCancel.
@@ -1059,7 +885,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormLeaveBody.
   ///
   /// In ko, this message translates to:
-  /// **'지금까지 바꾼 내용은 사라집니다.'**
+  /// **'바꾼 내용은 저장되지 않아요.'**
   String get placeFormLeaveBody;
 
   /// No description provided for @placeFormKeepEditing.
@@ -1119,7 +945,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormNoLocation.
   ///
   /// In ko, this message translates to:
-  /// **'아직 위치를 고르지 않았습니다'**
+  /// **'아직 위치를 고르지 않았어요'**
   String get placeFormNoLocation;
 
   /// No description provided for @placeFormCoordinates.
@@ -1185,13 +1011,13 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormSoundTitle.
   ///
   /// In ko, this message translates to:
-  /// **'이어폰 소리 알림'**
+  /// **'이어폰 소리'**
   String get placeFormSoundTitle;
 
   /// No description provided for @placeFormSoundDescription.
   ///
   /// In ko, this message translates to:
-  /// **'이어폰(줄·블루투스)이 연결된 경우에만 소리가 납니다.\n스피커로는 절대 소리가 나지 않습니다.'**
+  /// **'이어폰이 연결됐을 때만 울려요. 스피커로는 나지 않아요'**
   String get placeFormSoundDescription;
 
   /// No description provided for @placeFormSoundLabel.
@@ -1221,43 +1047,43 @@ abstract class AppLocalizations {
   /// No description provided for @placeErrorEmptyName.
   ///
   /// In ko, this message translates to:
-  /// **'이름을 입력해주세요'**
+  /// **'이름을 입력해 주세요'**
   String get placeErrorEmptyName;
 
   /// No description provided for @placeErrorRadius.
   ///
   /// In ko, this message translates to:
-  /// **'반경은 {min}m ~ {max}m 사이여야 합니다'**
+  /// **'반경은 {min}m ~ {max}m 사이로 정해 주세요'**
   String placeErrorRadius(int min, int max);
 
   /// No description provided for @placeErrorCoordinates.
   ///
   /// In ko, this message translates to:
-  /// **'위치 좌표가 올바르지 않습니다'**
+  /// **'위치 좌표가 올바르지 않아요'**
   String get placeErrorCoordinates;
 
   /// No description provided for @placeErrorLimit.
   ///
   /// In ko, this message translates to:
-  /// **'장소는 최대 {max}개까지 등록할 수 있습니다'**
+  /// **'장소는 {max}개까지 등록할 수 있어요'**
   String placeErrorLimit(int max);
 
   /// No description provided for @placeErrorEmptyWindow.
   ///
   /// In ko, this message translates to:
-  /// **'시간대의 시작과 종료가 같습니다. 하루 종일 알리려면 시간대를 지우세요'**
+  /// **'시간대의 시작과 종료가 같아요. 하루 종일 알리려면 시간대를 지워 주세요'**
   String get placeErrorEmptyWindow;
 
   /// No description provided for @placeErrorNoDays.
   ///
   /// In ko, this message translates to:
-  /// **'시간대에 요일을 하나 이상 골라주세요'**
+  /// **'시간대에 요일을 하나 이상 골라 주세요'**
   String get placeErrorNoDays;
 
   /// No description provided for @placeEmptyTitle.
   ///
   /// In ko, this message translates to:
-  /// **'첫 장소를 등록해주세요'**
+  /// **'첫 장소를 등록해 주세요'**
   String get placeEmptyTitle;
 
   /// No description provided for @placeEmptyAction.
@@ -1269,7 +1095,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeHomeLocationUnavailable.
   ///
   /// In ko, this message translates to:
-  /// **'현재 위치를 확인할 수 없습니다. 위치 권한을 확인해주세요'**
+  /// **'현재 위치를 확인할 수 없어요. 위치 권한을 확인해 주세요'**
   String get placeHomeLocationUnavailable;
 
   /// No description provided for @placeLocationSlow.
@@ -1335,7 +1161,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeHomeWeakPowerSaving.
   ///
   /// In ko, this message translates to:
-  /// **'절전 중이거나 다른 앱을 쓰는 동안 알림이 약해집니다'**
+  /// **'절전 중이거나 다른 앱을 쓰는 동안 알림이 약해져요'**
   String get placeHomeWeakPowerSaving;
 
   /// No description provided for @placeHomeWeakMissing.
@@ -1353,7 +1179,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeHomeLoadFailed.
   ///
   /// In ko, this message translates to:
-  /// **'장소를 불러오지 못했습니다'**
+  /// **'장소를 불러오지 못했어요'**
   String get placeHomeLoadFailed;
 
   /// No description provided for @placeHomeSettings.
@@ -1377,7 +1203,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduleAlwaysHint.
   ///
   /// In ko, this message translates to:
-  /// **'항상 알림. 시간대를 더하면 그 시간에만 울립니다'**
+  /// **'지금은 항상 울려요. 시간대를 넣으면 그 시간에만 울려요'**
   String get scheduleAlwaysHint;
 
   /// No description provided for @scheduleAdd.
@@ -1485,13 +1311,13 @@ abstract class AppLocalizations {
   /// No description provided for @scheduleCrossesMidnight.
   ///
   /// In ko, this message translates to:
-  /// **'종료가 시작보다 이르므로 자정을 넘긴 것으로 봅니다 ({window})'**
+  /// **'종료가 시작보다 이르면 다음 날까지 이어져요 ({window})'**
   String scheduleCrossesMidnight(String window);
 
   /// No description provided for @scheduleSameStartEnd.
   ///
   /// In ko, this message translates to:
-  /// **'시작과 종료가 같습니다. 하루 종일 알리려면 시간대를 만들지 않으면 됩니다.'**
+  /// **'시작과 종료가 같아요. 하루 종일 알리려면 시간대를 만들지 않아도 돼요.'**
   String get scheduleSameStartEnd;
 
   /// No description provided for @scheduleSave.
@@ -1512,12 +1338,6 @@ abstract class AppLocalizations {
   /// **'워치로 알림 받기'**
   String get settingsWatchTitle;
 
-  /// No description provided for @settingsWatchSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'스마트워치에서도 도착 알림을 받는 방법'**
-  String get settingsWatchSubtitle;
-
   /// No description provided for @watchGuideIntro.
   ///
   /// In ko, this message translates to:
@@ -1527,37 +1347,37 @@ abstract class AppLocalizations {
   /// No description provided for @watchGuideAndroidStep1.
   ///
   /// In ko, this message translates to:
-  /// **'폰에서 Galaxy Wearable 같은 워치 앱을 엽니다'**
+  /// **'폰에서 Galaxy Wearable 같은 워치 앱을 열어요'**
   String get watchGuideAndroidStep1;
 
   /// No description provided for @watchGuideAndroidStep2.
   ///
   /// In ko, this message translates to:
-  /// **'워치 설정 → 알림 → 앱 알림으로 들어갑니다'**
+  /// **'워치 설정 → 알림 → 앱 알림으로 들어가요'**
   String get watchGuideAndroidStep2;
 
   /// No description provided for @watchGuideAndroidStep3.
   ///
   /// In ko, this message translates to:
-  /// **'목록에서 \"{appName}\"을 켭니다'**
+  /// **'목록에서 \"{appName}\"을 켜요'**
   String watchGuideAndroidStep3(String appName);
 
   /// No description provided for @watchGuideIosStep1.
   ///
   /// In ko, this message translates to:
-  /// **'iPhone 에서 Watch 앱을 엽니다'**
+  /// **'iPhone에서 Watch 앱을 열어요'**
   String get watchGuideIosStep1;
 
   /// No description provided for @watchGuideIosStep2.
   ///
   /// In ko, this message translates to:
-  /// **'알림으로 들어갑니다'**
+  /// **'알림으로 들어가요'**
   String get watchGuideIosStep2;
 
   /// No description provided for @watchGuideIosStep3.
   ///
   /// In ko, this message translates to:
-  /// **'\"{appName}\"이 보이면 켭니다. iPhone 이 잠겨 있을 때 워치로 알림이 갑니다'**
+  /// **'\"{appName}\"이 보이면 켜요. iPhone이 잠겨 있을 때 워치로 알림이 가요'**
   String watchGuideIosStep3(String appName);
 
   /// No description provided for @watchGuideNote.
@@ -1617,7 +1437,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormSaveFailed.
   ///
   /// In ko, this message translates to:
-  /// **'저장하지 못했습니다. 잠시 후 다시 시도해주세요.'**
+  /// **'저장하지 못했어요. 잠시 후 다시 시도해 주세요.'**
   String get placeFormSaveFailed;
 
   /// No description provided for @scheduleCancel.
@@ -1715,12 +1535,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'광고 개인정보 설정'**
   String get settingsAdPrivacyTitle;
-
-  /// No description provided for @settingsAdPrivacySubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'광고 동의 선택을 다시 확인하거나 바꿉니다'**
-  String get settingsAdPrivacySubtitle;
 
   /// No description provided for @settingsOpenLinkFailed.
   ///
@@ -2214,12 +2028,6 @@ abstract class AppLocalizations {
   /// **'문제 신고'**
   String get settingsReportTitle;
 
-  /// No description provided for @settingsReportSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'불편한 점이나 오류를 메일로 보냅니다'**
-  String get settingsReportSubtitle;
-
   /// No description provided for @reportSheetTitle.
   ///
   /// In ko, this message translates to:
@@ -2229,7 +2037,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportSheetHint.
   ///
   /// In ko, this message translates to:
-  /// **'메일 앱이 열립니다. 내용을 적고 직접 보내 주세요.'**
+  /// **'메일 앱이 열려요. 내용을 적어 직접 보내 주세요.'**
   String get reportSheetHint;
 
   /// No description provided for @reportAttachLog.
@@ -2241,7 +2049,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportAttachLogNote.
   ///
   /// In ko, this message translates to:
-  /// **'위치 좌표·등록 장소·설정이 담긴 기록이 첨부됩니다. 보내기 전에 메일에서 확인할 수 있고, 직접 보낼 때만 전송됩니다.'**
+  /// **'위치 좌표·장소·설정이 담긴 기록이 붙어요. 메일에서 확인한 뒤 직접 보낼 때만 전송돼요.'**
   String get reportAttachLogNote;
 
   /// No description provided for @reportOpenMail.
@@ -2265,19 +2073,19 @@ abstract class AppLocalizations {
   /// No description provided for @reportMailInfoHeader.
   ///
   /// In ko, this message translates to:
-  /// **'아래는 확인에 필요한 기기 정보입니다. 지우지 말아 주세요.'**
+  /// **'아래는 확인에 필요한 기기 정보예요. 지우지 말아 주세요.'**
   String get reportMailInfoHeader;
 
   /// No description provided for @reportFallbackNotice.
   ///
   /// In ko, this message translates to:
-  /// **'메일 계정이 없어 공유 화면으로 열었습니다. 받는 사람은 {address} 입니다.'**
+  /// **'메일 계정이 없어 공유 화면으로 열었어요. 받는 사람은 {address}예요.'**
   String reportFallbackNotice(String address);
 
   /// No description provided for @reportFailed.
   ///
   /// In ko, this message translates to:
-  /// **'메일을 열지 못했습니다. 받는 사람 주소를 복사했습니다.'**
+  /// **'메일을 열지 못했어요. 받는 사람 주소를 복사했어요.'**
   String get reportFailed;
 
   /// No description provided for @settingsSectionBackup.
@@ -2292,28 +2100,16 @@ abstract class AppLocalizations {
   /// **'장소 내보내기'**
   String get settingsBackupExportTitle;
 
-  /// No description provided for @settingsBackupExportSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록한 장소를 파일로 저장하거나 다른 곳으로 보냅니다'**
-  String get settingsBackupExportSubtitle;
-
   /// No description provided for @settingsBackupImportTitle.
   ///
   /// In ko, this message translates to:
   /// **'장소 불러오기'**
   String get settingsBackupImportTitle;
 
-  /// No description provided for @settingsBackupImportSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'내보낸 파일에서 장소를 가져옵니다'**
-  String get settingsBackupImportSubtitle;
-
   /// No description provided for @backupExportEmpty.
   ///
   /// In ko, this message translates to:
-  /// **'내보낼 장소가 없습니다'**
+  /// **'내보낼 장소가 없어요'**
   String get backupExportEmpty;
 
   /// No description provided for @backupExportSubject.
@@ -2325,7 +2121,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupExportCustomSound.
   ///
   /// In ko, this message translates to:
-  /// **'내 음원을 쓰는 장소 {count}곳은 기본 알림음으로 담았습니다'**
+  /// **'내 음원을 쓰는 장소 {count}곳은 기본 알림음으로 담았어요'**
   String backupExportCustomSound(int count);
 
   /// No description provided for @backupImportTitle.
@@ -2337,7 +2133,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportBody.
   ///
   /// In ko, this message translates to:
-  /// **'파일에서 장소 {count}곳을 찾았습니다. 지금 등록된 장소는 {existing}곳입니다. 이미 있는 장소는 건너뜁니다.'**
+  /// **'파일에서 장소 {count}곳을 찾았어요. 지금 등록된 장소는 {existing}곳이에요. 이미 있는 장소는 건너뛰어요.'**
   String backupImportBody(int count, int existing);
 
   /// No description provided for @backupImportAdd.
@@ -2367,7 +2163,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupReplaceBody.
   ///
   /// In ko, this message translates to:
-  /// **'지금 등록된 장소 {existing}곳이 지워지고 파일의 장소로 바뀝니다. 되돌릴 수 없습니다.'**
+  /// **'지금 등록된 장소 {existing}곳이 지워지고 파일의 장소로 바뀌어요. 되돌릴 수 없어요.'**
   String backupReplaceBody(int existing);
 
   /// No description provided for @backupReplaceConfirm.
@@ -2379,49 +2175,49 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportResult.
   ///
   /// In ko, this message translates to:
-  /// **'장소 {added}곳을 불러왔습니다. 건너뜀 {skipped}곳'**
+  /// **'장소 {added}곳을 불러왔어요. 건너뜀 {skipped}곳'**
   String backupImportResult(int added, int skipped);
 
   /// No description provided for @backupImportNone.
   ///
   /// In ko, this message translates to:
-  /// **'불러올 새 장소가 없습니다'**
+  /// **'불러올 새 장소가 없어요'**
   String get backupImportNone;
 
   /// No description provided for @backupImportBodyWithRoutines.
   ///
   /// In ko, this message translates to:
-  /// **'파일에서 장소 {count}곳과 루틴 {routines}개를 찾았습니다. 지금 등록된 장소는 {existing}곳입니다. 이미 있는 장소는 건너뛰고, 같은 이름의 루틴은 장소를 합칩니다.'**
+  /// **'파일에서 장소 {count}곳과 루틴 {routines}개를 찾았어요. 지금 등록된 장소는 {existing}곳이에요. 이미 있는 장소는 건너뛰고, 이름이 같은 루틴은 장소를 합쳐요.'**
   String backupImportBodyWithRoutines(int count, int routines, int existing);
 
   /// No description provided for @backupImportResultWithRoutines.
   ///
   /// In ko, this message translates to:
-  /// **'장소 {added}곳, 루틴 {routines}개를 불러왔습니다. 건너뜀 {skipped}곳'**
+  /// **'장소 {added}곳, 루틴 {routines}개를 불러왔어요. 건너뜀 {skipped}곳'**
   String backupImportResultWithRoutines(int added, int routines, int skipped);
 
   /// No description provided for @backupReplaceBodyWithRoutines.
   ///
   /// In ko, this message translates to:
-  /// **'지금 등록된 장소 {existing}곳과 루틴이 지워지고 파일의 내용으로 바뀝니다. 되돌릴 수 없습니다.'**
+  /// **'지금 등록된 장소 {existing}곳과 루틴이 지워지고 파일의 내용으로 바뀌어요. 되돌릴 수 없어요.'**
   String backupReplaceBodyWithRoutines(int existing);
 
   /// No description provided for @backupImportInvalid.
   ///
   /// In ko, this message translates to:
-  /// **'이 앱에서 내보낸 장소 파일이 아닙니다'**
+  /// **'이 앱에서 내보낸 장소 파일이 아니에요'**
   String get backupImportInvalid;
 
   /// No description provided for @backupImportNewer.
   ///
   /// In ko, this message translates to:
-  /// **'더 새로운 버전의 앱에서 만든 파일입니다. 앱을 업데이트한 뒤 다시 불러오세요'**
+  /// **'더 새 버전의 앱에서 만든 파일이에요. 앱을 업데이트한 뒤 다시 불러와 주세요'**
   String get backupImportNewer;
 
   /// No description provided for @backupImportReadFailed.
   ///
   /// In ko, this message translates to:
-  /// **'파일을 읽지 못했습니다'**
+  /// **'파일을 읽지 못했어요'**
   String get backupImportReadFailed;
 
   /// No description provided for @proSheetTitle.
@@ -2561,12 +2357,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'평생 이용권'**
   String get proRowLifetime;
-
-  /// No description provided for @proOwnedSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'모든 기능이 열려 있어요'**
-  String get proOwnedSubtitle;
 
   /// No description provided for @proDeviceLimitReached.
   ///
@@ -2838,12 +2628,6 @@ abstract class AppLocalizations {
   /// **'진동 패턴'**
   String get settingsVibrationPatternTitle;
 
-  /// No description provided for @settingsVibrationPatternSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'진동만으로 장소를 구분할 수 있게 리듬을 골라요'**
-  String get settingsVibrationPatternSubtitle;
-
   /// No description provided for @vibrationPatternTitle.
   ///
   /// In ko, this message translates to:
@@ -3006,12 +2790,6 @@ abstract class AppLocalizations {
   /// **'도착 기록'**
   String get settingsHistoryTitle;
 
-  /// No description provided for @settingsHistorySubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'언제 어디서 알림이 울렸는지 봐요'**
-  String get settingsHistorySubtitle;
-
   /// No description provided for @historyTitle.
   ///
   /// In ko, this message translates to:
@@ -3021,7 +2799,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyEmpty.
   ///
   /// In ko, this message translates to:
-  /// **'아직 울린 알림이 없어요. 장소에 도착하거나 떠나면 여기에 남아요.'**
+  /// **'아직 울린 알림이 없어요'**
   String get historyEmpty;
 
   /// No description provided for @historyRetentionNote.
@@ -3228,12 +3006,6 @@ abstract class AppLocalizations {
   /// **'루틴'**
   String get routineTitle;
 
-  /// No description provided for @settingsRoutineSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'장소 여러 개를 묶어 한 번에 켜고 꺼요'**
-  String get settingsRoutineSubtitle;
-
   /// No description provided for @routineDescription.
   ///
   /// In ko, this message translates to:
@@ -3399,7 +3171,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachMarkStatusBody.
   ///
   /// In ko, this message translates to:
-  /// **'켜 둔 장소가 있으면 여기에 \'감시 중\'이 떠요. 이어폰이 연결됐는지도 함께 알려 줘요'**
+  /// **'감시 중인지, 이어폰이 연결됐는지 아이콘으로 보여요. 누르면 지금 상태를 자세히 알려 줘요'**
   String get coachMarkStatusBody;
 
   /// No description provided for @coachMarkAddTitle.
@@ -3411,7 +3183,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachMarkAddBody.
   ///
   /// In ko, this message translates to:
-  /// **'지도에서 위치를 고르고 반경과 알림 방향(도착·출발)을 정해요. 알림은 진동이나 이어폰으로만 와요'**
+  /// **'지도에서 위치를 고르고 반경과 알림 시점(도착·출발)을 정해요'**
   String get coachMarkAddBody;
 
   /// No description provided for @coachMarkSheetTitle.
@@ -3455,12 +3227,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사용법 다시 보기'**
   String get settingsCoachMarkTitle;
-
-  /// No description provided for @settingsCoachMarkSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'홈 화면의 핵심 기능 안내를 다시 보여줘요'**
-  String get settingsCoachMarkSubtitle;
 
   /// No description provided for @cloudSyncTitle.
   ///
@@ -4097,6 +3863,42 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'휴대폰이 쉬고 있어도 제때 깨워요'**
   String get onboardingSceneBattery;
+
+  /// No description provided for @placeFormSoundToggle.
+  ///
+  /// In ko, this message translates to:
+  /// **'소리 내기'**
+  String get placeFormSoundToggle;
+
+  /// No description provided for @historyEmptyDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'장소에 도착하거나 떠나면 여기에 남아요'**
+  String get historyEmptyDetail;
+
+  /// No description provided for @diagnosticsEmptyDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱을 다시 켜거나 감시가 시작되면 쌓여요'**
+  String get diagnosticsEmptyDetail;
+
+  /// No description provided for @routineEmptyTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 루틴이 없어요'**
+  String get routineEmptyTitle;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 시도'**
+  String get commonRetry;
+
+  /// No description provided for @commonClearSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색어 지우기'**
+  String get commonClearSearch;
 }
 
 class _AppLocalizationsDelegate

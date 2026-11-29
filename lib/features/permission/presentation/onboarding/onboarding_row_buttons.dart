@@ -95,7 +95,7 @@ class _ActionButtonState extends State<_ActionButton>
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Icons.chevron_right_outlined,
                   size: AppIconSize.inline,
                   color: foreground,
                 ),
@@ -134,7 +134,7 @@ class _GrantedLabel extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 widthFactor: progress,
                 child: Icon(
-                  Icons.check_rounded,
+                  Icons.check_outlined,
                   size: AppIconSize.inline,
                   color: colors.accent,
                 ),

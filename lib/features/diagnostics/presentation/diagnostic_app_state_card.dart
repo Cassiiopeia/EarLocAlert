@@ -55,7 +55,11 @@ class _DiagnosticAppStateCardState extends State<DiagnosticAppStateCard> {
                         ],
                       ),
                     ),
-                    Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
+                    Icon(
+                      _isExpanded
+                          ? Icons.expand_less_outlined
+                          : Icons.expand_more_outlined,
+                    ),
                   ],
                 ),
               ),
