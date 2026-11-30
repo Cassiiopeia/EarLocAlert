@@ -44,11 +44,21 @@ abstract final class Diagnostics {
   /// [DiagnosticLogSource.background] 로 부른다.
   ///
   /// 초기화 전에 쌓인 줄을 먼저 흘려보낸 뒤 이어서 기록한다.
+  ///
+  /// 동시에 여러 번 불려도 같은 초기화 하나를 기다림 (#409: iOS 는 감시 연결·부트스트랩이 함께 부름)
   static Future<void> init({
     DiagnosticLogSource source = DiagnosticLogSource.app,
-  }) async {
-    if (_initialized) return;
-    _initialized = true;
+  }) {
+    if (_initialized) return Future.value();
+    return _pendingInit ??= _initializeFileLogger(source);
+  }
+
+  // 진행 중인 init (두 번째 호출이 먼저 끝나 로그가 Noop 로 새지 않게 공유)
+  static Future<void>? _pendingInit;
+
+  /// 파일 로거 준비 > 준비 완료 표시 > 쌓인 줄 흘려보내기
+  /// 준비 완료 표시는 로거를 꽂은 뒤 (그 전 줄은 선버퍼에 쌓임)
+  static Future<void> _initializeFileLogger(DiagnosticLogSource source) async {
     try {
       _logger = FileDiagnosticLogger(
         file: await DiagnosticLogFile.resolve(source),
@@ -58,6 +68,8 @@ abstract final class Diagnostics {
     } on Object {
       // 파일을 못 잡으면 Noop 인 채로 둔다
     }
+    _initialized = true;
+    _pendingInit = null;
     _flushPreInit();
   }
 
@@ -99,6 +111,7 @@ abstract final class Diagnostics {
   static void resetForTest() {
     _preInit.clear();
     _initialized = false;
+    _pendingInit = null;
     _logger = const NoopDiagnosticLogger();
   }
 }
