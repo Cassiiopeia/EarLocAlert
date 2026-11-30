@@ -1,14 +1,33 @@
 {
   "metadata": {
-    "lastUpdated": "2026-11-30T09:06:59Z",
-    "currentVersion": "1.60.0",
+    "lastUpdated": "2026-11-30T10:51:15Z",
+    "currentVersion": "1.60.1",
     "projectType": "flutter",
-    "totalReleases": 138,
+    "totalReleases": 139,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.60.1",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-11-30",
+      "pr_number": 416,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **기타**\n  * 테스트 빌드 요청 댓글이 작업 브랜치를 더 잘 찾도록 개선",
+      "parsed_changes": {
+        "기타": {
+          "title": "기타",
+          "items": [
+            "테스트 빌드 요청 댓글이 작업 브랜치를 더 잘 찾도록 개선"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.60.0",
       "project_type": "flutter",
