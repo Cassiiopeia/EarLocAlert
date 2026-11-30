@@ -431,7 +431,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4.1"
+          ruby-version: "3.4"  # 3.4.1 은 ubuntu-26.04 빌드가 없음 (projectops#1317)
           bundler-cache: true
 
       - name: Verify Ruby version
