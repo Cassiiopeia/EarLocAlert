@@ -191,7 +191,7 @@ jobs:
   # ===================================================================
   prepare-test-build:
     name: 테스트 빌드 준비
-    runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}  # 레포 변수 IOS_RUNNER=xcode-27 → iOS 27 SDK 빌드 (ITMS-90725)
+    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 → iOS 27 SDK 빌드 (ITMS-90725), 레포 변수 IOS_RUNNER=macos-26 이면 Xcode 26
     needs: notify-start
     if: |
       always() &&
@@ -337,39 +337,33 @@ jobs:
             fi
           fi
 
-      # 릴리즈 노트 생성
+      # 테스터 노트: 기본 브랜치의 test_build_notes.py 우선 (없으면 브랜치 사본, 실패 시 고정 머리글)
       - name: 릴리즈 노트 생성
         id: release_notes
+        env:
+          # 이슈 제목·브랜치는 env 로 전달 (셸 본문에 넣으면 따옴표·$(...) 에서 깨짐)
+          BUILD_NUMBER: ${{ steps.test_version.outputs.build_number }}
+          VERSION: ${{ steps.test_version.outputs.version }}
+          BRANCH_NAME: ${{ steps.issue_info.outputs.branch_name }}
+          ISSUE_NUMBER: ${{ steps.issue_info.outputs.issue_number }}
+          ISSUE_TITLE: ${{ steps.issue_info.outputs.issue_title }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          BUILD_NUMBER="${{ steps.test_version.outputs.build_number }}"
-          BRANCH_NAME="${{ steps.issue_info.outputs.branch_name }}"
-          COMMIT_SHA="${{ github.sha }}"
-          COMMIT_SHORT=$(echo "$COMMIT_SHA" | cut -c1-7)
-          BUILD_DATE=$(date '+%Y-%m-%d %H:%M:%S')
+          COMMIT_SHA=$(git rev-parse HEAD)
+          echo "commit_hash=${COMMIT_SHA:0:7}" >> $GITHUB_OUTPUT
 
-          echo "commit_hash=$COMMIT_SHORT" >> $GITHUB_OUTPUT
-
-          cat > final_release_notes.txt << EOF
-          테스트 빌드 #$BUILD_NUMBER
-
-          브랜치: $BRANCH_NAME
-          커밋: $COMMIT_SHORT
-          날짜: $BUILD_DATE
-
-          EOF
-
-          # 이슈 정보가 있으면 추가
-          if [ -n "${{ steps.issue_info.outputs.issue_number }}" ]; then
-            ISSUE_NUMBER="${{ steps.issue_info.outputs.issue_number }}"
-            ISSUE_TITLE="${{ steps.issue_info.outputs.issue_title }}"
-            ISSUE_URL="${{ steps.issue_info.outputs.issue_url }}"
-
-            cat >> final_release_notes.txt << EOF
-          관련 이슈:
-          - #$ISSUE_NUMBER: $ISSUE_TITLE
-          - URL: $ISSUE_URL
-
-          EOF
+          NOTES_SCRIPTS="$RUNNER_TEMP/notes-scripts"
+          mkdir -p "$NOTES_SCRIPTS"
+          git archive "origin/$BASE_BRANCH" .github/scripts 2>/dev/null | tar -x -C "$NOTES_SCRIPTS" 2>/dev/null || true
+          NOTES_SCRIPT="$NOTES_SCRIPTS/.github/scripts/test_build_notes.py"
+          [ -f "$NOTES_SCRIPT" ] || NOTES_SCRIPT=".github/scripts/test_build_notes.py"
+          rm -f final_release_notes.txt
+          python3 "$NOTES_SCRIPT" write --target testflight --output "$PWD/final_release_notes.txt" \
+            --repo-root "$GITHUB_WORKSPACE" --branch "$BRANCH_NAME" --commit "$COMMIT_SHA" \
+            --build-number "$BUILD_NUMBER" --version "$VERSION" \
+            --issue-number "$ISSUE_NUMBER" --issue-title "$ISSUE_TITLE" --default-branch "$BASE_BRANCH" || true
+          if [ ! -s final_release_notes.txt ]; then
+            printf '테스트 빌드 #%s\n브랜치: %s\n커밋: %s\n' "$BUILD_NUMBER" "$BRANCH_NAME" "${COMMIT_SHA:0:7}" > final_release_notes.txt
           fi
 
           echo "📋 생성된 릴리즈 노트:"
@@ -449,7 +443,7 @@ jobs:
   # ===================================================================
   build-ios-test:
     name: iOS 테스트 빌드
-    runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}  # 레포 변수 IOS_RUNNER=xcode-27 → iOS 27 SDK 빌드 (ITMS-90725)
+    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 → iOS 27 SDK 빌드 (ITMS-90725), 레포 변수 IOS_RUNNER=macos-26 이면 Xcode 26
     needs: [notify-start, prepare-test-build]
     if: |
       !cancelled() &&
@@ -803,7 +797,7 @@ jobs:
   # ===================================================================
   deploy-testflight-test:
     name: TestFlight 테스트 배포
-    runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}  # 레포 변수 IOS_RUNNER=xcode-27 → iOS 27 SDK 빌드 (ITMS-90725)
+    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 → iOS 27 SDK 빌드 (ITMS-90725), 레포 변수 IOS_RUNNER=macos-26 이면 Xcode 26
     needs: [notify-start, prepare-test-build, build-ios-test]
     if: |
       !cancelled() &&
