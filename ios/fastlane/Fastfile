@@ -54,7 +54,7 @@ def resolve_review_notes(path)
 end
 # <<< store-text
 
-# 심사 대기 제출 취소: 조회 > WAITING_FOR_REVIEW 면 취소 > 버전이 다시 열릴 때까지 대기 (#348)
+# 심사 대기 제출 취소: 조회 > WAITING_FOR_REVIEW 면 취소 > 버전이 다시 열리고 제출 취소가 끝날 때까지 대기 (#348)
 # 심사 진행 중(IN_REVIEW 등)은 건드리지 않는다 > deliver 가 그대로 실패해 원인이 로그에 남는다
 REVIEW_CANCEL_WAIT_SECONDS = 300
 REVIEW_CANCEL_POLL_SECONDS = 10
@@ -84,12 +84,15 @@ def cancel_waiting_review_submission(api_key, bundle_id)
   loop do
     version = app.get_edit_app_store_version(platform: platform)
     state = version&.app_version_state
-    if REVIEW_REOPENED_VERSION_STATES.include?(state)
-      UI.message("[review] version reopened version=#{version.version_string} state=#{state}")
+    # 버전이 먼저 열려도 제출이 CANCELING 이면 버전이 아직 그 제출에 묶여 있어 새 제출이 거부됨
+    submission_state = Spaceship::ConnectAPI::ReviewSubmission.get(review_submission_id: submission.id)&.state
+    is_cancel_finished = submission_state != Spaceship::ConnectAPI::ReviewSubmission::ReviewSubmissionState::CANCELING
+    if REVIEW_REOPENED_VERSION_STATES.include?(state) && is_cancel_finished
+      UI.message("[review] version reopened version=#{version.version_string} state=#{state} submission=#{submission_state}")
       return
     end
     if waited >= REVIEW_CANCEL_WAIT_SECONDS
-      UI.user_error!("[review] cancel timeout state=#{state || 'none'} waited=#{waited}s")
+      UI.user_error!("[review] cancel timeout state=#{state || 'none'} submission=#{submission_state || 'none'} waited=#{waited}s")
     end
     sleep(REVIEW_CANCEL_POLL_SECONDS)
     waited += REVIEW_CANCEL_POLL_SECONDS
