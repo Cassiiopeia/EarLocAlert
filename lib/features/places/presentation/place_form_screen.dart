@@ -38,6 +38,9 @@ import '../../../core/ui/components/grouped_list_section.dart';
 
 // 화면 조각은 파일을 나눴다 (아키텍처 검수 #276 — 한 파일 1000줄 안팎)
 part 'form/place_form_location_preview.dart';
+part 'form/place_form_location_section.dart';
+part 'form/place_form_alert_sections.dart';
+part 'form/place_form_actions.dart';
 
 /// 장소 등록/편집 폼 (docs/06-UX.md)
 ///
@@ -328,94 +331,17 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                SectionTitleWithTrailingValue(
-                  l10n.placeFormLocationLabel,
-                  key: _locationKey,
-                ),
-                OutlinedButton.icon(
-                  onPressed: widget.onPickOnMap == null ? null : _pickOnMap,
-                  icon: const Icon(Icons.map_outlined),
-                  label: Text(
-                    _hasCoordinates
-                        ? l10n.placeFormRepickOnMap
-                        : l10n.placeFormPickOnMap,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-
-                // **고른 자리를 지도로 확인시킨다** (이슈 #155).
-                //
-                // 좌표 숫자는 "여기가 맞나"에 답하지 않는다. 확인하려면 지도를
-                // 다시 열어야 했고, 반경을 바꿔도 그 범위가 어디까지인지
-                // 보이지 않았다.
-                //
-                // **좌표가 없으면 그리지 않는다** — 지도 키 없이 빌드된
-                // 경우에도 폼은 동작해야 한다 (알림 화면과 같은 규칙).
-                if (_hasCoordinates)
-                  _LocationPreview(
-                    latitude: _latitudeValue!,
-                    longitude: _longitudeValue!,
-                    radiusMeters: _radius,
-                    onTap: widget.onPickOnMap == null ? null : _pickOnMap,
-                  )
-                else
-                  Text(
-                    context.keepAllText(l10n.placeFormNoLocation),
-                    style: context.appTextStyles.caption,
-                  ),
-
-                // 좌표를 직접 아는 경우와, 지도 키 없이 빌드된 경우의 보조 경로.
-                // 기본 경로가 아니므로 접어둔다
-                ExpansionTile(
-                  // 지도 카드가 "어디인가"에 답하므로, 펼치기 제목에는
-                  // **정확한 값**을 보여준다 — 둘의 역할이 다르다
-                  title: Text(
-                    _hasCoordinates
-                        ? l10n.placeFormCoordinates(_coordinateSummary)
-                        : l10n.placeFormCoordinatesManual,
-                    style: context.appTextStyles.caption,
-                  ),
-                  tilePadding: EdgeInsets.zero,
-                  // 펼칠 때 머티리얼 기본 구분선이 위아래로 생겨 지도 카드 밑에
-                  // 선이 붙었다 (이슈 #228). 폼의 다른 칸에는 구분선이 없다
-                  shape: const Border(),
-                  collapsedShape: const Border(),
-                  childrenPadding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _latitude,
-                            decoration: InputDecoration(
-                              labelText: l10n.placeFormLatitude,
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                              signed: true,
-                            ),
-                            onTapOutside: _dismissKeyboard,
-                            onChanged: (_) => setState(() {}),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: TextField(
-                            controller: _longitude,
-                            decoration: InputDecoration(
-                              labelText: l10n.placeFormLongitude,
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                              signed: true,
-                            ),
-                            onTapOutside: _dismissKeyboard,
-                            onChanged: (_) => setState(() {}),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                _PlaceFormLocationSection(
+                  titleKey: _locationKey,
+                  latitude: _latitudeValue,
+                  longitude: _longitudeValue,
+                  radiusMeters: _radius,
+                  coordinateSummary: _coordinateSummary,
+                  latitudeController: _latitude,
+                  longitudeController: _longitude,
+                  onTapOutside: _dismissKeyboard,
+                  onCoordinateChanged: () => setState(() {}),
+                  onPickOnMap: widget.onPickOnMap == null ? null : _pickOnMap,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -439,28 +365,9 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
                 const SizedBox(height: AppSpacing.md),
 
                 SectionTitleWithTrailingValue(l10n.placeFormTimingLabel),
-                // 도착은 핀, 출발은 나아가는 화살표, 둘 다는 오가는 화살표 —
-                // 선형 아이콘으로 통일해 작은 칸에서도 깔끔하게 (이슈 #272)
-                IconLabelSegmentedControl<AlertDirection>(
+                _PlaceFormTimingControl(
                   selected: _direction,
                   onChanged: (value) => setState(() => _direction = value),
-                  segments: [
-                    IconLabelSegment(
-                      value: AlertDirection.enter,
-                      icon: AlertDirection.enter.outlinedIcon,
-                      label: l10n.placeFormTimingEnter,
-                    ),
-                    IconLabelSegment(
-                      value: AlertDirection.exit,
-                      icon: AlertDirection.exit.outlinedIcon,
-                      label: l10n.placeFormTimingExit,
-                    ),
-                    IconLabelSegment(
-                      value: AlertDirection.both,
-                      icon: AlertDirection.both.outlinedIcon,
-                      label: l10n.placeFormTimingBoth,
-                    ),
-                  ],
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -472,53 +379,20 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                // 소리 칸도 다른 칸과 같은 제목 줄을 쓴다 (이슈 #228). 예전엔 이
-                // 칸만 굵은 흰 제목이라 폼 안에서 위계가 갈렸다 — 제목은 회색
-                // 칸 제목, 스위치 줄에는 무엇이 켜지는지를 적는다
-                // 소리 켜기와 음원 고르기는 한 묶음이다 — iOS 설정처럼 한 카드에
-                // 담는다 (이슈 #272). 소리를 켠 다음에 무슨 소리인지 고르는 순서다
-                // (이슈 #121). 꺼져 있어도 숨기지 않는다 — 숨기면 스위치를 켤 때
-                // 화면이 튄다
-                GroupedListSection(
-                  header: l10n.placeFormSoundTitle,
-                  dividerIndent: AppSpacing.sm,
-                  // 위 칸 제목(알림 시점·시간대)과 나란히 맞춘다
-                  headerIndent: 0,
-                  children: [
-                    GroupedListRow.toggle(
-                      title: l10n.placeFormSoundToggle,
-                      subtitle: l10n.placeFormSoundDescription,
-                      value: _soundEnabled,
-                      onChanged: (value) =>
-                          setState(() => _soundEnabled = value),
-                    ),
-                    if (widget.onPickSound != null)
-                      GroupedListRow.navigation(
-                        icon: Icons.music_note_outlined,
-                        title: l10n.placeFormSoundLabel,
-                        subtitle: _soundLabel ?? _fallbackLabel(l10n, _sound),
-                        onTap: _pickSound,
-                        // 소리를 끄면 음원 고르기도 흐려지고 눌리지 않는다
-                        enabled: _soundEnabled,
-                      ),
-                  ],
+                _PlaceFormSoundSection(
+                  soundEnabled: _soundEnabled,
+                  onSoundEnabledChanged: (value) =>
+                      setState(() => _soundEnabled = value),
+                  soundLabel: _soundLabel ?? _fallbackLabel(l10n, _sound),
+                  onPickSound: widget.onPickSound == null ? null : _pickSound,
                 ),
                 if (widget.onPickVibrationPattern != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  // 진동은 이어폰 여부와 무관하게 늘 오므로 소리 칸과 따로 둔다 (#311)
-                  GroupedListSection(
-                    header: l10n.placeFormVibrationTitle,
-                    headerIndent: 0,
-                    children: [
-                      GroupedListRow.navigation(
-                        icon: Icons.graphic_eq_outlined,
-                        title: l10n.placeFormVibrationPatternLabel,
-                        subtitle:
-                            _vibrationPattern?.localizedLabel(l10n) ??
-                            l10n.vibrationPatternFollowDefault,
-                        onTap: _pickVibrationPattern,
-                      ),
-                    ],
+                  _PlaceFormVibrationSection(
+                    patternLabel:
+                        _vibrationPattern?.localizedLabel(l10n) ??
+                        l10n.vibrationPatternFollowDefault,
+                    onPickPattern: _pickVibrationPattern,
                   ),
                 ],
                 // 삭제는 편집 중인 장소에만 있다. 저장 버튼은 하단 고정 막대로 올라갔고,
@@ -527,63 +401,15 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
                 if (!isNew) ...[
                   const SizedBox(height: AppSpacing.lg),
                   const SizedBox(height: AppSpacing.xs),
-                  // 주 동작(저장)이 FilledButton 한 자리뿐이어야 위계가 갈리지 않는다
-                  // (design_system_test) — 삭제는 TextButton 에 옅은 색을 입힌다
-                  TextButton.icon(
-                    onPressed: _saving ? null : _delete,
-                    icon: const Icon(Icons.delete_outlined),
-                    label: Text(l10n.placeFormDelete),
-                    style: TextButton.styleFrom(
-                      backgroundColor: context.appColors.danger.withValues(
-                        alpha: 0.12,
-                      ),
-                      foregroundColor: context.appColors.danger,
-                    ),
-                  ),
+                  _PlaceFormDeleteButton(onPressed: _saving ? null : _delete),
                 ],
               ],
             ),
           ),
-          // 떠 있는 버튼 뒤로 글자가 비쳐 지저분했다 — 바탕색으로 서서히 덮는
-          // 띠를 깐다 (이슈 #272). 누름은 막지 않는다
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: IgnorePointer(
-              child: Container(
-                height:
-                    AppSpacing.md * 2 +
-                    AppControlSize.primaryButton +
-                    MediaQuery.paddingOf(context).bottom,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      context.appColors.background.withValues(alpha: 0),
-                      context.appColors.background,
-                    ],
-                    stops: const [0, 0.45],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // 주 동작(저장)이 FilledButton 한 자리뿐이어야 위계가 갈리지 않는다
-          Positioned(
-            left: AppSpacing.md,
-            right: AppSpacing.md,
-            bottom: AppSpacing.md,
-            child: SafeArea(
-              top: false,
-              child: FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(
-                  isNew ? l10n.placeFormSubmitNew : l10n.placeFormSubmitSave,
-                ),
-              ),
-            ),
+          const _PlaceFormSaveButtonScrim(),
+          _PlaceFormFloatingSaveButton(
+            label: isNew ? l10n.placeFormSubmitNew : l10n.placeFormSubmitSave,
+            onPressed: _saving ? null : _save,
           ),
         ],
       ),
@@ -611,8 +437,6 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
   /// 않아 키보드가 저장 버튼을 덮은 채 남았다
   void _dismissKeyboard(PointerDownEvent _) =>
       FocusManager.instance.primaryFocus?.unfocus();
-
-  bool get _hasCoordinates => _latitudeValue != null && _longitudeValue != null;
 
   /// 좌표를 화면에 보여줄 때만 만든다 — 로그에는 남기지 않는다
   /// (docs/04-CONVENTIONS.md)
