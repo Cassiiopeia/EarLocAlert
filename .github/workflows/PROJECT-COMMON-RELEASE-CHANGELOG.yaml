@@ -50,7 +50,8 @@
 name: RELEASE CHANGELOG
 
 on:
-  pull_request_target:
+  # Not pull_request_target: blocked by default on public repositories (startup_failure).
+  pull_request:
     types: [opened]
     branches: ["main"]
 
