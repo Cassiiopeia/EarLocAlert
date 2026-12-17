@@ -1,14 +1,33 @@
 {
   "metadata": {
-    "lastUpdated": "2026-11-30T10:51:15Z",
-    "currentVersion": "1.60.1",
+    "lastUpdated": "2026-12-17T15:22:31Z",
+    "currentVersion": "1.60.2",
     "projectType": "flutter",
-    "totalReleases": 139,
+    "totalReleases": 140,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.60.2",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-17",
+      "pr_number": 424,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **개선**\n  * 장소 등록과 지도 위치 선택 화면 안정성 개선",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "장소 등록과 지도 위치 선택 화면 안정성 개선"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.60.1",
       "project_type": "flutter",
