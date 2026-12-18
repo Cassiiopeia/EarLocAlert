@@ -35,6 +35,16 @@ ANDROID_SERIAL=<기기> tool/e2e/arrival_alert.sh release /tmp/prev/build/app/ou
 
 실기기는 `geo fix` 가 없어 디버그 전용 `E2eMockLocationReceiver` 가 융합 위치에 모의 좌표를 넣는다 (`prepare` 가 `mock_location` 을 허용). 스토어 앱이 깔린 기기에서는 패키지가 같아 돌리지 않는다.
 
+## CI 자동 게이트 (#428)
+
+push 로 시작하는 스토어 배포(`PROJECT-FLUTTER-ANDROID-PLAYSTORE-CICD.yaml` · `PROJECT-FLUTTER-IOS-TESTFLIGHT.yaml`)는 맨 앞에서 `PROJECT-FLUTTER-ARRIVAL-E2E-GATE.yaml` 을 부른다. GitHub 러너의 Google APIs 에뮬레이터에서 `app_updated` · `process_killed` · `fresh_install` 3개를 돌리고, 하나라도 실패하면 스토어 업로드 잡이 건너뛰어진다. 이전 출시는 직전 `v*` 태그의 디버그 빌드다.
+
+- 시간: 빌드 2개 + 에뮬레이터 시나리오 3개, 약 25분 (실행 요약에 표가 남는다).
+- 긴급 우회: 레포 변수 `E2E_GATE_BYPASS_REASON` 에 사유를 적으면 건너뛰고 사유를 실행 요약에 남긴다. 끝나면 변수를 지운다.
+- 수동 실행(`workflow_dispatch`)은 같은 커밋이 push 에서 통과했으므로 게이트를 다시 돌리지 않는다.
+- 템플릿이 스토어 워크플로우를 덮어쓰면 `arrival-e2e-gate` 잡과 `prepare-build` 의 `needs` 가 사라진다. 템플릿 반영 PR 에서 두 줄이 남았는지 확인한다.
+- 이 게이트는 에뮬레이터만 본다. 실기기(Galaxy·iPhone) 확인은 배포 직후 필수이고 이슈에 결과를 남긴다.
+
 ## 필수 시나리오
 
 | 시나리오 | 하는 일 | 막으려는 것 |

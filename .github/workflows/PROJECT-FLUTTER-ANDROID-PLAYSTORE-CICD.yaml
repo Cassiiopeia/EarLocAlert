@@ -104,14 +104,23 @@ env:
   STORE_WHATS_NEW_OVERRIDE: "We've improved how alerts work and fixed several bugs so the app runs more reliably."
 
 jobs:
+  # 도착 알림 e2e 게이트 (#428): push 배포만. 실패하면 아래 prepare-build 가 건너뛰어져 스토어 업로드가 멈춘다.
+  # 수동 실행은 같은 커밋이 push 에서 이미 통과했으므로 다시 돌리지 않는다. 긴급 우회는 레포 변수 E2E_GATE_BYPASS_REASON.
+  arrival-e2e-gate:
+    name: 도착 알림 e2e 게이트
+    if: ${{ github.event_name == 'push' }}
+    uses: ./.github/workflows/PROJECT-FLUTTER-ARRIVAL-E2E-GATE.yaml
+    secrets: inherit
+
   prepare-build:
     name: 환경 설정 및 준비
     runs-on: ubuntu-latest
+    needs: arrival-e2e-gate
     defaults:
       run:
         working-directory: ${{ env.FLUTTER_PROJECT_DIR }}
     # CHANGELOG 워크플로우가 성공한 경우에만 실행
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name != 'workflow_run' }}
+    if: ${{ !cancelled() && (needs.arrival-e2e-gate.result == 'success' || needs.arrival-e2e-gate.result == 'skipped') && (github.event.workflow_run.conclusion == 'success' || github.event_name != 'workflow_run') }}
 
     outputs:
       version: ${{ steps.current_version.outputs.version }}

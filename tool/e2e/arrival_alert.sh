@@ -344,12 +344,11 @@ run_release_gate() {
     record_result setup "place on previous release" FAIL "add_place flow failed"
   fi
   sleep 20
-  run_scenario app_updated
-  run_scenario screen_off
-  run_scenario process_killed
-  run_scenario db_locked
-  run_scenario force_stopped
-  run_scenario fresh_install
+  # CI 는 시간 때문에 일부만 돌린다: E2E_GATE_SCENARIOS="app_updated process_killed fresh_install"
+  local scenario
+  for scenario in ${E2E_GATE_SCENARIOS:-app_updated screen_off process_killed db_locked force_stopped fresh_install}; do
+    run_scenario "$scenario"
+  done
   write_gate_marker
 }
 
