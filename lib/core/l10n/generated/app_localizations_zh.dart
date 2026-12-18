@@ -580,6 +580,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get placeHomeWeakChip => '提醒较弱';
 
   @override
+  String get decisionFailureTitle => '提醒无法正常工作';
+
+  @override
+  String get decisionFailureChip => '未工作';
+
+  @override
+  String get decisionFailureNotificationBody => '到站提醒目前无法工作。点按重新开启';
+
+  @override
+  String get decisionFailureRestartButton => '重新开启';
+
+  @override
+  String get decisionFailureReportButton => '报告问题';
+
+  @override
+  String get decisionFailureRestartDone => '已重新开启';
+
+  @override
+  String get decisionFailureRestartFailed => '未能重新开启';
+
+  @override
   String get placeHomeWeakFixButton => '开启';
 
   @override

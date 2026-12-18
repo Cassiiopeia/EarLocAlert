@@ -37,6 +37,7 @@ class _StatusBar extends StatelessWidget {
     required this.isHeadphoneConnected,
     required this.canAlertReliably,
     this.missingReliability = const [],
+    this.hasDecisionFailure = false,
     this.onFixMonitoring,
     this.onFixReliability,
     this.onOpenSettings,
@@ -65,6 +66,9 @@ class _StatusBar extends StatelessWidget {
   /// 아직 켜지지 않은 신뢰성 권한 이름 (이슈 #115)
   final List<String> missingReliability;
 
+  /// 알림 판정이 연속 실패해 동작하지 않는가 (#429). 고장과 같은 빨강으로 보인다
+  final bool hasDecisionFailure;
+
   final VoidCallback? onFixMonitoring;
   final VoidCallback? onFixReliability;
 
@@ -84,11 +88,13 @@ class _StatusBar extends StatelessWidget {
   ///
   /// **확인하기 전에는 고장이 아니다** (이슈 #142 QA) — 모르는 것을
   /// 고장으로 그리면 알림을 끄고 돌아올 때마다 오경보가 뜬다
-  bool get _isBroken => isStatusBrokenOf(
-    isStatusKnown: isStatusKnown,
-    hasEnabledPlaces: hasEnabledPlaces,
-    isMonitoring: isMonitoring,
-  );
+  bool get _isBroken =>
+      hasDecisionFailure ||
+      isStatusBrokenOf(
+        isStatusKnown: isStatusKnown,
+        hasEnabledPlaces: hasEnabledPlaces,
+        isMonitoring: isMonitoring,
+      );
 
   /// 켜진 장소는 있는데 감시 상태를 아직 읽는 중이다
   bool get _isChecking => isStatusCheckingOf(
@@ -109,7 +115,9 @@ class _StatusBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final semantic = Theme.of(context).extension<AppSemanticColors>()!;
-    final statusColor = isMonitoring
+    final statusColor = hasDecisionFailure
+        ? context.appColors.danger
+        : isMonitoring
         ? semantic.statusActive
         : _isBroken
         ? semantic.statusInactive
@@ -237,7 +245,9 @@ class _StatusBar extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 // 색만으로 구분하지 않는다 — 아이콘과 문구를 함께 쓴다
                 Icon(
-                  isMonitoring
+                  hasDecisionFailure
+                      ? Icons.warning_amber_outlined
+                      : isMonitoring
                       ? Icons.radar_outlined
                       : _isBroken
                       ? Icons.warning_amber_outlined
@@ -260,8 +270,13 @@ class _StatusBar extends StatelessWidget {
                       ? semantic.audioBluetooth
                       : context.appColors.textSecondary,
                 ),
+                // 판정이 연속 실패하면 빨간 캡슐이 붙는다 (#429)
+                if (hasDecisionFailure) ...[
+                  const SizedBox(width: AppSpacing.xs),
+                  const Flexible(child: _DecisionFailureCapsule()),
+                ]
                 // 알림이 약할 때만 알약 안에 경고 캡슐이 붙는다 (이슈 #310)
-                if (_isWeak) ...[
+                else if (_isWeak) ...[
                   const SizedBox(width: AppSpacing.xs),
                   const Flexible(child: _WeakAlertCapsule()),
                 ],

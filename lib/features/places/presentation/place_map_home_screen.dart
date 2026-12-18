@@ -58,6 +58,10 @@ class PlaceMapHomeScreen extends ConsumerStatefulWidget {
     this.isStatusKnown = true,
     this.canAlertReliably = true,
     this.missingReliability = const [],
+    this.hasDecisionFailure = false,
+    this.shouldOfferProblemReport = false,
+    this.onRestartWatching,
+    this.onReportProblem,
     this.onEditPlace,
     this.onFixMonitoring,
     this.onFixReliability,
@@ -102,6 +106,18 @@ class PlaceMapHomeScreen extends ConsumerStatefulWidget {
 
   /// 아직 켜지지 않은 신뢰성 권한 이름 (이슈 #115)
   final List<String> missingReliability;
+
+  /// 알림 판정이 연속으로 실패해 알림이 동작하지 않는가 (#429)
+  final bool hasDecisionFailure;
+
+  /// 다시 켰는데도 실패가 이어져 "문제 신고"를 함께 보여주는가 (#429)
+  final bool shouldOfferProblemReport;
+
+  /// "다시 켜기": 감시를 다시 켜고 결과를 보여준다 (#429)
+  final VoidCallback? onRestartWatching;
+
+  /// "문제 신고": 기록을 첨부해 보낸다 (#429)
+  final VoidCallback? onReportProblem;
 
   /// 감시가 꺼져 있을 때 해결 경로로 보낸다 — 권한 화면
   final VoidCallback? onFixMonitoring;
@@ -345,6 +361,7 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
               isHeadphoneConnected: widget.isHeadphoneConnected,
               canAlertReliably: widget.canAlertReliably,
               missingReliability: widget.missingReliability,
+              hasDecisionFailure: widget.hasDecisionFailure,
               onFixMonitoring: widget.onFixMonitoring,
               onFixReliability: widget.onFixReliability,
               onOpenSettings: widget.onOpenSettings,
@@ -409,6 +426,20 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
                 hasFixAction: widget.onFixReliability != null,
               ),
               missingReliability: widget.missingReliability,
+              hasDecisionFailure: widget.hasDecisionFailure,
+              shouldOfferProblemReport: widget.shouldOfferProblemReport,
+              onRestartWatching: widget.onRestartWatching == null
+                  ? null
+                  : () {
+                      _closeStatusBubble();
+                      widget.onRestartWatching!();
+                    },
+              onReportProblem: widget.onReportProblem == null
+                  ? null
+                  : () {
+                      _closeStatusBubble();
+                      widget.onReportProblem!();
+                    },
               onFixReliability: widget.onFixReliability == null
                   ? null
                   : () {

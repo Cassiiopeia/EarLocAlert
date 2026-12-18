@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import '../../core/diagnostics/diagnostics.dart';
 import '../../features/alert/domain/vibration_intensity.dart';
 import '../../features/alert/domain/vibration_waveform.dart';
 import '../../features/geofence/domain/geofence_event.dart';
 import '../../features/geofence/domain/position_sample.dart';
 import 'alert_decision.dart';
+import 'decision_failure_monitor.dart';
 import 'geofence_background_processor.dart';
 import 'pending_alert.dart';
 import 'pending_alert_store.dart';
@@ -27,10 +30,14 @@ class WatchEngineHost {
     required PendingAlertStore store,
     VibrationIntensityStore? vibrationStore,
     VibrationPatternStore? vibrationPatternStore,
+    DecisionFailureMonitor? failureMonitor,
+    Future<bool> Function()? isFailureForcedForDebug,
   }) : _processor = processor,
        _store = store,
        _vibrationStore = vibrationStore,
-       _vibrationPatternStore = vibrationPatternStore;
+       _vibrationPatternStore = vibrationPatternStore,
+       _failureMonitor = failureMonitor,
+       _isFailureForcedForDebug = isFailureForcedForDebug;
 
   final GeofenceBackgroundProcessor _processor;
   final PendingAlertStore _store;
@@ -43,6 +50,12 @@ class WatchEngineHost {
 
   /// 기본 진동 패턴 설정 (#311). 세기와 같이 판정 결과에 실어 보냄
   final VibrationPatternStore? _vibrationPatternStore;
+
+  /// 판정 연속 실패 감시 (#429). 3회 연속 실패하면 사용자에게 알린다
+  final DecisionFailureMonitor? _failureMonitor;
+
+  /// 디버그 빌드 전용: true 면 판정을 실패시킨다 (실패 표시 검증용 주입)
+  final Future<bool> Function()? _isFailureForcedForDebug;
 
   /// 정밀 모드 위치 측정 하나를 판정한다.
   ///
@@ -102,7 +115,10 @@ class WatchEngineHost {
     Future<PendingAlert?> Function() evaluate,
   ) async {
     try {
+      await _throwIfFailureForcedForDebug();
       final alert = await _evaluateWithLockRetry(evaluate);
+      // 판정이 예외 없이 끝남 > 실패 기록 정리 (알림 발행을 기다리게 하지 않음)
+      unawaited(_failureMonitor?.onDecisionSucceeded());
       if (alert == null) {
         // 사유는 판정 지점이 남긴다 (이슈 #127) — 여기서 한 번 더
         // "알림 없음"만 찍으면 정보 없는 줄이 두 배가 된다
@@ -140,8 +156,15 @@ class WatchEngineHost {
       // 예전에는 좌표 노출을 우려해 아무것도 안 남겼고, 그래서 백그라운드
       // 실패를 추적할 방법이 통째로 없었다.
       Diagnostics.log('engine', 'decision failed $error');
+      unawaited(_failureMonitor?.onDecisionFailed());
       return AlertDecision.none;
     }
+  }
+
+  /// 디버그 주입 스위치가 켜져 있으면 판정을 실패시킨다
+  Future<void> _throwIfFailureForcedForDebug() async {
+    final isForced = await _isFailureForcedForDebug?.call() ?? false;
+    if (isForced) throw StateError('decision failure forced for debug');
   }
 
   /// DB 잠김 재시도 횟수와 간격 (#337) — busy_timeout 이 못 푼 잠김의 안전망

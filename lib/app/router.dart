@@ -14,6 +14,8 @@ import '../core/legal/legal_links.dart';
 import '../core/ui/feedback/app_feedback.dart';
 import '../core/domain/sound_preset_label.dart';
 import '../core/l10n/app_language_controller.dart';
+import 'decision_failure_providers.dart';
+import 'decision_failure_recovery.dart';
 import 'geofence_providers.dart';
 import '../core/l10n/l10n.dart';
 import '../core/domain/alert_sound.dart';

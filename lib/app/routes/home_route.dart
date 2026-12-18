@@ -7,11 +7,74 @@ part of '../router.dart';
 /// 감시·이어폰 상태는 geofence·alert feature 소유라 여기서 읽어 **값으로**
 /// 내려준다. 화면은 어느 feature 도 직접 import 하지 않는다
 /// (docs/02-ARCHITECTURE.md 규칙 1).
-class _HomeRoute extends ConsumerWidget {
+class _HomeRoute extends ConsumerStatefulWidget {
   const _HomeRoute();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_HomeRoute> createState() => _HomeRouteState();
+}
+
+class _HomeRouteState extends ConsumerState<_HomeRoute>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // 알림을 눌러 앱이 열렸다면 첫 화면이 그려진 뒤 "다시 켜기"를 실행 (#429)
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_runLaunchActionFromNotification()),
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // 이미 떠 있는 앱을 알림으로 다시 앞에 불러온 경우
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_runLaunchActionFromNotification());
+    }
+  }
+
+  /// 판정 실패 안내 알림에서 열렸으면 감시를 다시 켠다
+  Future<void> _runLaunchActionFromNotification() async {
+    final action = await ref
+        .read(decisionFailureRecoveryProvider)
+        .consumeLaunchAction();
+    if (action != launchActionRestartWatch) return;
+    await _restartWatching(reason: 'notification');
+  }
+
+  /// 감시 다시 켜기 > 상태 새로 읽기 > 결과 토스트
+  Future<void> _restartWatching({required String reason}) async {
+    final isRestarted = await ref
+        .read(decisionFailureRecoveryProvider)
+        .restartWatching(reason: reason);
+    ref.invalidate(homeStatusProvider);
+    if (!mounted) return;
+    context.showToast(
+      isRestarted
+          ? context.l10n.decisionFailureRestartDone
+          : context.l10n.decisionFailureRestartFailed,
+    );
+  }
+
+  /// 문제 신고 (설정의 문제 신고와 같은 시트)
+  void _reportProblem() {
+    showBugReportSheet(
+      context,
+      sender: BugReportSender(),
+      appVersion: ref.read(appVersionProvider).valueOrNull ?? '-',
+      collectAppState: ref.read(appStateReporterProvider).collect,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // 값만 본다 — 다시 읽는 중(loading)과 같은 결과로는 다시 그리지 않음 (#396)
     final status = ref.watch(
       homeStatusProvider.select(
@@ -32,6 +95,12 @@ class _HomeRoute extends ConsumerWidget {
       isStatusKnown: status.isKnown,
       isHeadphoneConnected: status.isHeadphoneConnected,
       canAlertReliably: status.canAlertReliably,
+      // 판정 연속 실패 (#429): 다시 켜기, 계속 실패하면 문제 신고도
+      hasDecisionFailure: status.decisionFailure.isFailing,
+      shouldOfferProblemReport: status.decisionFailure.shouldOfferProblemReport,
+      onRestartWatching: () =>
+          unawaited(_restartWatching(reason: 'home_button')),
+      onReportProblem: _reportProblem,
       // 설정 화면의 항목명과 같은 말을 써야 사용자가 그 자리를 찾는다
       missingReliability: [
         for (final gap in status.missingReliability)

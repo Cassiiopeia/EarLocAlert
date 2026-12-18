@@ -73,6 +73,9 @@ class WatchEngine(private val context: Context) {
      */
     var onSyncRequested: ((List<Map<String, Any?>>) -> Unit)? = null
 
+    /** 엔진이 판정 연속 실패(3회)를 알리는 시스템 알림 요청 (제목, 본문) (#429) */
+    var onDecisionFailureNotification: ((String, String) -> Unit)? = null
+
     /**
      * 엔진 준비 전에 도착한 판정 요청.
      *
@@ -153,6 +156,14 @@ class WatchEngine(private val context: Context) {
                     val fences = call.argument<List<Map<String, Any?>>>("geofences")
                         ?: emptyList()
                     onSyncRequested?.invoke(fences)
+                    result.success(null)
+                }
+                // 판정이 연속으로 실패해 사용자에게 알린다 (#429): 무음 알림 1건
+                "postDecisionFailureNotification" -> {
+                    val title = call.argument<String>("title").orEmpty()
+                    val body = call.argument<String>("body").orEmpty()
+                    DiagnosticLog.write(context, "engine", "decision failure notification requested")
+                    onDecisionFailureNotification?.invoke(title, body)
                     result.success(null)
                 }
                 // 알람 스냅샷·DB 모두 못 읽을 때 마지막 판정 재료 (#430)
