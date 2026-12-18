@@ -316,12 +316,33 @@ warm_up_app() {
   adb_device shell am force-stop "$PACKAGE"
 }
 
+# 실기기: 화면이 꺼져 있으면 화면 조작(Maestro)이 막힘 > 켜고 충전 중에는 유지 (에뮬레이터는 해당 없음)
+keep_screen_awake() {
+  [[ "$DEVICE" == emulator-* ]] && return 0
+  # 처음 한 번만 원래 값을 기억 (0 끔, 1 AC, 2 USB, 3 AC+USB ...)
+  if [ -z "${ORIGINAL_STAY_ON_VALUE:-}" ]; then
+    ORIGINAL_STAY_ON_VALUE=$(adb_device shell settings get global stay_on_while_plugged_in | tr -d '\r')
+  fi
+  adb_device shell svc power stayon usb
+  adb_device shell input keyevent KEYCODE_WAKEUP
+  adb_device shell wm dismiss-keyguard
+  sleep 2
+}
+
+# 종료 때 실기기의 화면 유지 설정을 원래대로
+restore_screen_setting() {
+  [[ "$DEVICE" == emulator-* ]] && return 0
+  [ -n "${ORIGINAL_STAY_ON_VALUE:-}" ] || return 0
+  adb_device shell settings put global stay_on_while_plugged_in "$ORIGINAL_STAY_ON_VALUE" >/dev/null 2>&1 || true
+}
+
 # 기기 준비 대기: 입력·패키지 서비스가 응답할 때까지 (최대 120초) + 안정화 5초
 wait_device_ready() {
   local waited=0
   while [ "$waited" -lt 120 ]; do
     if adb_device shell service check input 2>/dev/null | grep -q "found" \
       && adb_device shell pm path android >/dev/null 2>&1; then
+      keep_screen_awake
       sleep 5
       return 0
     fi
@@ -334,6 +355,7 @@ wait_device_ready() {
 # 실패 분석용 기기 로그 (CI 아티팩트): 크래시·ANR·메모리 부족 줄과 마지막 구간
 dump_device_diagnostics() {
   [ -n "${DEVICE:-}" ] || return 0
+  restore_screen_setting
   mkdir -p "$REPORT_DIR"
   adb_device logcat -d -t 6000 2>/dev/null > "$REPORT_DIR/logcat_tail.txt" || true
   grep -E "FATAL EXCEPTION|ANR in|Watchdog|lowmemorykiller|has died|am_crash|am_anr|system_server" \
