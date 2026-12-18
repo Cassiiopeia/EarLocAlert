@@ -20,6 +20,7 @@ import 'alert_sound_resolver.dart';
 import 'background/alert_watch_channel.dart';
 import 'background/alert_watch_service.dart';
 import 'background/background_alert_notifier.dart';
+import 'background/decision_repositories.dart';
 import 'background/geofence_background_processor.dart';
 import 'background/geofence_callback.dart';
 import 'background/ios_adaptive_watch.dart';
@@ -90,7 +91,12 @@ IosAdaptiveWatch iosAdaptiveWatch(Ref ref) {
       if (!backgroundArrivals.isClosed) backgroundArrivals.add(alert);
     },
   );
-  final places = ref.watch(placeRepositoryProvider);
+  // 판정은 DB 가 아니라 알람 스냅샷·상태 파일을 읽는다 (#430).
+  // 스냅샷이 없을 때만 앱 저장소(DB)에서 다시 만든다
+  final appPlaces = ref.watch(placeRepositoryProvider);
+  final places = buildDecisionPlaceRepository(
+    loadFromDatabase: appPlaces.findAll,
+  );
   final watch = IosAdaptiveWatch(
     platform: const IosWatchChannel(),
     processor: GeofenceBackgroundProcessor(
