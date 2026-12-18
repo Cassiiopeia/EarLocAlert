@@ -302,8 +302,18 @@ register_place() {
       return 0
     fi
     echo "[e2e] add_place attempt $attempt failed"
+    adb_device exec-out screencap -p > "$REPORT_DIR/maestro/call${call_number}_attempt_${attempt}_screen.png" 2>/dev/null || true
+    adb_device logcat -d -t 400 2>/dev/null | grep -E "flutter|ear_loc_alert|AndroidRuntime|FATAL|ANR in|Displayed|Activity" \
+      > "$REPORT_DIR/maestro/call${call_number}_attempt_${attempt}_logcat.txt" || true
   done
   return 1
+}
+
+# 앱 예열: 한 번 띄워 첫 화면까지 기다린 뒤 종료 (부팅 직후 첫 실행의 느림을 미리 치름)
+warm_up_app() {
+  adb_device shell am start -W -n "$PACKAGE/.MainActivity" 2>&1 | grep -E "TotalTime|WaitTime|Status" || true
+  sleep 30
+  adb_device shell am force-stop "$PACKAGE"
 }
 
 # 기기 준비 대기: 입력·패키지 서비스가 응답할 때까지 (최대 120초) + 안정화 5초
@@ -397,6 +407,7 @@ run_release_gate() {
   wait_device_ready
   adb_device uninstall "$PACKAGE" >/dev/null 2>&1
   prepare_device "$previous_apk"
+  warm_up_app
   start_report
   if register_place; then
     record_result setup "place on previous release" PASS "flows/add_place.yaml"

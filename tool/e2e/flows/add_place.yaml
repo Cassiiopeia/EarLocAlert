@@ -12,7 +12,8 @@ env:
 # 앱은 매번 온보딩에서 시작 (권한은 미리 허용해 둠): 다음 > 준비 완료 > 첫 장소 정하기
 - extendedWaitUntil:
     visible: "Next|다음|Pick your first stop|첫 장소 정하기|Skip|건너뛰기|Add place|장소 추가|장소 등록"
-    timeout: 60000
+    # 부팅 직후 CI 에뮬레이터는 디버그 앱 첫 화면이 60초를 넘긴 적이 있다
+    timeout: 150000
 - runFlow:
     when:
       visible: "Next|다음"

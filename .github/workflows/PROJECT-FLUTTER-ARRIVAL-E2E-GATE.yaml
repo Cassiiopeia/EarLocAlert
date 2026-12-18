@@ -182,4 +182,6 @@ jobs:
         with:
           name: arrival-e2e-report
           path: build/e2e/
+          # Maestro 실패 화면이 숨김 폴더(.maestro)에 쌓인다
+          include-hidden-files: true
           if-no-files-found: ignore
