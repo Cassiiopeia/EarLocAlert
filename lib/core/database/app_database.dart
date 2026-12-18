@@ -16,6 +16,7 @@ import '../domain/alert_schedule.dart';
 import '../domain/alert_sound.dart';
 import 'alert_schedule_converter.dart';
 import 'alert_sound_converter.dart';
+import 'reopening_database.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -88,26 +89,47 @@ class AppDatabase extends _$AppDatabase {
   );
 }
 
-/// 연결 설정: WAL + 잠김 대기 (#337)
+/// 연결 설정: 잠김 대기 > WAL (#337, #425)
 ///
 /// 화면 isolate 와 백그라운드 감시가 같은 파일을 각자 연결로 연다.
 /// 대기 없이 열면 한쪽이 쓰는 동안 다른 쪽이 즉시 실패한다.
 void configureDatabaseConnection(Database database) {
-  // WAL: 읽기와 쓰기가 서로 막지 않음
-  database.execute('PRAGMA journal_mode = WAL;');
+  // 대기 먼저 (파일을 건드리지 않아 실패하지 않음). 뒤의 PRAGMA 도 이 대기를 받음
   // 잠겨 있어도 5초까지 기다렸다 재시도 (기본 0 = 즉시 실패)
   database.execute('PRAGMA busy_timeout = 5000;');
+  _enableWriteAheadLogIfNeeded(database);
+}
+
+/// WAL 전환: 이미 WAL 이면 건너뜀, 실패해도 연결은 살림 (다음 연결이 다시 시도)
+///
+/// 업데이트 직후 다른 연결이 WAL 복구 중이면 전환 문장이 잠김으로 실패한다 (#425).
+void _enableWriteAheadLogIfNeeded(Database database) {
+  try {
+    final currentMode = database
+        .select('PRAGMA journal_mode;')
+        .first
+        .values
+        .first;
+    if ('$currentMode'.toLowerCase() == 'wal') return;
+    database.execute('PRAGMA journal_mode = WAL;');
+  } on Object catch (error) {
+    Diagnostics.log('db', 'wal setup skipped reason=error error=$error');
+  }
 }
 
 QueryExecutor _openConnection(String connectionLabel) {
-  return LazyDatabase(() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dir.path, 'ear_loc_alert.sqlite'));
-    // 잠김 원인 추적: 어느 연결이 살아 있는지 (#340)
-    Diagnostics.log('db', 'opened label=$connectionLabel');
-    return NativeDatabase.createInBackground(
-      file,
-      setup: configureDatabaseConnection,
-    );
-  });
+  // 열기 실패한 연결은 버리고 다음 쿼리에서 새로 연다 (#425)
+  return ReopeningDatabase(
+    () => LazyDatabase(() async {
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File(p.join(dir.path, 'ear_loc_alert.sqlite'));
+      // 잠김 원인 추적: 어느 연결이 살아 있는지 (#340)
+      Diagnostics.log('db', 'opened label=$connectionLabel');
+      return NativeDatabase.createInBackground(
+        file,
+        setup: configureDatabaseConnection,
+      );
+    }),
+    connectionLabel: connectionLabel,
+  );
 }
