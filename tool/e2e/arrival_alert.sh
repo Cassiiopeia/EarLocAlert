@@ -280,7 +280,10 @@ installed_version() {
 
 # 장소 등록 화면 조작 (Maestro): 실패하면 agent 가 직접 등록
 register_place() {
-  maestro --device "$DEVICE" test "$ROOT_DIR/tool/e2e/flows/add_place.yaml" >/dev/null 2>&1
+  # 실패 원인 추적용: Maestro 출력·실패 화면을 리포트 폴더에 남김 (CI 아티팩트로 올라감)
+  mkdir -p "$REPORT_DIR/maestro"
+  maestro --device "$DEVICE" test --debug-output "$REPORT_DIR/maestro" \
+    "$ROOT_DIR/tool/e2e/flows/add_place.yaml" >"$REPORT_DIR/maestro/add_place.log" 2>&1
 }
 
 # 판정 실패·DB 잠김 고착이 없어야 함 (#425)
