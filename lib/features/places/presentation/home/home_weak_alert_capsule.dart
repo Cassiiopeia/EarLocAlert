@@ -95,10 +95,14 @@ class _DecisionFailureCapsule extends StatelessWidget {
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout();
-        const fixedWidth =
-            horizontalPadding * 2 + AppIconSize.control * 2 + AppSpacing.xs / 2;
+        const iconOnlyWidth = horizontalPadding * 2 + AppIconSize.control;
+        const iconWithChevronWidth = iconOnlyWidth + AppIconSize.control;
+        const labelGap = AppSpacing.xs / 2;
+        // 폭이 모자라면 글자 > 화살표 순서로 뺀다 (좁은 폰에서 4px 넘침 방지)
         final isLabelVisible =
-            fixedWidth + labelPainter.width <= constraints.maxWidth;
+            iconWithChevronWidth + labelGap + labelPainter.width <=
+            constraints.maxWidth;
+        final isChevronVisible = iconWithChevronWidth <= constraints.maxWidth;
         labelPainter.dispose();
 
         return Container(
@@ -122,11 +126,12 @@ class _DecisionFailureCapsule extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs / 2),
                 Text(label, maxLines: 1, style: labelStyle),
               ],
-              Icon(
-                Icons.chevron_right_outlined,
-                size: AppIconSize.control,
-                color: accent,
-              ),
+              if (isChevronVisible)
+                Icon(
+                  Icons.chevron_right_outlined,
+                  size: AppIconSize.control,
+                  color: accent,
+                ),
             ],
           ),
         );
