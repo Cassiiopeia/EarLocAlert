@@ -382,6 +382,10 @@ prepare_device() {
   adb_device shell dumpsys deviceidle whitelist "+$PACKAGE" >/dev/null
   seed_first_run_flags
   adb_device shell settings put secure location_mode 3
+  # CI 에뮬레이터는 부하로 "Pixel Launcher isn't responding" 창이 앱을 덮어 화면 조작이 막힌 적이 있다 (에뮬레이터만)
+  if [[ "$DEVICE" == emulator-* ]]; then
+    adb_device shell settings put global hide_error_dialogs 1
+  fi
   set_position_step "$STEP_COUNT"
   echo "[e2e] prepared. next: register place \"$PLACE_NAME\" ($PLACE_LAT,$PLACE_LNG) via flows/add_place.yaml"
 }
