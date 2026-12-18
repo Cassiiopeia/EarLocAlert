@@ -298,6 +298,16 @@ assert_no_database_failure() {
   fi
 }
 
+# 첫 실행 안내(코치마크)를 본 것으로 표시: 안내가 등록 버튼을 가리면 화면 조작이 막힌다 (디버그 빌드 run-as)
+seed_first_run_flags() {
+  adb_device shell "run-as $PACKAGE sh -c 'mkdir -p shared_prefs && cat > shared_prefs/FlutterSharedPreferences.xml'" <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="flutter.home_coach_mark.has_seen" value="true" />
+</map>
+XML
+}
+
 # 설치 > 권한 6종 > 절전 예외 > 대기 위치
 prepare_device() {
   local apk_path="$1"
@@ -316,6 +326,7 @@ prepare_device() {
   # 실기기 모의 위치 주입 허용 (에뮬레이터는 geo fix 라 영향 없음)
   adb_device shell appops set "$PACKAGE" android:mock_location allow
   adb_device shell dumpsys deviceidle whitelist "+$PACKAGE" >/dev/null
+  seed_first_run_flags
   adb_device shell settings put secure location_mode 3
   set_position_step "$STEP_COUNT"
   echo "[e2e] prepared. next: register place \"$PLACE_NAME\" ($PLACE_LAT,$PLACE_LNG) via flows/add_place.yaml"
