@@ -15,9 +15,13 @@ import '../../features/geofence/data/drift_geofence_event_repository.dart';
 import '../../features/geofence/data/drift_geofence_state_repository.dart';
 import '../../features/geofence/domain/geofence_evaluator.dart';
 import '../../features/places/data/drift_place_repository.dart';
+import '../../features/places/domain/place_repository.dart';
 import '../../core/entitlement/place_limits.dart';
 import '../alert_place_geofence_target.dart';
 import 'background_alert_notifier.dart';
+import 'cached_fallback_geofence_state_repository.dart';
+import 'cached_fallback_place_repository.dart';
+import 'deferred_write_geofence_event_repository.dart';
 import 'geofence_background_processor.dart';
 import 'pending_alert_store.dart';
 import 'watch_engine_host.dart';
@@ -51,11 +55,19 @@ void watchEngineMain() {
   // 되지만, 판정은 장소 목록을 그때그때 읽어 최신 상태를 본다.
   final db = AppDatabase(connectionLabel: 'engine');
 
+  // DB 가 잠겨도 판정은 계속: 마지막 장소·상태로 판정, 기록은 나중에 (#425)
+  final places = CachedFallbackPlaceRepository(DriftPlaceRepository(db));
+  final states = CachedFallbackGeofenceStateRepository(
+    DriftGeofenceStateRepository(db),
+  );
+
   final host = WatchEngineHost(
     processor: GeofenceBackgroundProcessor(
-      places: DriftPlaceRepository(db),
-      states: DriftGeofenceStateRepository(db),
-      events: DriftGeofenceEventRepository(db),
+      places: places,
+      states: states,
+      events: DeferredWriteGeofenceEventRepository(
+        DriftGeofenceEventRepository(db),
+      ),
       evaluator: const GeofenceEvaluator(),
       // 이 경로에서는 알림을 발행하지 않는다 — 발화 주체가 네이티브
       // 서비스다. 포트는 handle() 을 쓰는 iOS 경로와의 호환을 위해 채운다.
@@ -73,7 +85,6 @@ void watchEngineMain() {
     vibrationPatternStore: PrefsVibrationPatternStore(),
   );
 
-  final places = DriftPlaceRepository(db);
   const channel = MethodChannel(ChannelNames.watchEngine);
 
   channel.setMethodCallHandler((call) async {
@@ -130,13 +141,30 @@ void watchEngineMain() {
   // 앱(MainActivity)이 켜질 때만 등록을 밀어넣던 것을 엔진도 하게 만든다.
   // 앱이 이미 등록했다면 같은 id 로 덮어써도 결과가 같아 안전하다.
   unawaited(_restoreGeofences(places, channel));
+  // 상태 캐시 미리 채움: 이후 DB 가 잠겨도 진입 판정 가능 (#425)
+  unawaited(_warmStateCache(states));
+}
+
+/// 저장된 장소별 상태를 한 번 읽어 메모리에 둔다 (실패해도 기록만)
+Future<void> _warmStateCache(
+  CachedFallbackGeofenceStateRepository states,
+) async {
+  try {
+    final stateByPlaceId = await states.allStates();
+    Diagnostics.log(
+      'engine',
+      'state cache warmed count=${stateByPlaceId.length}',
+    );
+  } on Object catch (error) {
+    Diagnostics.log('engine', 'state cache warm failed error=$error');
+  }
 }
 
 /// 저장된 장소로 지오펜스 등록을 복원한다 (이슈 #93).
 ///
 /// 페이로드는 `AndroidGeofenceMonitor.registrationPayloadOf` 하나로 만든다.
 Future<void> _restoreGeofences(
-  DriftPlaceRepository places,
+  PlaceRepository places,
   MethodChannel channel,
 ) async {
   try {
