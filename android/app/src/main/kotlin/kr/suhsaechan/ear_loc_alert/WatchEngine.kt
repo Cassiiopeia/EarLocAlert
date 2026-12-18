@@ -155,6 +155,17 @@ class WatchEngine(private val context: Context) {
                     onSyncRequested?.invoke(fences)
                     result.success(null)
                 }
+                // 알람 스냅샷·DB 모두 못 읽을 때 마지막 판정 재료 (#430)
+                // 기본 타입 값만 (JSONArray 등은 채널 코덱이 못 보냄)
+                "savedFences" -> {
+                    val fences = WatchState.loadFences(context).map { fence ->
+                        fence.filterValues { value ->
+                            value is String || value is Number || value is Boolean
+                        }
+                    }
+                    DiagnosticLog.write(context, "engine", "saved fences requested count=${fences.size}")
+                    result.success(fences)
+                }
                 else -> result.notImplemented()
             }
         }

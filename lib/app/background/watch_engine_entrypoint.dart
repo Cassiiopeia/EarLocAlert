@@ -19,8 +19,7 @@ import '../../features/places/domain/place_repository.dart';
 import '../../core/entitlement/place_limits.dart';
 import '../alert_place_geofence_target.dart';
 import 'background_alert_notifier.dart';
-import 'cached_fallback_geofence_state_repository.dart';
-import 'cached_fallback_place_repository.dart';
+import 'decision_repositories.dart';
 import 'deferred_write_geofence_event_repository.dart';
 import 'geofence_background_processor.dart';
 import 'pending_alert_store.dart';
@@ -55,10 +54,16 @@ void watchEngineMain() {
   // 되지만, 판정은 장소 목록을 그때그때 읽어 최신 상태를 본다.
   final db = AppDatabase(connectionLabel: 'engine');
 
-  // DB 가 잠겨도 판정은 계속: 마지막 장소·상태로 판정, 기록은 나중에 (#425)
-  final places = CachedFallbackPlaceRepository(DriftPlaceRepository(db));
-  final states = CachedFallbackGeofenceStateRepository(
-    DriftGeofenceStateRepository(db),
+  // 판정은 DB 가 아니라 알람 스냅샷·상태 파일을 읽는다 (#430).
+  // DB 는 이력 기록용 (잠기면 기록만 미룸)
+  const channel = MethodChannel(ChannelNames.watchEngine);
+  final databasePlaces = DriftPlaceRepository(db);
+  final places = buildDecisionPlaceRepository(
+    loadFromDatabase: databasePlaces.findAll,
+    loadNativeFences: () => _loadNativeFences(channel),
+  );
+  final states = buildDecisionStateRepository(
+    legacyStates: DriftGeofenceStateRepository(db),
   );
 
   final host = WatchEngineHost(
@@ -84,8 +89,6 @@ void watchEngineMain() {
     vibrationStore: PrefsVibrationIntensityStore(),
     vibrationPatternStore: PrefsVibrationPatternStore(),
   );
-
-  const channel = MethodChannel(ChannelNames.watchEngine);
 
   channel.setMethodCallHandler((call) async {
     try {
@@ -141,23 +144,19 @@ void watchEngineMain() {
   // 앱(MainActivity)이 켜질 때만 등록을 밀어넣던 것을 엔진도 하게 만든다.
   // 앱이 이미 등록했다면 같은 id 로 덮어써도 결과가 같아 안전하다.
   unawaited(_restoreGeofences(places, channel));
-  // 상태 캐시 미리 채움: 이후 DB 가 잠겨도 진입 판정 가능 (#425)
-  unawaited(_warmStateCache(states));
 }
 
-/// 저장된 장소별 상태를 한 번 읽어 메모리에 둔다 (실패해도 기록만)
-Future<void> _warmStateCache(
-  CachedFallbackGeofenceStateRepository states,
+/// 네이티브가 마지막으로 등록한 감시 대상 (스냅샷·DB 모두 못 읽을 때의 마지막 재료)
+Future<List<Map<String, Object?>>> _loadNativeFences(
+  MethodChannel channel,
 ) async {
-  try {
-    final stateByPlaceId = await states.allStates();
-    Diagnostics.log(
-      'engine',
-      'state cache warmed count=${stateByPlaceId.length}',
-    );
-  } on Object catch (error) {
-    Diagnostics.log('engine', 'state cache warm failed error=$error');
-  }
+  final raw = await channel.invokeListMethod<Map<Object?, Object?>>(
+    'savedFences',
+  );
+  return [
+    for (final fence in raw ?? const <Map<Object?, Object?>>[])
+      {for (final entry in fence.entries) entry.key.toString(): entry.value},
+  ];
 }
 
 /// 저장된 장소로 지오펜스 등록을 복원한다 (이슈 #93).
