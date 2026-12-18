@@ -278,12 +278,45 @@ installed_version() {
   adb_device shell dumpsys package "$PACKAGE" | grep -m1 versionName | tr -d ' \r' | sed 's/versionName=//'
 }
 
-# 장소 등록 화면 조작 (Maestro): 실패하면 agent 가 직접 등록
+# 장소 등록 화면 조작 (Maestro): 최대 3회 시도, 실패하면 agent 가 직접 등록
+# 시도마다 기기 상태를 확인 (CI 에뮬레이터가 부팅 직후 system_server 를 잃은 적이 있음)
 register_place() {
   # 실패 원인 추적용: Maestro 출력·실패 화면을 리포트 폴더에 남김 (CI 아티팩트로 올라감)
   mkdir -p "$REPORT_DIR/maestro"
-  maestro --device "$DEVICE" test --debug-output "$REPORT_DIR/maestro" \
-    "$ROOT_DIR/tool/e2e/flows/add_place.yaml" >"$REPORT_DIR/maestro/add_place.log" 2>&1
+  local attempt
+  for attempt in 1 2 3; do
+    wait_device_ready
+    if maestro --device "$DEVICE" test --debug-output "$REPORT_DIR/maestro/attempt_$attempt" \
+      "$ROOT_DIR/tool/e2e/flows/add_place.yaml" >"$REPORT_DIR/maestro/add_place_$attempt.log" 2>&1; then
+      return 0
+    fi
+    echo "[e2e] add_place attempt $attempt failed"
+  done
+  return 1
+}
+
+# 기기 준비 대기: 입력·패키지 서비스가 응답할 때까지 (최대 120초) + 안정화 5초
+wait_device_ready() {
+  local waited=0
+  while [ "$waited" -lt 120 ]; do
+    if adb_device shell service check input 2>/dev/null | grep -q "found" \
+      && adb_device shell pm path android >/dev/null 2>&1; then
+      sleep 5
+      return 0
+    fi
+    sleep 3; waited=$((waited + 3))
+  done
+  echo "[e2e] device services did not come back within 120s"
+  return 1
+}
+
+# 실패 분석용 기기 로그 (CI 아티팩트): 크래시·ANR·메모리 부족 줄과 마지막 구간
+dump_device_diagnostics() {
+  [ -n "${DEVICE:-}" ] || return 0
+  mkdir -p "$REPORT_DIR"
+  adb_device logcat -d -t 6000 2>/dev/null > "$REPORT_DIR/logcat_tail.txt" || true
+  grep -E "FATAL EXCEPTION|ANR in|Watchdog|lowmemorykiller|has died|am_crash|am_anr|system_server" \
+    "$REPORT_DIR/logcat_tail.txt" 2>/dev/null | tail -60 > "$REPORT_DIR/logcat_errors.txt" || true
 }
 
 # 판정 실패·DB 잠김 고착이 없어야 함 (#425)
@@ -349,6 +382,8 @@ start_report() {
 run_release_gate() {
   local previous_apk="$1"
   export E2E_NEW_APK="$2"
+  trap dump_device_diagnostics EXIT
+  wait_device_ready
   adb_device uninstall "$PACKAGE" >/dev/null 2>&1
   prepare_device "$previous_apk"
   start_report
