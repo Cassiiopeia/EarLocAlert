@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# 도착 알림 e2e (Android 에뮬레이터, #345): 환경 조작 + 로그 판정
+# 도착 알림 e2e (Android 에뮬레이터·실기기, #345 #428): 환경 조작 + 로그 판정
 #
 # 사용:
 #   tool/e2e/arrival_alert.sh prepare <debug apk>   설치 > 권한 > 대기 위치(장소 밖)
-#   tool/e2e/arrival_alert.sh run <시나리오>          screen_off | process_killed | db_locked
-#   tool/e2e/arrival_alert.sh all                    필수 시나리오 3개를 순서대로
+#   tool/e2e/arrival_alert.sh run <시나리오>          screen_off | process_killed | db_locked | force_stopped | app_updated | fresh_install
+#   tool/e2e/arrival_alert.sh all                    설치된 앱으로 시나리오 4개 (업데이트·새 설치 제외)
+#   tool/e2e/arrival_alert.sh release <이전 출시 apk> <새 apk>   출시 전 필수 게이트: 전부 + 결과 표식
 #
 # 장소 등록은 화면 조작이라 고정하지 않는다 > flows/add_place.yaml 을 Maestro 로 돌리거나 agent 가 직접 등록
 # 결과: 표준 출력 + build/e2e/arrival_alert_{UTC}.md (실패 시 종료 코드 1)
@@ -56,7 +57,13 @@ set_position_step() {
   local step="$1"
   local latitude
   latitude=$(python3 -c "print(round($PLACE_LAT + $STEP_LAT_DEGREES * $step, 6))")
-  adb_device emu geo fix "$PLACE_LNG" "$latitude" >/dev/null
+  if [[ "$DEVICE" == emulator-* ]]; then
+    adb_device emu geo fix "$PLACE_LNG" "$latitude" >/dev/null
+  else
+    # 실기기: 디버그 전용 모의 위치 수신기 (#428, prepare 에서 mock_location 허용)
+    adb_device shell am broadcast -n "$PACKAGE/.E2eMockLocationReceiver" \
+      --es lat "$latitude" --es lng "$PLACE_LNG" >/dev/null
+  fi
 }
 
 # 대기 위치 > 장소 중심 (stop_before 걸음에서 멈춤: DB 잠금 주입용)
@@ -202,6 +209,92 @@ run_db_locked() {
   reset_after_scenario db_locked "$since"
 }
 
+# 강제 중지 > 앱 다시 열기 > 진입 (#428)
+# 강제 중지 중에는 OS 가 지오펜스·브로드캐스트를 끊어 어떤 앱도 못 울림 > 다시 연 뒤 복구를 본다
+run_force_stopped() {
+  local since; since=$(device_now)
+  adb_device shell am force-stop "$PACKAGE"
+  record_result force_stopped "force stop" INFO "OS blocks alerts until the app is opened again"
+  adb_device shell am start -n "$PACKAGE/.MainActivity" >/dev/null
+  if wait_for_log diagnostic.app.log "geofence sync done registered=[1-9]" "$since" 30; then
+    record_result force_stopped "reopen resync" PASS "geofences registered again"
+  else
+    record_result force_stopped "reopen resync" FAIL "no geofence sync after reopen"
+  fi
+  send_screen_off
+  walk_in
+  assert_alert_fired force_stopped "$since"
+  reset_after_scenario force_stopped "$since"
+}
+
+# 이전 출시 위에 새 빌드 덮어쓰기 > 앱 안 열고 진입 (#425 사고 재현 경로)
+# 전제: 이전 출시 빌드에 장소가 등록돼 있고 대기 위치(밖)에 있음
+run_app_updated() {
+  local new_apk="${E2E_NEW_APK:?E2E_NEW_APK (new debug apk) required}"
+  local since; since=$(device_now)
+  send_screen_off
+  local version_before version_after
+  version_before=$(installed_version)
+  if adb_device install -r "$new_apk" >/dev/null; then
+    version_after=$(installed_version)
+    record_result app_updated "update install" PASS "$version_before -> $version_after (app not opened)"
+  else
+    record_result app_updated "update install" FAIL "install -r failed"
+    return
+  fi
+  if wait_for_log diagnostic.log "recovery started reason=package_replaced" "$since" 30; then
+    record_result app_updated "watch restarted" PASS "package_replaced recovery"
+  else
+    record_result app_updated "watch restarted" FAIL "no package_replaced recovery"
+  fi
+  sleep 10
+  walk_in
+  assert_alert_fired app_updated "$since"
+  assert_no_database_failure app_updated "$since"
+  reset_after_scenario app_updated "$since"
+}
+
+# 지우고 새로 설치 > 장소 등록 > 진입
+run_fresh_install() {
+  local new_apk="${E2E_NEW_APK:?E2E_NEW_APK (new debug apk) required}"
+  adb_device uninstall "$PACKAGE" >/dev/null 2>&1
+  prepare_device "$new_apk"
+  local since; since=$(device_now)
+  if register_place; then
+    record_result fresh_install "place registered" PASS "flows/add_place.yaml"
+  else
+    record_result fresh_install "place registered" FAIL "add_place flow failed (register by hand and rerun)"
+    return
+  fi
+  sleep 20
+  send_screen_off
+  walk_in
+  assert_alert_fired fresh_install "$since"
+  assert_no_database_failure fresh_install "$since"
+  reset_after_scenario fresh_install "$since"
+}
+
+installed_version() {
+  adb_device shell dumpsys package "$PACKAGE" | grep -m1 versionName | tr -d ' \r' | sed 's/versionName=//'
+}
+
+# 장소 등록 화면 조작 (Maestro): 실패하면 agent 가 직접 등록
+register_place() {
+  maestro --device "$DEVICE" test "$ROOT_DIR/tool/e2e/flows/add_place.yaml" >/dev/null 2>&1
+}
+
+# 판정 실패·DB 잠김 고착이 없어야 함 (#425)
+assert_no_database_failure() {
+  local scenario="$1" since="$2"
+  local failure_count
+  failure_count=$(read_log_since diagnostic.bg.log "$since" | grep -cE "decision failed|database is locked")
+  if [ "$failure_count" -eq 0 ]; then
+    record_result "$scenario" "no decision failure" PASS "0 failures"
+  else
+    record_result "$scenario" "no decision failure" FAIL "failures=$failure_count"
+  fi
+}
+
 # 설치 > 권한 6종 > 절전 예외 > 대기 위치
 prepare_device() {
   local apk_path="$1"
@@ -217,6 +310,8 @@ prepare_device() {
   done
   adb_device shell appops set "$PACKAGE" SYSTEM_ALERT_WINDOW allow
   adb_device shell appops set "$PACKAGE" USE_FULL_SCREEN_INTENT allow
+  # 실기기 모의 위치 주입 허용 (에뮬레이터는 geo fix 라 영향 없음)
+  adb_device shell appops set "$PACKAGE" android:mock_location allow
   adb_device shell dumpsys deviceidle whitelist "+$PACKAGE" >/dev/null
   adb_device shell settings put secure location_mode 3
   set_position_step "$STEP_COUNT"
@@ -236,19 +331,55 @@ start_report() {
   cat "$REPORT_FILE"
 }
 
+# 출시 전 필수 게이트 (#428): 이전 출시 설치 > 장소 등록 > 업데이트 > 나머지 > 새 설치
+run_release_gate() {
+  local previous_apk="$1"
+  export E2E_NEW_APK="$2"
+  adb_device uninstall "$PACKAGE" >/dev/null 2>&1
+  prepare_device "$previous_apk"
+  start_report
+  if register_place; then
+    record_result setup "place on previous release" PASS "flows/add_place.yaml"
+  else
+    record_result setup "place on previous release" FAIL "add_place flow failed"
+  fi
+  sleep 20
+  run_scenario app_updated
+  run_scenario screen_off
+  run_scenario process_killed
+  run_scenario db_locked
+  run_scenario force_stopped
+  run_scenario fresh_install
+  write_gate_marker
+}
+
+# 릴리스 PR 에 붙일 결과 표식: 시험한 커밋과 통과 여부 (배포 게이트가 읽음)
+write_gate_marker() {
+  local result="PASS"
+  [ "$FAILED" -ne 0 ] && result="FAIL"
+  local tested_commit
+  tested_commit=$(git -C "$ROOT_DIR" rev-parse HEAD)
+  echo | tee -a "$REPORT_FILE"
+  echo "<!-- earloc-e2e-gate sha=$tested_commit result=$result -->" | tee -a "$REPORT_FILE"
+}
+
 run_scenario() {
   case "$1" in
     screen_off) run_screen_off ;;
     process_killed) run_process_killed ;;
     db_locked) run_db_locked ;;
-    *) echo "unknown scenario: $1 (screen_off | process_killed | db_locked)"; exit 2 ;;
+    force_stopped) run_force_stopped ;;
+    app_updated) run_app_updated ;;
+    fresh_install) run_fresh_install ;;
+    *) echo "unknown scenario: $1 (screen_off | process_killed | db_locked | force_stopped | app_updated | fresh_install)"; exit 2 ;;
   esac
 }
 
 case "${1:-}" in
   prepare) prepare_device "${2:?debug apk path}" ;;
   run) start_report; run_scenario "${2:?scenario}" ;;
-  all) start_report; run_scenario screen_off; run_scenario process_killed; run_scenario db_locked ;;
+  all) start_report; run_scenario screen_off; run_scenario process_killed; run_scenario db_locked; run_scenario force_stopped ;;
+  release) run_release_gate "${2:?previous release debug apk}" "${3:?new debug apk}" ;;
   *) sed -n 2,9p "$0"; exit 2 ;;
 esac
 

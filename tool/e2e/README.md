@@ -1,4 +1,4 @@
-# 도착 알림 e2e (Android 에뮬레이터)
+# 도착 알림 e2e (Android 에뮬레이터·실기기)
 
 "도착하면 울린다"를 앱 배포 전에 에뮬레이터에서 처음부터 끝까지 확인한다 (#345, 결정 085).
 
@@ -21,6 +21,20 @@ tool/e2e/arrival_alert.sh all                                # 시나리오 3개
 
 기기는 `ANDROID_SERIAL` 로 고른다 (기본 `emulator-5554`). Google Play 시스템 이미지여야 한다 (위치·지오펜스가 Play 서비스를 쓴다).
 
+## 출시 전 필수 게이트 (#428)
+
+앱 업데이트 직후 도착 알림이 하루 종일 빠진 사고(#425)가 단위 테스트로는 안 보였다. 출시 전에 아래 한 줄을 돌리고 결과 표를 릴리스 PR 에 댓글로 남긴다.
+
+```bash
+flutter build apk --debug                                         # 새 빌드
+# 이전 출시: git worktree add --detach /tmp/prev v{이전 버전} > 같은 방법으로 디버그 빌드
+ANDROID_SERIAL=<기기> tool/e2e/arrival_alert.sh release /tmp/prev/build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/flutter-apk/app-debug.apk
+```
+
+순서: 이전 출시 설치 > 장소 등록 > `app_updated` > `screen_off` > `process_killed` > `db_locked` > `force_stopped` > `fresh_install`. 표 끝의 `<!-- earloc-e2e-gate sha=... result=PASS|FAIL -->` 가 시험한 커밋과 결과다.
+
+실기기는 `geo fix` 가 없어 디버그 전용 `E2eMockLocationReceiver` 가 융합 위치에 모의 좌표를 넣는다 (`prepare` 가 `mock_location` 을 허용). 스토어 앱이 깔린 기기에서는 패키지가 같아 돌리지 않는다.
+
 ## 필수 시나리오
 
 | 시나리오 | 하는 일 | 막으려는 것 |
@@ -28,6 +42,9 @@ tool/e2e/arrival_alert.sh all                                # 시나리오 3개
 | `screen_off` | 홈으로 내리고 화면 끔 > 걸어서 진입 | 주머니 속 기본 상황 |
 | `process_killed` | 앱 프로세스를 kill -9 > 15초 뒤 진입 | 메모리 부족·크래시 뒤 감시가 안 살아나는 것 (#134) |
 | `db_locked` | 마지막 걸음 직전 DB 쓰기 잠금 8초 > 잠긴 채 진입 | 판정이 DB 잠금으로 빠지는 것 (#337) |
+| `force_stopped` | 강제 중지 > 앱 다시 열기 > 진입 | 강제 중지 뒤 다시 열어도 감시가 안 살아나는 것. 강제 중지 동안은 OS 가 모든 앱의 지오펜스를 끊어 울릴 수 없다 |
+| `app_updated` | 이전 출시 위에 새 빌드 덮어쓰기, 앱 안 엶 > 진입 | 업데이트 재시작 뒤 판정이 DB 잠김으로 굳는 것 (#425) |
+| `fresh_install` | 지우고 새로 설치 > 장소 등록 > 진입 | 첫 설치에서 감시가 시작되지 않는 것 |
 
 각 시나리오는 1.5km 밖에서 6초마다 150m 씩 걸어 들어온다 (위치 튐 임계 300km/h 아래). 끝나면 알림을 끄고 다시 걸어 나간다.
 

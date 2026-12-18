@@ -10,5 +10,9 @@
         <receiver
             android:name=".E2eDatabaseLockReceiver"
             android:exported="true" />
+        <!-- e2e 모의 위치 주입 (#425): 실기기에서 geo fix 대신. 디버그 빌드에만 합쳐진다 -->
+        <receiver
+            android:name=".E2eMockLocationReceiver"
+            android:exported="true" />
     </application>
 </manifest>
