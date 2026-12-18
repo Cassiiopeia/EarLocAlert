@@ -2189,3 +2189,21 @@ Play 자동 업데이트(029)만으로는 사용자가 새 버전을 받는 시�
 **회고 (#337·#340 이 못 막은 이유)** — #337 은 WAL 전환을 `busy_timeout` 앞에 둬서 경합 때 즉시 실패했고, 3회 재시도는 drift 가 첫 열기 실패를 캐시해 무의미했다. #340 의 동시 접근 테스트는 둘 다 연 뒤의 동시 쓰기만 보고 강제 종료 직후 동시 열기와 drift 실행기를 보지 않았다.
 
 **남은 한계** — 네이티브 감시 대상에는 이름이 없어 마지막 수단 알림은 장소 이름이 비어 있다. Kotlin·Swift 쪽은 실기기 검증으로만 닫힌다.
+
+## 097. 알림 판정이 연속 실패하면 홈 표시와 알림으로 알린다 (#429)
+
+**바뀐 것** — 1.60.2 에서 판정이 10시간 내내 실패했는데 사용자는 알 방법이 없었다. 판정 실패가 3회 연속이면 사용자가 보고 바로 고칠 수 있게 한다. (Android 감시 엔진 경로. iOS 판정 경로는 이 기록을 쓰지 않는다)
+
+**구조**
+
+- **실패 기록** `DecisionFailureStreakStore` (SharedPreferences) — 연속 실패 횟수, 알림을 낸 이력, 다시 켠 횟수. 엔진과 앱 isolate 가 같이 보므로 읽기 전에 `reload()`. 판정이 예외 없이 끝나면 셋 다 지운다.
+- **감시자** `DecisionFailureMonitor` — 엔진 `WatchEngineHost._decide` 가 성공·실패를 알린다. 기록은 순서대로 하나씩 처리(읽고 쓰는 사이 유실 방지). 임계(`decisionFailureThreshold` = 3)에 닿으면 알림 1건, 성공으로 지워지기 전에는 다시 내지 않는다. 알림 발행이 실패하면 이력을 남기지 않아 다음 실패에서 재시도.
+- **알림** 엔진이 채널 `postDecisionFailureNotification` 으로 요청 > `AlertWatchService` 가 감시 채널(무음)에 올림. 누르면 앱이 `launch_action=restart_watch` 를 달고 열리고 홈이 `consumeLaunchAction` 으로 읽어 다시 켠다.
+- **홈** `HomeStatus.decisionFailure` — 알약 아이콘과 캡슐이 위험색(`danger`)으로 바뀌고, 상태 카드 맨 위에 "알림이 동작하지 않아요" + "다시 켜기". 다시 켠 뒤에도 3회 연속 실패하면 "문제 신고"가 함께 보인다.
+- **다시 켜기** `DecisionFailureRecovery.restartWatching` — 감시 서비스 정지 > 시작(엔진·DB 연결 새로 만듦) > 연속 실패 0, 다시 켠 횟수 +1. 결과는 토스트.
+- **로그** `[engine] decision failure streak=N` · `... notified` · `... cleared`, `[watch] restart requested|done|failed`.
+- **디버그 주입** 디버그 빌드에서 `{지원 폴더}/alarm/force_decision_failure` 파일이 있으면 판정을 실패시킨다 (실기기 검증용, 릴리스에서는 꺼짐).
+
+**지키는 것** — `test/critical/decision_failure_notice_test.dart` (3회 임계, 알림 1건, 성공 해제, 알림 실패 재시도, 판정 경로 실패 주입).
+
+**남은 한계** — Kotlin 알림·실행 동작은 실기기 검증으로만 닫힌다. 홈 화면은 앱이 다시 앞으로 올 때 기록을 읽으므로, 화면을 보는 중에 실패가 쌓여도 다음 갱신까지 표시가 늦을 수 있다.

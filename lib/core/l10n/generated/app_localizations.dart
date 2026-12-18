@@ -1152,6 +1152,48 @@ abstract class AppLocalizations {
   /// **'알림 약함'**
   String get placeHomeWeakChip;
 
+  /// No description provided for @decisionFailureTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림이 동작하지 않아요'**
+  String get decisionFailureTitle;
+
+  /// No description provided for @decisionFailureChip.
+  ///
+  /// In ko, this message translates to:
+  /// **'동작 안 함'**
+  String get decisionFailureChip;
+
+  /// No description provided for @decisionFailureNotificationBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'도착 알림이 지금 동작하지 않아요. 눌러서 다시 켜기'**
+  String get decisionFailureNotificationBody;
+
+  /// No description provided for @decisionFailureRestartButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 켜기'**
+  String get decisionFailureRestartButton;
+
+  /// No description provided for @decisionFailureReportButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제 신고'**
+  String get decisionFailureReportButton;
+
+  /// No description provided for @decisionFailureRestartDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 켰어요'**
+  String get decisionFailureRestartDone;
+
+  /// No description provided for @decisionFailureRestartFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 켜지 못했어요'**
+  String get decisionFailureRestartFailed;
+
   /// No description provided for @placeHomeWeakFixButton.
   ///
   /// In ko, this message translates to:

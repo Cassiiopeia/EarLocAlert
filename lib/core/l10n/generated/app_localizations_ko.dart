@@ -584,6 +584,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeHomeWeakChip => '알림 약함';
 
   @override
+  String get decisionFailureTitle => '알림이 동작하지 않아요';
+
+  @override
+  String get decisionFailureChip => '동작 안 함';
+
+  @override
+  String get decisionFailureNotificationBody => '도착 알림이 지금 동작하지 않아요. 눌러서 다시 켜기';
+
+  @override
+  String get decisionFailureRestartButton => '다시 켜기';
+
+  @override
+  String get decisionFailureReportButton => '문제 신고';
+
+  @override
+  String get decisionFailureRestartDone => '다시 켰어요';
+
+  @override
+  String get decisionFailureRestartFailed => '다시 켜지 못했어요';
+
+  @override
   String get placeHomeWeakFixButton => '켜기';
 
   @override

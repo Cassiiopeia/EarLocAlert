@@ -16,6 +16,10 @@ class _StatusBubble extends StatefulWidget {
     required this.isWeak,
     required this.onDismiss,
     this.missingReliability = const [],
+    this.hasDecisionFailure = false,
+    this.shouldOfferProblemReport = false,
+    this.onRestartWatching,
+    this.onReportProblem,
     this.onFixMonitoring,
     this.onFixReliability,
   });
@@ -33,6 +37,16 @@ class _StatusBubble extends StatefulWidget {
 
   /// 아직 켜지지 않은 신뢰성 권한 이름 (이슈 #115)
   final List<String> missingReliability;
+
+  /// 알림 판정이 연속 실패해 동작하지 않는가 (#429)
+  final bool hasDecisionFailure;
+
+  /// 다시 켰는데도 실패가 이어져 "문제 신고"를 보여주는가 (#429)
+  final bool shouldOfferProblemReport;
+
+  /// 감시 다시 켜기 / 문제 신고 (#429)
+  final VoidCallback? onRestartWatching;
+  final VoidCallback? onReportProblem;
 
   /// 고장일 때만 쓴다 — 권한 화면으로 보내는 해결 경로
   final VoidCallback? onFixMonitoring;
@@ -178,6 +192,29 @@ class _StatusBubbleState extends State<_StatusBubble>
                   style: context.appTextStyles.caption,
                 ),
                 const SizedBox(height: AppSpacing.sm),
+                if (widget.hasDecisionFailure) ...[
+                  _StatusBubbleRow(
+                    icon: Icons.error_outline,
+                    color: colors.danger,
+                    title: l10n.decisionFailureTitle,
+                  ),
+                  if (widget.onRestartWatching != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    FilledButton(
+                      onPressed: widget.onRestartWatching,
+                      child: Text(l10n.decisionFailureRestartButton),
+                    ),
+                  ],
+                  if (widget.shouldOfferProblemReport &&
+                      widget.onReportProblem != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    OutlinedButton(
+                      onPressed: widget.onReportProblem,
+                      child: Text(l10n.decisionFailureReportButton),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                ],
                 _StatusBubbleRow(
                   icon: widget.isMonitoring
                       ? Icons.radar_outlined
@@ -259,13 +296,13 @@ class _StatusBubbleRow extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.title,
-    required this.description,
+    this.description,
   });
 
   final IconData icon;
   final Color color;
   final String title;
-  final String description;
+  final String? description;
 
   static const double _badgeDiameter = 40;
 
@@ -293,11 +330,13 @@ class _StatusBubbleRow extends StatelessWidget {
                 title,
                 style: context.appTextStyles.headline.copyWith(color: color),
               ),
-              const SizedBox(height: AppSpacing.xs / 2),
-              Text(
-                context.keepAllText(description),
-                style: context.appTextStyles.caption,
-              ),
+              if (description != null) ...[
+                const SizedBox(height: AppSpacing.xs / 2),
+                Text(
+                  context.keepAllText(description!),
+                  style: context.appTextStyles.caption,
+                ),
+              ],
             ],
           ),
         ),

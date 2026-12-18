@@ -4,11 +4,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/diagnostics/diagnostics.dart';
 import '../features/permission/presentation/permission_controller.dart';
+import 'background/decision_failure_status.dart';
+import 'background/decision_failure_streak_store.dart';
 import 'geofence_providers.dart';
 import 'ios_alert_readiness.dart';
 import 'reliability_gap.dart';
 import '../features/alert/data/alert_providers.dart';
 
+export 'background/decision_failure_status.dart';
 export 'reliability_gap.dart';
 
 part 'home_status_provider.g.dart';
@@ -24,6 +27,7 @@ class HomeStatus {
     required this.canAlertReliably,
     this.missingReliability = const [],
     this.isKnown = true,
+    this.decisionFailure = DecisionFailureStatus.none,
   });
 
   /// 아직 확인하지 못한 상태.
@@ -59,6 +63,9 @@ class HomeStatus {
   /// 약합니다"만 보고는 무엇을 해야 할지 알 수 없다.
   final List<ReliabilityGap> missingReliability;
 
+  /// 알림 판정 연속 실패 상태 (#429). 3회 연속이면 "알림이 동작하지 않아요"
+  final DecisionFailureStatus decisionFailure;
+
   /// 백그라운드 알림이 놓치기 어려운 형태로 전달되는가 (이슈 #74).
   ///
   /// false 면 알림이 오긴 하지만 절전 중 지연되거나, 다른 앱을 보는 중에는
@@ -74,6 +81,7 @@ class HomeStatus {
       other.isMonitoring == isMonitoring &&
       other.isHeadphoneConnected == isHeadphoneConnected &&
       other.canAlertReliably == canAlertReliably &&
+      other.decisionFailure == decisionFailure &&
       listEquals(other.missingReliability, missingReliability);
 
   @override
@@ -82,6 +90,7 @@ class HomeStatus {
     isMonitoring,
     isHeadphoneConnected,
     canAlertReliably,
+    decisionFailure,
     Object.hashAll(missingReliability),
   );
 }
@@ -94,6 +103,9 @@ class HomeStatus {
 /// provider 는 다시 만들어질 수 있으므로 파일 수준에 둔다. 값이 아니라
 /// **기록 여부**를 가리는 용도라 상태로 취급하지 않는다.
 String? _lastLoggedStatus;
+
+// 마지막으로 남긴 "알림 동작 안 함" 표시 여부 (켜짐·꺼짐이 바뀔 때만 기록)
+bool _lastLoggedDecisionFailureWarning = false;
 
 @riverpod
 Future<HomeStatus> homeStatus(Ref ref) async {
@@ -130,6 +142,24 @@ Future<HomeStatus> homeStatus(Ref ref) async {
     headphones = false;
   }
 
+  // 판정 연속 실패 기록 (#429) — 못 읽으면 실패 없음으로 본다 (오경보 방지)
+  var decisionFailure = DecisionFailureStatus.none;
+  try {
+    decisionFailure = await DecisionFailureStreakStore().read();
+  } on Object catch (error) {
+    Diagnostics.log('app', 'home decision failure read failed error=$error');
+  }
+
+  if (decisionFailure.isFailing != _lastLoggedDecisionFailureWarning) {
+    _lastLoggedDecisionFailureWarning = decisionFailure.isFailing;
+    Diagnostics.log(
+      'home',
+      'decision failure warning ${decisionFailure.isFailing ? "on" : "off"} '
+          'streak=${decisionFailure.consecutiveFailureCount} '
+          'restarts=${decisionFailure.restartAttemptCount}',
+    );
+  }
+
   // 권한 조회가 아직 안 끝났으면 경고하지 않는다 — 모르는 상태에서
   // 경고를 띄우면 정상인 사용자에게 없는 문제를 보여준다 (이슈 #74)
   final snapshot = permission.valueOrNull;
@@ -161,6 +191,7 @@ Future<HomeStatus> homeStatus(Ref ref) async {
   final line =
       'home status monitoring=$monitoring headphones=$headphones reliable=$reliable '
       'missing=[${missing.map((gap) => gap.name).join(",")}] '
+      'failureStreak=${decisionFailure.consecutiveFailureCount} '
       '(permission=${permission.isLoading ? "loading" : "ready"})';
   if (line != _lastLoggedStatus) {
     _lastLoggedStatus = line;
@@ -172,5 +203,6 @@ Future<HomeStatus> homeStatus(Ref ref) async {
     isHeadphoneConnected: headphones,
     canAlertReliably: reliable,
     missingReliability: missing,
+    decisionFailure: decisionFailure,
   );
 }

@@ -1,15 +1,13 @@
 import 'dart:typed_data';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../core/diagnostics/diagnostics.dart';
 import '../../core/domain/alert_direction.dart';
-import '../../core/l10n/app_language_store.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/l10n/locale_resolver.dart';
 import '../../core/platform/notification_actions.dart';
 import 'background_alert_port.dart';
+import 'background_strings.dart';
 import 'notification_action_handler.dart';
 import 'pending_alert.dart';
 import 'pending_alert_store.dart';
@@ -91,7 +89,7 @@ class BackgroundAlertNotifier implements BackgroundAlertPort {
   }
 
   Future<void> _post(PendingAlert alert, {required int id}) async {
-    final strings = await _loadStrings();
+    final strings = await loadBackgroundStrings();
 
     final androidDetails = AndroidNotificationDetails(
       _channelId,
@@ -188,7 +186,7 @@ InitializationSettings buildNotificationInitSettings(AppLocalizations strings) {
 
 /// 앱 언어로 초기화 설정을 만든다. 문구를 못 구해도 영어로 만든다 — 던지지 않는다
 Future<InitializationSettings> loadNotificationInitSettings() async =>
-    buildNotificationInitSettings(await _loadStrings());
+    buildNotificationInitSettings(await loadBackgroundStrings());
 
 final _initialized = Expando<Future<void>>('notifications initialized');
 
@@ -229,30 +227,6 @@ Future<void> ensureNotificationsInitialized(
 /// `ios/Runner/silent_haptic.caf` 로 번들에 들어 있다. 이름을 바꾸면
 /// Xcode 프로젝트의 리소스 항목도 함께 바꿔야 한다.
 const iosSilentHapticSound = 'silent_haptic.caf';
-
-/// 알림 문구의 언어를 구한다 (이슈 #163).
-///
-/// 백그라운드 isolate 는 `BuildContext` 가 없고 저장소 캐시도 앱과 따로라,
-/// 저장된 언어를 **다시 읽어** 최신 값을 본다. **문구를 못 구해도 알림은
-/// 반드시 나가야 하므로** 어떤 실패든 삼키고 영어로 떨어진다.
-Future<AppLocalizations> _loadStrings() async {
-  try {
-    final language = await const AppLanguageStore().readFresh();
-    final locale = resolveAppLocale(
-      language,
-      PlatformDispatcher.instance.locales,
-    );
-    Diagnostics.log(
-      'notify',
-      'notification language preference=${language.storageValue} '
-          'resolved=${locale.languageCode}',
-    );
-    return AppStrings.forLocale(locale);
-  } on Object catch (error) {
-    Diagnostics.log('notify', 'notification language lookup failed $error');
-    return AppStrings.forLocale(fallbackAppLocale);
-  }
-}
 
 /// 대기(0.5초)·진동(1초) 반복 — 놓치기 어렵게 길게 가져간다.
 /// Int64List 는 flutter_local_notifications 가 요구하는 타입이다.

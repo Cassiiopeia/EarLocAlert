@@ -24,8 +24,23 @@ class MainActivity : FlutterActivity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
+    /** 알림에서 앱을 열 때 실려 온 동작 (한 번 읽으면 비움) (#429) */
+    private var pendingLaunchAction: String? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        captureLaunchAction(intent)
+    }
+
+    private fun captureLaunchAction(intent: Intent?) {
+        val action = intent?.getStringExtra(AlertWatchService.EXTRA_LAUNCH_ACTION) ?: return
+        pendingLaunchAction = action
+        DiagnosticLog.write(this, "app", "launch action received action=$action")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        captureLaunchAction(intent)
 
         // 잠금화면 위에 뜨고 화면을 깨운다 (이슈 #74).
         //
@@ -182,6 +197,11 @@ class MainActivity : FlutterActivity() {
                 "stopAlert" -> {
                     sendToWatchService(AlertWatchService.ACTION_STOP_ALERT)
                     result.success(null)
+                }
+                // 알림에서 열렸다면 그 동작을 한 번만 돌려준다 (#429)
+                "consumeLaunchAction" -> {
+                    result.success(pendingLaunchAction)
+                    pendingLaunchAction = null
                 }
                 // 앱이 죽었다 살아났을 때 정리 여부를 판단한다 (이슈 #130)
                 "isAlerting" -> result.success(AlertWatchService.alertingNow)
