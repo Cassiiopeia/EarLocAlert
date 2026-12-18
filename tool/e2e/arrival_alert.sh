@@ -92,11 +92,13 @@ send_screen_off() {
 }
 
 # 화면의 "알림 끄기" 요소를 찾아 누름 (요소 기준, 좌표 하드코딩 없음)
+# 플러터 접근성 트리는 첫 덤프 뒤에야 켜지는 경우가 있어 최대 6번 다시 읽음
 dismiss_alert() {
   adb_device shell input keyevent KEYCODE_WAKEUP
-  adb_device shell uiautomator dump /sdcard/e2e_window.xml >/dev/null 2>&1
-  local center
-  center=$(adb_device shell cat /sdcard/e2e_window.xml | python3 -c '
+  local attempt center=""
+  for attempt in 1 2 3 4 5 6; do
+    adb_device shell uiautomator dump /sdcard/e2e_window.xml >/dev/null 2>&1
+    center=$(adb_device shell cat /sdcard/e2e_window.xml | python3 -c '
 import re, sys
 xml = sys.stdin.read()
 match = re.search(r"(?:content-desc|text)=\"(?:Dismiss|알림 끄기)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", xml)
@@ -104,8 +106,15 @@ if match:
     left, top, right, bottom = map(int, match.groups())
     print((left + right) // 2, (top + bottom) // 2)
 ')
+    [ -n "$center" ] && break
+    sleep 3
+  done
   if [ -z "$center" ]; then
     echo "[e2e] dismiss button not found"
+    # 실패 화면을 리포트에 남김 (마지막 덤프와 스크린샷)
+    mkdir -p "$REPORT_DIR"
+    adb_device pull /sdcard/e2e_window.xml "$REPORT_DIR/dismiss_failed_$(date +%H%M%S).xml" >/dev/null 2>&1 || true
+    adb_device exec-out screencap -p > "$REPORT_DIR/dismiss_failed_$(date +%H%M%S).png" 2>/dev/null || true
     return 1
   fi
   # shellcheck disable=SC2086
@@ -281,13 +290,15 @@ installed_version() {
 # 장소 등록 화면 조작 (Maestro): 최대 3회 시도, 실패하면 agent 가 직접 등록
 # 시도마다 기기 상태를 확인 (CI 에뮬레이터가 부팅 직후 system_server 를 잃은 적이 있음)
 register_place() {
+  REGISTER_PLACE_CALL_COUNT=$((${REGISTER_PLACE_CALL_COUNT:-0} + 1))
+  local call_number="$REGISTER_PLACE_CALL_COUNT"
   # 실패 원인 추적용: Maestro 출력·실패 화면을 리포트 폴더에 남김 (CI 아티팩트로 올라감)
   mkdir -p "$REPORT_DIR/maestro"
   local attempt
   for attempt in 1 2 3; do
     wait_device_ready
-    if maestro --device "$DEVICE" test --debug-output "$REPORT_DIR/maestro/attempt_$attempt" \
-      "$ROOT_DIR/tool/e2e/flows/add_place.yaml" >"$REPORT_DIR/maestro/add_place_$attempt.log" 2>&1; then
+    if maestro --device "$DEVICE" test --debug-output "$REPORT_DIR/maestro/call${call_number}_attempt_$attempt" \
+      "$ROOT_DIR/tool/e2e/flows/add_place.yaml" >"$REPORT_DIR/maestro/call${call_number}_attempt_$attempt.log" 2>&1; then
       return 0
     fi
     echo "[e2e] add_place attempt $attempt failed"
