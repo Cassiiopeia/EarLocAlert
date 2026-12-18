@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../domain/alert_schedule.dart';
+import '../domain/alert_schedule_json.dart';
 
 /// [AlertSchedule] 목록 ↔ JSON 문자열 (이슈 #81)
 ///
@@ -24,13 +25,7 @@ class AlertScheduleListConverter
     // "항상 알림"으로 떨어지는 것이라 안전한 쪽이다 — 조용히 안 울리는
     // 것보다 낫다.
     try {
-      final decoded = jsonDecode(fromDb);
-      if (decoded is! List) return const [];
-      return decoded
-          .whereType<Map<String, dynamic>>()
-          .map(_scheduleFromJson)
-          .whereType<AlertSchedule>()
-          .toList(growable: false);
+      return AlertScheduleJson.listFromJson(jsonDecode(fromDb));
     } on FormatException {
       return const [];
     }
@@ -38,29 +33,8 @@ class AlertScheduleListConverter
 
   @override
   String toSql(List<AlertSchedule> value) {
-    return jsonEncode(value.map(_scheduleToJson).toList(growable: false));
-  }
-
-  static AlertSchedule? _scheduleFromJson(Map<String, dynamic> json) {
-    final days = json['days'];
-    final start = json['start'];
-    final end = json['end'];
-    if (days is! List || start is! int || end is! int) return null;
-    return AlertSchedule(
-      daysOfWeek: days.whereType<int>().toSet(),
-      startMinuteOfDay: start,
-      endMinuteOfDay: end,
+    return jsonEncode(
+      value.map(AlertScheduleJson.toJson).toList(growable: false),
     );
-  }
-
-  static Map<String, dynamic> _scheduleToJson(AlertSchedule schedule) {
-    // 요일은 정렬해서 저장한다 — Set 의 순회 순서에 따라 같은 값이 다른
-    // 문자열로 저장되면 diff·테스트가 불안정해진다
-    final days = schedule.daysOfWeek.toList()..sort();
-    return {
-      'days': days,
-      'start': schedule.startMinuteOfDay,
-      'end': schedule.endMinuteOfDay,
-    };
   }
 }

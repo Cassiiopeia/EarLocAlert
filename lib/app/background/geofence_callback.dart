@@ -11,6 +11,7 @@ import '../../features/geofence/domain/geofence_evaluator.dart';
 import '../../features/geofence/domain/geofence_event.dart';
 import '../../features/places/data/drift_place_repository.dart';
 import 'background_alert_notifier.dart';
+import 'decision_repositories.dart';
 import 'geofence_background_processor.dart';
 import 'pending_alert_store.dart';
 import 'region_event_relay.dart';
@@ -99,8 +100,13 @@ abstract final class _LocalContext {
     final plugin = FlutterLocalNotificationsPlugin();
     await ensureNotificationsInitialized(plugin);
     final created = GeofenceBackgroundProcessor(
-      places: DriftPlaceRepository(db),
-      states: DriftGeofenceStateRepository(db),
+      // 판정은 DB 가 아니라 알람 스냅샷·상태 파일을 읽는다 (#430)
+      places: buildDecisionPlaceRepository(
+        loadFromDatabase: DriftPlaceRepository(db).findAll,
+      ),
+      states: buildDecisionStateRepository(
+        legacyStates: DriftGeofenceStateRepository(db),
+      ),
       events: DriftGeofenceEventRepository(db),
       evaluator: const GeofenceEvaluator(),
       alertPort: BackgroundAlertNotifier(
