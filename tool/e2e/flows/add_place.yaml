@@ -1,4 +1,5 @@
-# e2e 장소 1곳 등록 (#345): 이름 > 좌표 직접 입력 > 등록
+# e2e 장소 1곳 등록 (#345): 온보딩 > 이름 > 좌표 직접 입력 > 등록
+# 영어·한국어 기기 둘 다 (문구는 정규식 OR)
 # 화면이 바뀌면 깨질 수 있다 > 깨지면 agent 가 화면을 보고 고치거나 직접 등록한다
 # 좌표는 tool/e2e/arrival_alert.sh 의 PLACE_LAT·PLACE_LNG 와 같아야 한다
 appId: kr.suhsaechan.ear_loc_alert
@@ -8,19 +9,74 @@ env:
   PLACE_LNG: "126.9780"
 ---
 - launchApp
-- tapOn: "Add place"
-# 이름 칸 (접근성 이름이 없어 위치로 누름)
-- tapOn:
-    point: "50%,14%"
+# 앱은 매번 온보딩에서 시작 (권한은 미리 허용해 둠): 다음 > 준비 완료 > 첫 장소 정하기
+- extendedWaitUntil:
+    visible: "Next|다음|Pick your first stop|첫 장소 정하기|Skip|건너뛰기|Add place|장소 추가|장소 등록"
+    # 부팅 직후 CI 에뮬레이터는 디버그 앱 첫 화면이 60초를 넘긴 적이 있다
+    timeout: 150000
+- runFlow:
+    when:
+      visible: "Next|다음"
+    commands:
+      - tapOn: "Next|다음"
+- extendedWaitUntil:
+    visible: "Pick your first stop|첫 장소 정하기|Skip|건너뛰기|Add place|장소 추가|장소 등록"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Pick your first stop|첫 장소 정하기"
+    commands:
+      - tapOn: "Pick your first stop|첫 장소 정하기"
+# 첫 실행 안내(코치마크)와 디버그 광고 검증 창이 화면을 가리면 닫는다
+- runFlow:
+    when:
+      visible: "Dismiss"
+    commands:
+      - tapOn: "Dismiss"
+- runFlow:
+    when:
+      visible: "Skip|건너뛰기"
+    commands:
+      - tapOn: "Skip|건너뛰기"
+# 등록 폼이 아직 아니면 (홈) 장소 추가 버튼
+- runFlow:
+    when:
+      notVisible: "(?s).*(Alert radius|알림 반경).*"
+    commands:
+      - tapOn: "Add place|장소 추가|장소 등록"
+- extendedWaitUntil:
+    visible: "(?s).*(Alert radius|알림 반경).*"
+    timeout: 15000
+# 폼 위에도 디버그 광고 검증 창이 뜰 수 있다
+- runFlow:
+    when:
+      visible: "Dismiss"
+    commands:
+      - tapOn: "Dismiss"
+# 이름 > 좌표 직접 입력(접힘 열기) > 위도·경도
+- tapOn: "Name|이름"
 - inputText: "${PLACE_NAME}"
-- tapOn: "Enter coordinates"
+- pressKey: Enter
+# 좌표 입력줄은 위치 묶음의 맨 아래 줄 (묶음이 한 접근성 항목이라 항목 안의 위치로 누름)
 - tapOn:
-    point: "27%,41%"
+    text: "(?s).*(Enter coordinates|좌표 직접 입력).*"
+    point: "50%,92%"
+- tapOn: "Latitude|위도"
 - inputText: "${PLACE_LAT}"
-- tapOn:
-    point: "72%,41%"
+- pressKey: Enter
+- tapOn: "Longitude|경도"
+- waitForAnimationToEnd:
+    timeout: 1500
 - inputText: "${PLACE_LNG}"
-- hideKeyboard
-- tapOn: "Add"
+- pressKey: Enter
+# 새 광고가 뜨면 검증 창이 다시 버튼을 가린다
+- runFlow:
+    when:
+      visible: "Dismiss"
+    commands:
+      - tapOn: "Dismiss"
+- tapOn: "Add|등록"
 # 등록되면 폼이 닫힌다 (홈 지도는 장소 이름을 접근성 텍스트로 드러내지 않음)
-- assertNotVisible: "Enter coordinates"
+- extendedWaitUntil:
+    notVisible: "(?s).*(Alert radius|알림 반경).*"
+    timeout: 15000
