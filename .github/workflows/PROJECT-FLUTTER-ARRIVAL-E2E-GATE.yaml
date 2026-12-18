@@ -69,11 +69,16 @@ jobs:
         if: steps.bypass.outputs.skip != 'true'
         id: previous
         run: |
-          # 이 커밋을 가리키는 태그는 현재 버전 — 그 앞의 가장 높은 v* 태그가 이전 출시
+          # 이 커밋을 가리키는 태그는 현재 버전 — 이 커밋에서 도달 가능한 태그 중 그 앞의 가장 높은 v* 가 이전 출시
+          # (도달 불가 태그 제외: 옛 템플릿 태그 v2.1.3 은 Flutter 프로젝트가 없다)
           CURRENT_TAGS=$(git tag --points-at HEAD)
-          PREVIOUS_TAG=$(git tag --list 'v*' --sort=-v:refname | grep -vxF -f <(echo "$CURRENT_TAGS"; echo __none__) | head -1)
+          PREVIOUS_TAG=$(git tag --list 'v*' --merged HEAD --sort=-v:refname | grep -vxF -f <(echo "$CURRENT_TAGS"; echo __none__) | head -1)
           if [ -z "$PREVIOUS_TAG" ]; then
             echo "::error::no previous release tag found"; exit 1
+          fi
+          # 이전 출시가 앱 프로젝트인지 확인
+          if ! git cat-file -e "$PREVIOUS_TAG:pubspec.yaml" 2>/dev/null; then
+            echo "::error::previous release tag $PREVIOUS_TAG has no pubspec.yaml"; exit 1
           fi
           echo "tag=$PREVIOUS_TAG" >> "$GITHUB_OUTPUT"
           echo "previous release tag: $PREVIOUS_TAG"
