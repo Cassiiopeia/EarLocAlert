@@ -601,6 +601,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeHomeWeakChip => 'Weak alerts';
 
   @override
+  String get decisionFailureTitle => 'Alerts aren\'t working';
+
+  @override
+  String get decisionFailureChip => 'Not working';
+
+  @override
+  String get decisionFailureNotificationBody =>
+      'Arrival alerts aren\'t working right now. Tap to turn them back on';
+
+  @override
+  String get decisionFailureRestartButton => 'Turn back on';
+
+  @override
+  String get decisionFailureReportButton => 'Report a problem';
+
+  @override
+  String get decisionFailureRestartDone => 'Turned back on';
+
+  @override
+  String get decisionFailureRestartFailed => 'Couldn\'t turn back on';
+
+  @override
   String get placeHomeWeakFixButton => 'Turn on';
 
   @override

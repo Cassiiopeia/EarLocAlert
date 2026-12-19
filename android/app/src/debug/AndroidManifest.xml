@@ -10,5 +10,13 @@
         <receiver
             android:name=".E2eDatabaseLockReceiver"
             android:exported="true" />
+        <!-- e2e 모의 위치 주입 (#425): 실기기에서 geo fix 대신. 디버그 빌드에만 합쳐진다 -->
+        <receiver
+            android:name=".E2eMockLocationReceiver"
+            android:exported="true" />
+        <!-- 디버그 테스트 광고의 "AdMob native ad validator" 말풍선 끔: 알림 화면 끄기 버튼을 덮어 e2e 탭이 광고로 샌다 (#428) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.NATIVE_AD_DEBUGGER_ENABLED"
+            android:value="false" />
     </application>
 </manifest>

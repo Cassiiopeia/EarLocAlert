@@ -69,3 +69,73 @@ class _WeakAlertCapsule extends StatelessWidget {
     );
   }
 }
+
+/// 알림 판정이 연속 실패했을 때 상태 알약 오른쪽에 붙는 빨간 캡슐 (#429)
+///
+/// 경고(금색)가 아니라 고장이라 위험색을 쓴다. 알약 전체가 탭 영역이고,
+/// 다시 켜기 버튼은 상태 카드에 있다. 글자가 다 안 들어가면 아이콘만 둔다.
+class _DecisionFailureCapsule extends StatelessWidget {
+  const _DecisionFailureCapsule();
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.appColors.danger;
+    final label = context.l10n.decisionFailureChip;
+    final labelStyle = context.appTextStyles.caption.copyWith(
+      color: accent,
+      fontWeight: FontWeight.w700,
+    );
+    const horizontalPadding = AppSpacing.xs;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final labelPainter = TextPainter(
+          text: TextSpan(text: label, style: labelStyle),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        const iconOnlyWidth = horizontalPadding * 2 + AppIconSize.control;
+        const iconWithChevronWidth = iconOnlyWidth + AppIconSize.control;
+        const labelGap = AppSpacing.xs / 2;
+        // 폭이 모자라면 글자 > 화살표 순서로 뺀다 (좁은 폰에서 4px 넘침 방지)
+        final isLabelVisible =
+            iconWithChevronWidth + labelGap + labelPainter.width <=
+            constraints.maxWidth;
+        final isChevronVisible = iconWithChevronWidth <= constraints.maxWidth;
+        labelPainter.dispose();
+
+        return Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: AppSpacing.xs / 2,
+          ),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: AppIconSize.control,
+                color: accent,
+              ),
+              if (isLabelVisible) ...[
+                const SizedBox(width: AppSpacing.xs / 2),
+                Text(label, maxLines: 1, style: labelStyle),
+              ],
+              if (isChevronVisible)
+                Icon(
+                  Icons.chevron_right_outlined,
+                  size: AppIconSize.control,
+                  color: accent,
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

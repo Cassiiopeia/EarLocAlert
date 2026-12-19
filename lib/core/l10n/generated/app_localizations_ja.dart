@@ -584,6 +584,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeHomeWeakChip => '通知が弱い';
 
   @override
+  String get decisionFailureTitle => '通知が動作していません';
+
+  @override
+  String get decisionFailureChip => '動作停止';
+
+  @override
+  String get decisionFailureNotificationBody => '到着通知がいま動作していません。タップして再開';
+
+  @override
+  String get decisionFailureRestartButton => '再開する';
+
+  @override
+  String get decisionFailureReportButton => '問題を報告';
+
+  @override
+  String get decisionFailureRestartDone => '再開しました';
+
+  @override
+  String get decisionFailureRestartFailed => '再開できませんでした';
+
+  @override
   String get placeHomeWeakFixButton => 'オンにする';
 
   @override

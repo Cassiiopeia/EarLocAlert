@@ -116,6 +116,14 @@ class AlertWatchService : Service() {
         private const val WATCH_CHANNEL_ID = "ear_loc_alert_watch"
         private const val WATCH_NOTIFICATION_ID = 3001
 
+        // 판정 연속 실패 안내 알림 (#429): 감시 채널(무음)에 올림
+        private const val DECISION_FAILURE_NOTIFICATION_ID = 3002
+        private const val REQUEST_CODE_RESTART_WATCH = 2
+
+        // 알림을 눌러 앱을 열 때 "다시 켜기"를 바로 실행하라는 표시 (MainActivity 가 읽음)
+        const val EXTRA_LAUNCH_ACTION = "launch_action"
+        const val LAUNCH_ACTION_RESTART_WATCH = "restart_watch"
+
         /**
          * 도착·출발 알림 채널 (이슈 #102)
          *
@@ -302,6 +310,9 @@ class AlertWatchService : Service() {
         // **재부팅 후 앱을 켜지 않아도 감시가 되살아나는 지점이다** — OS 는
         // 재부팅 시 지오펜스를 잃고, 예전에는 앱이 켜져야만 다시 등록됐다.
         engine.onSyncRequested = { fences -> applyGeofences(fences) }
+        engine.onDecisionFailureNotification = { title, body ->
+            postDecisionFailureNotification(title, body)
+        }
 
         // 엔진을 먼저 띄운다 — 이벤트가 오기 전에 준비되어야 한다.
         // 부팅 중 도착한 요청은 WatchEngine 이 큐에 담았다가 흘려보낸다.
@@ -476,6 +487,34 @@ class AlertWatchService : Service() {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+    }
+
+    /** 판정 연속 실패 안내: 무음 알림 1건, 누르면 앱이 열리며 감시를 다시 켠다 (#429) */
+    private fun postDecisionFailureNotification(title: String, body: String) {
+        val notificationManager = getSystemService(NotificationManager::class.java) ?: return
+        val intent = launchIntent()?.putExtra(EXTRA_LAUNCH_ACTION, LAUNCH_ACTION_RESTART_WATCH)
+        val contentIntent = intent?.let {
+            PendingIntent.getActivity(
+                this,
+                REQUEST_CODE_RESTART_WATCH,
+                it,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+        val notification = Notification.Builder(this, WATCH_CHANNEL_ID)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setSmallIcon(applicationInfo.icon)
+            .setAutoCancel(true)
+            .setContentIntent(contentIntent)
+            .build()
+        try {
+            notificationManager.notify(DECISION_FAILURE_NOTIFICATION_ID, notification)
+            DiagnosticLog.write(this, "notify", "decision failure notification posted")
+        } catch (error: SecurityException) {
+            // 알림 권한이 없으면 OS 가 막는다 — 홈 화면 표시가 대신한다
+            DiagnosticLog.write(this, "notify", "decision failure notification blocked error=$error")
+        }
     }
 
     private fun launchPendingIntent(): PendingIntent? {

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# 도착 알림 e2e (Android 에뮬레이터, #345): 환경 조작 + 로그 판정
+# 도착 알림 e2e (Android 에뮬레이터·실기기, #345 #428): 환경 조작 + 로그 판정
 #
 # 사용:
 #   tool/e2e/arrival_alert.sh prepare <debug apk>   설치 > 권한 > 대기 위치(장소 밖)
-#   tool/e2e/arrival_alert.sh run <시나리오>          screen_off | process_killed | db_locked
-#   tool/e2e/arrival_alert.sh all                    필수 시나리오 3개를 순서대로
+#   tool/e2e/arrival_alert.sh run <시나리오>          screen_off | process_killed | db_locked | force_stopped | app_updated | fresh_install
+#   tool/e2e/arrival_alert.sh all                    설치된 앱으로 시나리오 4개 (업데이트·새 설치 제외)
+#   tool/e2e/arrival_alert.sh release <이전 출시 apk> <새 apk>   출시 전 필수 게이트: 전부 + 결과 표식
 #
 # 장소 등록은 화면 조작이라 고정하지 않는다 > flows/add_place.yaml 을 Maestro 로 돌리거나 agent 가 직접 등록
 # 결과: 표준 출력 + build/e2e/arrival_alert_{UTC}.md (실패 시 종료 코드 1)
@@ -56,7 +57,34 @@ set_position_step() {
   local step="$1"
   local latitude
   latitude=$(python3 -c "print(round($PLACE_LAT + $STEP_LAT_DEGREES * $step, 6))")
-  adb_device emu geo fix "$PLACE_LNG" "$latitude" >/dev/null
+  if [[ "$DEVICE" == emulator-* ]]; then
+    adb_device emu geo fix "$PLACE_LNG" "$latitude" >/dev/null
+  else
+    # 실기기: 디버그 전용 모의 위치 수신기 (#428, prepare 에서 mock_location 허용)
+    adb_device shell am broadcast -n "$PACKAGE/.E2eMockLocationReceiver" \
+      --es lat "$latitude" --es lng "$PLACE_LNG" >/dev/null
+  fi
+}
+
+# 실기기: 앱 프로세스가 죽으면 모의 위치가 풀려 진짜 위치가 판정 기준이 된다
+# 위치 튐 규칙(시속 300km 초과)이 진짜 위치와 모의 좌표의 거리 때문에 한동안 새 좌표를 무시함
+# > 대기 위치를 다시 주입하고, 엔진이 그 좌표를 받아들일 때까지 기다림 (최대 600초, Galaxy 에서 약 320초, 에뮬레이터는 해당 없음)
+settle_mock_position() {
+  [[ "$DEVICE" == emulator-* ]] && return 0
+  local since waiting_latitude waited=0
+  since=$(device_now)
+  waiting_latitude=$(python3 -c "print(round($PLACE_LAT + $STEP_LAT_DEGREES * $STEP_COUNT, 6))")
+  while [ "$waited" -lt 600 ]; do
+    set_position_step "$STEP_COUNT"
+    sleep 10; waited=$((waited + 10))
+    # 받아들여진 결정만 인정 (무시된 결정은 "-> ignored")
+    if read_log_since diagnostic.bg.log "$since" | grep -F "lat=$waiting_latitude" | grep -q "no_alert (inspected"; then
+      echo "[e2e] mock position accepted after ${waited}s"
+      return 0
+    fi
+  done
+  echo "[e2e] mock position was not accepted within 600s"
+  return 1
 }
 
 # 대기 위치 > 장소 중심 (stop_before 걸음에서 멈춤: DB 잠금 주입용)
@@ -85,20 +113,31 @@ send_screen_off() {
 }
 
 # 화면의 "알림 끄기" 요소를 찾아 누름 (요소 기준, 좌표 하드코딩 없음)
+# 플러터 접근성 트리는 첫 덤프 뒤에야 켜지는 경우가 있어 최대 6번 다시 읽음
 dismiss_alert() {
   adb_device shell input keyevent KEYCODE_WAKEUP
-  adb_device shell uiautomator dump /sdcard/e2e_window.xml >/dev/null 2>&1
-  local center
-  center=$(adb_device shell cat /sdcard/e2e_window.xml | python3 -c '
+  local attempt center=""
+  for attempt in 1 2 3 4 5 6; do
+    adb_device shell uiautomator dump /sdcard/e2e_window.xml >/dev/null 2>&1
+    # 영어 기기의 끄기 버튼 이름("Dismiss")이 디버그 광고 검증 창의 "Dismiss" 와 같다 > 가장 넓은 버튼을 고름
+    center=$(adb_device shell cat /sdcard/e2e_window.xml | python3 -c '
 import re, sys
 xml = sys.stdin.read()
-match = re.search(r"(?:content-desc|text)=\"(?:Dismiss|알림 끄기)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", xml)
-if match:
-    left, top, right, bottom = map(int, match.groups())
+pattern = r"(?:content-desc|text)=\"(?:Dismiss|알림 끄기)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\""
+buttons = [tuple(map(int, m.groups())) for m in re.finditer(pattern, xml)]
+if buttons:
+    left, top, right, bottom = max(buttons, key=lambda box: box[2] - box[0])
     print((left + right) // 2, (top + bottom) // 2)
 ')
+    [ -n "$center" ] && break
+    sleep 3
+  done
   if [ -z "$center" ]; then
     echo "[e2e] dismiss button not found"
+    # 실패 화면을 리포트에 남김 (마지막 덤프와 스크린샷)
+    mkdir -p "$REPORT_DIR"
+    adb_device pull /sdcard/e2e_window.xml "$REPORT_DIR/dismiss_failed_$(date +%H%M%S).xml" >/dev/null 2>&1 || true
+    adb_device exec-out screencap -p > "$REPORT_DIR/dismiss_failed_$(date +%H%M%S).png" 2>/dev/null || true
     return 1
   fi
   # shellcheck disable=SC2086
@@ -172,6 +211,7 @@ run_process_killed() {
     record_result process_killed "process kill" FAIL "app process not running"
   fi
   sleep 15
+  settle_mock_position
   walk_in
   assert_alert_fired process_killed "$since"
   reset_after_scenario process_killed "$since"
@@ -202,6 +242,174 @@ run_db_locked() {
   reset_after_scenario db_locked "$since"
 }
 
+# 강제 중지 > 앱 다시 열기 > 진입 (#428)
+# 강제 중지 중에는 OS 가 지오펜스·브로드캐스트를 끊어 어떤 앱도 못 울림 > 다시 연 뒤 복구를 본다
+run_force_stopped() {
+  local since; since=$(device_now)
+  adb_device shell am force-stop "$PACKAGE"
+  record_result force_stopped "force stop" INFO "OS blocks alerts until the app is opened again"
+  adb_device shell am start -n "$PACKAGE/.MainActivity" >/dev/null
+  if wait_for_log diagnostic.app.log "geofence sync done registered=[1-9]" "$since" 30; then
+    record_result force_stopped "reopen resync" PASS "geofences registered again"
+  else
+    record_result force_stopped "reopen resync" FAIL "no geofence sync after reopen"
+  fi
+  send_screen_off
+  walk_in
+  assert_alert_fired force_stopped "$since"
+  reset_after_scenario force_stopped "$since"
+}
+
+# 이전 출시 위에 새 빌드 덮어쓰기 > 앱 안 열고 진입 (#425 사고 재현 경로)
+# 전제: 이전 출시 빌드에 장소가 등록돼 있고 대기 위치(밖)에 있음
+run_app_updated() {
+  local new_apk="${E2E_NEW_APK:?E2E_NEW_APK (new debug apk) required}"
+  local since; since=$(device_now)
+  send_screen_off
+  local version_before version_after
+  version_before=$(installed_version)
+  if adb_device install -r "$new_apk" >/dev/null; then
+    version_after=$(installed_version)
+    record_result app_updated "update install" PASS "$version_before -> $version_after (app not opened)"
+  else
+    record_result app_updated "update install" FAIL "install -r failed"
+    return
+  fi
+  if wait_for_log diagnostic.log "recovery started reason=package_replaced" "$since" 30; then
+    record_result app_updated "watch restarted" PASS "package_replaced recovery"
+  else
+    record_result app_updated "watch restarted" FAIL "no package_replaced recovery"
+  fi
+  sleep 10
+  settle_mock_position
+  walk_in
+  assert_alert_fired app_updated "$since"
+  assert_no_database_failure app_updated "$since"
+  reset_after_scenario app_updated "$since"
+}
+
+# 지우고 새로 설치 > 장소 등록 > 진입
+run_fresh_install() {
+  local new_apk="${E2E_NEW_APK:?E2E_NEW_APK (new debug apk) required}"
+  adb_device uninstall "$PACKAGE" >/dev/null 2>&1
+  prepare_device "$new_apk"
+  local since; since=$(device_now)
+  if register_place; then
+    record_result fresh_install "place registered" PASS "flows/add_place.yaml"
+  else
+    record_result fresh_install "place registered" FAIL "add_place flow failed (register by hand and rerun)"
+    return
+  fi
+  sleep 20
+  send_screen_off
+  settle_mock_position
+  walk_in
+  assert_alert_fired fresh_install "$since"
+  assert_no_database_failure fresh_install "$since"
+  reset_after_scenario fresh_install "$since"
+}
+
+installed_version() {
+  adb_device shell dumpsys package "$PACKAGE" | grep -m1 versionName | tr -d ' \r' | sed 's/versionName=//'
+}
+
+# 장소 등록 화면 조작 (Maestro): 최대 3회 시도, 실패하면 agent 가 직접 등록
+# 시도마다 기기 상태를 확인 (CI 에뮬레이터가 부팅 직후 system_server 를 잃은 적이 있음)
+register_place() {
+  REGISTER_PLACE_CALL_COUNT=$((${REGISTER_PLACE_CALL_COUNT:-0} + 1))
+  local call_number="$REGISTER_PLACE_CALL_COUNT"
+  # 실패 원인 추적용: Maestro 출력·실패 화면을 리포트 폴더에 남김 (CI 아티팩트로 올라감)
+  mkdir -p "$REPORT_DIR/maestro"
+  local attempt
+  for attempt in 1 2 3; do
+    wait_device_ready
+    if maestro --device "$DEVICE" test --debug-output "$REPORT_DIR/maestro/call${call_number}_attempt_$attempt" \
+      "$ROOT_DIR/tool/e2e/flows/add_place.yaml" >"$REPORT_DIR/maestro/call${call_number}_attempt_$attempt.log" 2>&1; then
+      return 0
+    fi
+    echo "[e2e] add_place attempt $attempt failed"
+    adb_device exec-out screencap -p > "$REPORT_DIR/maestro/call${call_number}_attempt_${attempt}_screen.png" 2>/dev/null || true
+    adb_device logcat -d -t 400 2>/dev/null | grep -E "flutter|ear_loc_alert|AndroidRuntime|FATAL|ANR in|Displayed|Activity" \
+      > "$REPORT_DIR/maestro/call${call_number}_attempt_${attempt}_logcat.txt" || true
+  done
+  return 1
+}
+
+# 앱 예열: 한 번 띄워 첫 화면까지 기다린 뒤 종료 (부팅 직후 첫 실행의 느림을 미리 치름)
+warm_up_app() {
+  adb_device shell am start -W -n "$PACKAGE/.MainActivity" 2>&1 | grep -E "TotalTime|WaitTime|Status" || true
+  sleep 30
+  adb_device shell am force-stop "$PACKAGE"
+}
+
+# 실기기: 화면이 꺼져 있으면 화면 조작(Maestro)이 막힘 > 켜고 충전 중에는 유지 (에뮬레이터는 해당 없음)
+keep_screen_awake() {
+  [[ "$DEVICE" == emulator-* ]] && return 0
+  # 처음 한 번만 원래 값을 기억 (0 끔, 1 AC, 2 USB, 3 AC+USB ...)
+  if [ -z "${ORIGINAL_STAY_ON_VALUE:-}" ]; then
+    ORIGINAL_STAY_ON_VALUE=$(adb_device shell settings get global stay_on_while_plugged_in | tr -d '\r')
+  fi
+  adb_device shell svc power stayon usb
+  adb_device shell input keyevent KEYCODE_WAKEUP
+  adb_device shell wm dismiss-keyguard
+  sleep 2
+}
+
+# 종료 때 실기기의 화면 유지 설정을 원래대로
+restore_screen_setting() {
+  [[ "$DEVICE" == emulator-* ]] && return 0
+  [ -n "${ORIGINAL_STAY_ON_VALUE:-}" ] || return 0
+  adb_device shell settings put global stay_on_while_plugged_in "$ORIGINAL_STAY_ON_VALUE" >/dev/null 2>&1 || true
+}
+
+# 기기 준비 대기: 입력·패키지 서비스가 응답할 때까지 (최대 120초) + 안정화 5초
+wait_device_ready() {
+  local waited=0
+  while [ "$waited" -lt 120 ]; do
+    if adb_device shell service check input 2>/dev/null | grep -q "found" \
+      && adb_device shell pm path android >/dev/null 2>&1; then
+      keep_screen_awake
+      sleep 5
+      return 0
+    fi
+    sleep 3; waited=$((waited + 3))
+  done
+  echo "[e2e] device services did not come back within 120s"
+  return 1
+}
+
+# 실패 분석용 기기 로그 (CI 아티팩트): 크래시·ANR·메모리 부족 줄과 마지막 구간
+dump_device_diagnostics() {
+  [ -n "${DEVICE:-}" ] || return 0
+  restore_screen_setting
+  mkdir -p "$REPORT_DIR"
+  adb_device logcat -d -t 6000 2>/dev/null > "$REPORT_DIR/logcat_tail.txt" || true
+  grep -E "FATAL EXCEPTION|ANR in|Watchdog|lowmemorykiller|has died|am_crash|am_anr|system_server" \
+    "$REPORT_DIR/logcat_tail.txt" 2>/dev/null | tail -60 > "$REPORT_DIR/logcat_errors.txt" || true
+}
+
+# 판정 실패·DB 잠김 고착이 없어야 함 (#425)
+assert_no_database_failure() {
+  local scenario="$1" since="$2"
+  local failure_count
+  failure_count=$(read_log_since diagnostic.bg.log "$since" | grep -cE "decision failed|database is locked")
+  if [ "$failure_count" -eq 0 ]; then
+    record_result "$scenario" "no decision failure" PASS "0 failures"
+  else
+    record_result "$scenario" "no decision failure" FAIL "failures=$failure_count"
+  fi
+}
+
+# 첫 실행 안내(코치마크)를 본 것으로 표시: 안내가 등록 버튼을 가리면 화면 조작이 막힌다 (디버그 빌드 run-as)
+seed_first_run_flags() {
+  adb_device shell "run-as $PACKAGE sh -c 'mkdir -p shared_prefs && cat > shared_prefs/FlutterSharedPreferences.xml'" <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="flutter.home_coach_mark.has_seen" value="true" />
+</map>
+XML
+}
+
 # 설치 > 권한 6종 > 절전 예외 > 대기 위치
 prepare_device() {
   local apk_path="$1"
@@ -217,8 +425,15 @@ prepare_device() {
   done
   adb_device shell appops set "$PACKAGE" SYSTEM_ALERT_WINDOW allow
   adb_device shell appops set "$PACKAGE" USE_FULL_SCREEN_INTENT allow
+  # 실기기 모의 위치 주입 허용 (에뮬레이터는 geo fix 라 영향 없음)
+  adb_device shell appops set "$PACKAGE" android:mock_location allow
   adb_device shell dumpsys deviceidle whitelist "+$PACKAGE" >/dev/null
+  seed_first_run_flags
   adb_device shell settings put secure location_mode 3
+  # CI 에뮬레이터는 부하로 "Pixel Launcher isn't responding" 창이 앱을 덮어 화면 조작이 막힌 적이 있다 (에뮬레이터만)
+  if [[ "$DEVICE" == emulator-* ]]; then
+    adb_device shell settings put global hide_error_dialogs 1
+  fi
   set_position_step "$STEP_COUNT"
   echo "[e2e] prepared. next: register place \"$PLACE_NAME\" ($PLACE_LAT,$PLACE_LNG) via flows/add_place.yaml"
 }
@@ -236,19 +451,57 @@ start_report() {
   cat "$REPORT_FILE"
 }
 
+# 출시 전 필수 게이트 (#428): 이전 출시 설치 > 장소 등록 > 업데이트 > 나머지 > 새 설치
+run_release_gate() {
+  local previous_apk="$1"
+  export E2E_NEW_APK="$2"
+  trap dump_device_diagnostics EXIT
+  wait_device_ready
+  adb_device uninstall "$PACKAGE" >/dev/null 2>&1
+  prepare_device "$previous_apk"
+  warm_up_app
+  start_report
+  if register_place; then
+    record_result setup "place on previous release" PASS "flows/add_place.yaml"
+  else
+    record_result setup "place on previous release" FAIL "add_place flow failed"
+  fi
+  sleep 20
+  # CI 는 시간 때문에 일부만 돌린다: E2E_GATE_SCENARIOS="app_updated process_killed fresh_install"
+  local scenario
+  for scenario in ${E2E_GATE_SCENARIOS:-app_updated screen_off process_killed db_locked force_stopped fresh_install}; do
+    run_scenario "$scenario"
+  done
+  write_gate_marker
+}
+
+# 릴리스 PR 에 붙일 결과 표식: 시험한 커밋과 통과 여부 (배포 게이트가 읽음)
+write_gate_marker() {
+  local result="PASS"
+  [ "$FAILED" -ne 0 ] && result="FAIL"
+  local tested_commit
+  tested_commit=$(git -C "$ROOT_DIR" rev-parse HEAD)
+  echo | tee -a "$REPORT_FILE"
+  echo "<!-- earloc-e2e-gate sha=$tested_commit result=$result -->" | tee -a "$REPORT_FILE"
+}
+
 run_scenario() {
   case "$1" in
     screen_off) run_screen_off ;;
     process_killed) run_process_killed ;;
     db_locked) run_db_locked ;;
-    *) echo "unknown scenario: $1 (screen_off | process_killed | db_locked)"; exit 2 ;;
+    force_stopped) run_force_stopped ;;
+    app_updated) run_app_updated ;;
+    fresh_install) run_fresh_install ;;
+    *) echo "unknown scenario: $1 (screen_off | process_killed | db_locked | force_stopped | app_updated | fresh_install)"; exit 2 ;;
   esac
 }
 
 case "${1:-}" in
   prepare) prepare_device "${2:?debug apk path}" ;;
   run) start_report; run_scenario "${2:?scenario}" ;;
-  all) start_report; run_scenario screen_off; run_scenario process_killed; run_scenario db_locked ;;
+  all) start_report; run_scenario screen_off; run_scenario process_killed; run_scenario db_locked; run_scenario force_stopped ;;
+  release) run_release_gate "${2:?previous release debug apk}" "${3:?new debug apk}" ;;
   *) sed -n 2,9p "$0"; exit 2 ;;
 esac
 

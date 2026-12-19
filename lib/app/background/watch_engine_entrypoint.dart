@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -8,6 +10,7 @@ import '../../core/database/app_database.dart';
 import '../../core/diagnostics/diagnostic_log_file.dart';
 import '../../core/diagnostics/diagnostics.dart';
 import '../../core/domain/id_generator.dart';
+import '../../core/storage/alarm_files_directory.dart';
 import '../../features/alert/data/prefs_vibration_intensity_store.dart';
 import '../../features/alert/data/prefs_vibration_pattern_store.dart';
 import '../../features/geofence/data/android_geofence_monitor.dart';
@@ -19,6 +22,9 @@ import '../../features/places/domain/place_repository.dart';
 import '../../core/entitlement/place_limits.dart';
 import '../alert_place_geofence_target.dart';
 import 'background_alert_notifier.dart';
+import 'background_strings.dart';
+import 'decision_failure_monitor.dart';
+import 'decision_failure_streak_store.dart';
 import 'decision_repositories.dart';
 import 'deferred_write_geofence_event_repository.dart';
 import 'geofence_background_processor.dart';
@@ -88,6 +94,13 @@ void watchEngineMain() {
     // 네이티브가 직접 읽게 하면 설정을 읽는 자리가 둘이 된다.
     vibrationStore: PrefsVibrationIntensityStore(),
     vibrationPatternStore: PrefsVibrationPatternStore(),
+    // 판정 3회 연속 실패 > 무음 시스템 알림 1건 (#429)
+    failureMonitor: DecisionFailureMonitor(
+      store: DecisionFailureStreakStore(),
+      notifyUser: () => _postDecisionFailureNotification(channel),
+    ),
+    // 디버그 빌드에서만: 파일이 있으면 판정을 실패시킨다 (실기기 검증용)
+    isFailureForcedForDebug: kDebugMode ? _isFailureForcedFilePresent : null,
   );
 
   channel.setMethodCallHandler((call) async {
@@ -144,6 +157,23 @@ void watchEngineMain() {
   // 앱(MainActivity)이 켜질 때만 등록을 밀어넣던 것을 엔진도 하게 만든다.
   // 앱이 이미 등록했다면 같은 id 로 덮어써도 결과가 같아 안전하다.
   unawaited(_restoreGeofences(places, channel));
+}
+
+/// 판정 연속 실패 안내 알림을 네이티브에 요청 (문구는 앱 언어)
+Future<void> _postDecisionFailureNotification(MethodChannel channel) async {
+  final strings = await loadBackgroundStrings();
+  await channel.invokeMethod<void>('postDecisionFailureNotification', {
+    'title': strings.decisionFailureTitle,
+    'body': strings.decisionFailureNotificationBody,
+  });
+}
+
+/// 디버그 주입 스위치 파일 이름 ({지원 폴더}/alarm/force_decision_failure)
+const _forcedFailureFileName = 'force_decision_failure';
+
+Future<bool> _isFailureForcedFilePresent() async {
+  final directory = await alarmFilesDirectory();
+  return File('${directory.path}/$_forcedFailureFileName').exists();
 }
 
 /// 네이티브가 마지막으로 등록한 감시 대상 (스냅샷·DB 모두 못 읽을 때의 마지막 재료)
