@@ -417,8 +417,25 @@ register_place() {
     adb_device exec-out screencap -p > "$REPORT_DIR/maestro/call${call_number}_attempt_${attempt}_screen.png" 2>/dev/null || true
     adb_device logcat -d -t 400 2>/dev/null | grep -E "flutter|ear_loc_alert|AndroidRuntime|FATAL|ANR in|Displayed|Activity" \
       > "$REPORT_DIR/maestro/call${call_number}_attempt_${attempt}_logcat.txt" || true
+    print_place_failure "$REPORT_DIR/maestro/call${call_number}_attempt_$attempt.log"
   done
   return 1
+}
+
+# 장소 등록 실패 원인을 CI 로그에 바로 남김: Maestro 가 멈춘 단계 + 그때 화면에 보이던 글자·앞 화면
+print_place_failure() {
+  local maestro_log="$1"
+  echo "  -- maestro (last steps)"
+  grep -vE "^\s*$" "$maestro_log" 2>/dev/null | tail -15 | cut -c1-200 | sed 's/^/  /'
+  echo "  -- screen"
+  adb_device shell dumpsys activity activities 2>/dev/null | grep -m2 -E "topResumedActivity|mResumedActivity" | sed 's/^ */  /'
+  adb_device shell uiautomator dump /sdcard/e2e_place.xml >/dev/null 2>&1
+  adb_device shell cat /sdcard/e2e_place.xml 2>/dev/null | python3 -c '
+import re, sys
+xml = sys.stdin.read()
+texts = [t for t in re.findall(r"(?:text|content-desc)=\"([^\"]+)\"", xml) if t.strip()]
+print("  visible: " + " | ".join(texts[:25])[:600])
+' 2>/dev/null || true
 }
 
 # 앱 예열: 한 번 띄워 첫 화면까지 기다린 뒤 종료 (부팅 직후 첫 실행의 느림을 미리 치름)
@@ -550,7 +567,17 @@ run_release_gate() {
   if register_place; then
     record_result setup "place on previous release" PASS "flows/add_place.yaml"
   else
-    record_result setup "place on previous release" FAIL "add_place flow failed"
+    # 준비 단계(이미 출시된 이전 빌드에 장소 등록)는 시험 대상이 아니다: 지우고 다시 설치해 한 번 더
+    # (부팅 직후 에뮬레이터에서 3회 모두 실패한 실행이 여럿, 같은 실행의 새 설치 등록은 매번 통과)
+    echo "[e2e] setup retry: reinstall the previous release and register again"
+    adb_device uninstall "$PACKAGE" >/dev/null 2>&1
+    prepare_device "$previous_apk"
+    warm_up_app
+    if register_place; then
+      record_result setup "place on previous release" PASS "flows/add_place.yaml (after reinstall)"
+    else
+      record_result setup "place on previous release" FAIL "add_place flow failed (also after reinstall)"
+    fi
   fi
   sleep 20
   # CI 는 시간 때문에 일부만 돌린다: E2E_GATE_SCENARIOS="app_updated process_killed fresh_install"
