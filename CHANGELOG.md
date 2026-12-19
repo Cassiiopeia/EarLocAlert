@@ -1,7 +1,30 @@
 # Changelog
 
-**현재 버전:** 1.60.4  
-**마지막 업데이트:** 2026-12-18T11:16:52Z  
+**현재 버전:** 1.61.0  
+**마지막 업데이트:** 2026-12-19T07:48:29Z  
+
+---
+
+## [1.61.0] - 2026-12-19
+
+**PR:** #437  
+
+**새 기능**
+- Count consecutive background decision failures in a shared store, show a red warning with a restart button on the home status card after three, post one silent system notification that restarts the watch on tap, and offer problem report if failures continue
+- Add a CI gate that runs the update-over-previous-release, fresh-install and process-kill arrival scenarios on a GitHub runner emulator before the Play and iOS store workflows upload, so a failing scenario stops the upload; the gate can be bypassed with a repository variable that records the reason
+- add app_updated (install the new build over the previous release without opening the app, then arrive), fresh_install and force_stopped scenarios plus a release command that runs them all and ends with a result marker, and let the script drive real phones through a debug-only mock location receiver
+
+**버그 수정**
+- A full Galaxy run found three problems that the CI emulator hides. After an app update or kill the fused mock location ends and the real fix becomes the baseline, so the location-jump rule ignored the injected arrival for about 5 minutes (wait for the mock position to be accepted before walking in, real phones only). The debug AdMob native ad validator bubble covered the alert dismiss button and sent the tap to an ad (turn it off in the debug manifest, and pick the widest Dismiss button when several match).
+- On a real phone the run now wakes the screen and keeps it on while charging (the screen was off at the start of a Galaxy run and the place form never appeared), and restores the original stay-awake setting on exit. Emulator runs are unchanged.
+- A "Pixel Launcher isn't responding" ANR dialog covered the app on the loaded CI emulator, so the first place registration saw no screen for all 3 attempts (found in the new failure screenshot). Hide system error dialogs on emulators during the run.
+- The first place registration on the previous release failed 3 of 3 times in one run because the debug app showed nothing within 60s right after emulator boot. Warm the app up once before the first flow, wait up to 150s for the first screen, keep a screenshot and an app logcat per failed attempt, and upload hidden files so the Maestro failure screens reach the artifact.
+- Retry the dismiss-button lookup up to 6 times (the Flutter accessibility tree can appear only after the first dump, which failed the dismiss check after an update without opening the app), keep the last dump and a screenshot when it still fails, and give each place-registration attempt its own log name so retries no longer overwrite each other.
+- Make the emulator run survive a flaky boot. Wait for input and package services before each step, retry the place registration up to 3 times with one log per attempt, give the emulator 4GB RAM and 3 cores, and save a logcat tail and crash lines into the report artifact. A CI run lost system_server on the first scenario (install failed with broken pipe, then no input service).
+- Drop the chevron from the red failure capsule when the pill is too narrow, so it no longer overflows the status row by 4px on a 360dp phone (found on a real Galaxy).
+- Register the place through the form by labels instead of screen ratios (onboarding, coach marks, debug ad validator, collapsed coordinate row, Enter instead of Back so the discard dialog stays away) and mark the first-run tour as seen on prepare, checked on a real phone
+- Walk through onboarding in the place registration flow and keep the Maestro output and failure screens in the report folder so a CI failure can be diagnosed
+- Pick the previous release only from tags reachable from HEAD and require a pubspec.yaml there, so the stale template tag v2.1.3 no longer becomes the update baseline
 
 ---
 
