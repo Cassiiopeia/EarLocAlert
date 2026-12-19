@@ -24,6 +24,8 @@ STEP_COUNT=10
 STEP_SECONDS=6
 # 발화 판정 대기 상한
 FIRE_TIMEOUT_SECONDS=90
+# 엔진 결정을 본 뒤 네이티브 발화 줄을 기다리는 상한 (kill 직후 콜드 엔진에서 판정 줄과 발화 줄 사이가 3~4초까지 벌어짐)
+NATIVE_FIRE_TIMEOUT_SECONDS=30
 # DB 잠금 유지 (busy_timeout 5초 + 판정 재시도 3회 안에서 풀리는 길이)
 DB_LOCK_SECONDS=8
 
@@ -36,9 +38,65 @@ adb_device() { adb -s "$DEVICE" "$@"; }
 device_now() { adb_device shell date -u +%Y-%m-%dT%H:%M:%S | tr -d '\r'; }
 
 # 앱 진단 로그 읽기: diagnostic.log(네이티브) · diagnostic.bg.log(감시 엔진) · diagnostic.app.log(화면)
+# 네이티브 로그는 2MB 에서 diagnostic.1.log.gz 로 통째 보관되고 비워진다 > 보관본도 함께 읽어야 방금 쓴 줄을 놓치지 않음
 read_log_since() {
   local file_name="$1" since="$2"
-  adb_device shell "run-as $PACKAGE cat files/$file_name" 2>/dev/null | tr -d '\r' | awk -v since="$since" '$1 >= since'
+  {
+    if [ "$file_name" = "diagnostic.log" ]; then
+      adb_device exec-out "run-as $PACKAGE cat files/diagnostic.1.log.gz" 2>/dev/null | gzip -dc 2>/dev/null
+    fi
+    adb_device shell "run-as $PACKAGE cat files/$file_name" 2>/dev/null
+  } | tr -d '\r' | awk -v since="$since" '$1 >= since'
+}
+
+# 패턴에 맞는 첫 줄의 시각 (없으면 빈 값)
+first_log_time() {
+  local file_name="$1" pattern="$2" since="$3"
+  read_log_since "$file_name" "$since" | grep -E "$pattern" | head -1 | awk '{print $1}'
+}
+
+# 두 시각(ISO, UTC) 사이 초 (소수 1자리)
+seconds_between() {
+  python3 - "$1" "$2" <<'PY'
+import sys
+from datetime import datetime
+def parse(value):
+    return datetime.strptime(value.rstrip("Z")[:23], "%Y-%m-%dT%H:%M:%S.%f")
+try:
+    print(f"{(parse(sys.argv[2]) - parse(sys.argv[1])).total_seconds():.1f}")
+except Exception:
+    print("?")
+PY
+}
+
+# 판정에서 발화·승격까지 각 단계 시각 (실패 분석용, CI 로그에 그대로 남김)
+print_alert_timeline() {
+  local scenario="$1" since="$2"
+  {
+    echo "[e2e] timeline $scenario since=$since"
+    echo "  -- diagnostic.bg.log (engine)"
+    read_log_since diagnostic.bg.log "$since" \
+      | grep -E "watch engine started|-> alert|alert raised|pending.*saved|decision failed|decision retry|event write deferred|engine call rejected" \
+      | tail -12 | cut -c1-220 | sed 's/^/  /'
+    echo "  -- diagnostic.log (native)"
+    read_log_since diagnostic.log "$since" \
+      | grep -E "\[alert\]|\[engine\]|watch service (created|destroyed)|service start requested|watch engine started|exit reason|precise tracking (started|stopped)" \
+      | tail -20 | cut -c1-220 | sed 's/^/  /'
+    echo "  -- diagnostic.app.log (app)"
+    read_log_since diagnostic.app.log "$since" \
+      | grep -E "pending alert|alert session promoted|alert promotion failed|ringing alert|session dismissed" \
+      | tail -8 | cut -c1-220 | sed 's/^/  /'
+  } | tee -a "$REPORT_DIR/timeline_${scenario}.txt"
+}
+
+# 실패한 시나리오의 기기 로그 일부 (앱 프로세스·서비스 재시작·크래시)
+print_failure_logcat() {
+  local scenario="$1"
+  mkdir -p "$REPORT_DIR"
+  adb_device logcat -d -t 3000 2>/dev/null > "$REPORT_DIR/logcat_${scenario}.txt" || true
+  echo "[e2e] logcat excerpt $scenario"
+  grep -E "ear_loc_alert|AlertWatchService|Scheduling restart|FATAL EXCEPTION|AndroidRuntime|lowmemorykiller" \
+    "$REPORT_DIR/logcat_${scenario}.txt" 2>/dev/null | grep -vE "glFenceSync|EGL fence" | tail -40 | cut -c1-240 | sed 's/^/  /'
 }
 
 # 패턴이 나올 때까지 대기 (찾으면 0, 시간 초과 1)
@@ -151,23 +209,46 @@ record_result() {
 }
 
 # 판정 4단계: 엔진 결정 > 네이티브 발화 > 화면 승격 > 상태바 알림
+# 각 단계는 시나리오 시작 뒤의 로그로 본다. 화면 승격은 네이티브 발화가 띄우므로,
+# 네이티브 발화 줄은 승격 줄이 나온 뒤에도 다시 확인한다 (#428: 승격은 있는데 발화 확인만 시간 초과로 FAIL 난 적이 있음)
 assert_alert_fired() {
   local scenario="$1" since="$2"
   local place_pattern="name=$PLACE_NAME"
-  if wait_for_log diagnostic.bg.log "decision .*$place_pattern transition=entered -> alert" "$since" "$FIRE_TIMEOUT_SECONDS"; then
+  local decision_pattern="decision .*$place_pattern transition=entered -> alert"
+  local native_pattern="alert started place=$PLACE_NAME"
+  local promoted_pattern="alert session promoted place=$PLACE_NAME"
+  local failed_before=$FAILED
+  if wait_for_log diagnostic.bg.log "$decision_pattern" "$since" "$FIRE_TIMEOUT_SECONDS"; then
     record_result "$scenario" "engine decision" PASS "decision -> alert"
   else
     local last_decision
     last_decision=$(read_log_since diagnostic.bg.log "$since" | grep -E "decision" | tail -1 | cut -c1-160)
     record_result "$scenario" "engine decision" FAIL "last: ${last_decision:-none}"
   fi
-  if wait_for_log diagnostic.log "alert started place=$PLACE_NAME" "$since" 15; then
-    record_result "$scenario" "native fire" PASS "alert started"
+  wait_for_log diagnostic.log "$native_pattern" "$since" "$NATIVE_FIRE_TIMEOUT_SECONDS"
+  local promoted=0
+  if wait_for_log diagnostic.app.log "$promoted_pattern" "$since" 30; then promoted=1; fi
+  # 판정 > 발화 > 승격 시각: 발화가 판정보다 늦게 남는 정도를 근거로 남긴다
+  local decision_time native_time promoted_time
+  decision_time=$(first_log_time diagnostic.bg.log "$decision_pattern" "$since")
+  native_time=$(first_log_time diagnostic.log "$native_pattern" "$since")
+  promoted_time=$(first_log_time diagnostic.app.log "$promoted_pattern" "$since")
+  if [ -n "$native_time" ]; then
+    local lag="?"
+    [ -n "$decision_time" ] && lag=$(seconds_between "$decision_time" "$native_time")
+    # 늦은 발화는 확인 시점이 아니라 로그 시각 차이로 가른다 (확인 주기에 좌우되지 않게)
+    if [ "$lag" != "?" ] && python3 -c "import sys; sys.exit(0 if float('$lag') > $NATIVE_FIRE_TIMEOUT_SECONDS else 1)"; then
+      record_result "$scenario" "native fire" FAIL "alert started ${lag}s after decision (limit ${NATIVE_FIRE_TIMEOUT_SECONDS}s)"
+    else
+      record_result "$scenario" "native fire" PASS "alert started ${lag}s after decision"
+    fi
   else
     record_result "$scenario" "native fire" FAIL "no alert started"
   fi
-  if wait_for_log diagnostic.app.log "alert session promoted place=$PLACE_NAME" "$since" 30; then
-    record_result "$scenario" "alert screen" PASS "session promoted"
+  if [ "$promoted" -eq 1 ]; then
+    local promote_lag="?"
+    [ -n "$native_time" ] && [ -n "$promoted_time" ] && promote_lag=$(seconds_between "$native_time" "$promoted_time")
+    record_result "$scenario" "alert screen" PASS "session promoted ${promote_lag}s after fire"
   else
     record_result "$scenario" "alert screen" FAIL "no session promoted"
   fi
@@ -175,6 +256,11 @@ assert_alert_fired() {
     record_result "$scenario" "status bar notification" PASS "channel=ear_loc_alert_session"
   else
     record_result "$scenario" "status bar notification" FAIL "no session notification"
+  fi
+  # 단계별 시각은 늘 CI 로그에 남기고, 실패하면 기기 로그도 붙인다 (아티팩트를 못 받아도 원인을 볼 수 있게)
+  print_alert_timeline "$scenario" "$since"
+  if [ "$FAILED" -ne "$failed_before" ]; then
+    print_failure_logcat "$scenario"
   fi
 }
 
