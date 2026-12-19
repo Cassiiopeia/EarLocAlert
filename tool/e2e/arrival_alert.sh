@@ -66,6 +66,27 @@ set_position_step() {
   fi
 }
 
+# 실기기: 앱 프로세스가 죽으면 모의 위치가 풀려 진짜 위치가 판정 기준이 된다
+# 위치 튐 규칙(시속 300km 초과)이 진짜 위치와 모의 좌표의 거리 때문에 한동안 새 좌표를 무시함
+# > 대기 위치를 다시 주입하고, 엔진이 그 좌표를 받아들일 때까지 기다림 (최대 600초, Galaxy 에서 약 320초, 에뮬레이터는 해당 없음)
+settle_mock_position() {
+  [[ "$DEVICE" == emulator-* ]] && return 0
+  local since waiting_latitude waited=0
+  since=$(device_now)
+  waiting_latitude=$(python3 -c "print(round($PLACE_LAT + $STEP_LAT_DEGREES * $STEP_COUNT, 6))")
+  while [ "$waited" -lt 600 ]; do
+    set_position_step "$STEP_COUNT"
+    sleep 10; waited=$((waited + 10))
+    # 받아들여진 결정만 인정 (무시된 결정은 "-> ignored")
+    if read_log_since diagnostic.bg.log "$since" | grep -F "lat=$waiting_latitude" | grep -q "no_alert (inspected"; then
+      echo "[e2e] mock position accepted after ${waited}s"
+      return 0
+    fi
+  done
+  echo "[e2e] mock position was not accepted within 600s"
+  return 1
+}
+
 # 대기 위치 > 장소 중심 (stop_before 걸음에서 멈춤: DB 잠금 주입용)
 walk_in() {
   local stop_before="${1:-0}"
@@ -98,12 +119,14 @@ dismiss_alert() {
   local attempt center=""
   for attempt in 1 2 3 4 5 6; do
     adb_device shell uiautomator dump /sdcard/e2e_window.xml >/dev/null 2>&1
+    # 영어 기기의 끄기 버튼 이름("Dismiss")이 디버그 광고 검증 창의 "Dismiss" 와 같다 > 가장 넓은 버튼을 고름
     center=$(adb_device shell cat /sdcard/e2e_window.xml | python3 -c '
 import re, sys
 xml = sys.stdin.read()
-match = re.search(r"(?:content-desc|text)=\"(?:Dismiss|알림 끄기)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", xml)
-if match:
-    left, top, right, bottom = map(int, match.groups())
+pattern = r"(?:content-desc|text)=\"(?:Dismiss|알림 끄기)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\""
+buttons = [tuple(map(int, m.groups())) for m in re.finditer(pattern, xml)]
+if buttons:
+    left, top, right, bottom = max(buttons, key=lambda box: box[2] - box[0])
     print((left + right) // 2, (top + bottom) // 2)
 ')
     [ -n "$center" ] && break
@@ -188,6 +211,7 @@ run_process_killed() {
     record_result process_killed "process kill" FAIL "app process not running"
   fi
   sleep 15
+  settle_mock_position
   walk_in
   assert_alert_fired process_killed "$since"
   reset_after_scenario process_killed "$since"
@@ -257,6 +281,7 @@ run_app_updated() {
     record_result app_updated "watch restarted" FAIL "no package_replaced recovery"
   fi
   sleep 10
+  settle_mock_position
   walk_in
   assert_alert_fired app_updated "$since"
   assert_no_database_failure app_updated "$since"
@@ -277,6 +302,7 @@ run_fresh_install() {
   fi
   sleep 20
   send_screen_off
+  settle_mock_position
   walk_in
   assert_alert_fired fresh_install "$since"
   assert_no_database_failure fresh_install "$since"
