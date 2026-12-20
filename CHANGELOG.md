@@ -1,7 +1,17 @@
 # Changelog
 
-**현재 버전:** 1.61.0  
-**마지막 업데이트:** 2026-12-19T07:48:29Z  
+**현재 버전:** 1.61.1  
+**마지막 업데이트:** 2026-12-20T01:59:25Z  
+
+---
+
+## [1.61.1] - 2026-12-20
+
+**PR:** #439  
+
+**버그 수정**
+- The PR gate failed again at the setup step (add_place on the previous release 1.60.4, 3 of 3 attempts; fresh_install in the same run passed with native fire 0.0 s after the decision). Setup is not under test, so when all attempts fail the gate reinstalls the previous release and registers once more. Each failed attempt now prints the last Maestro steps, the resumed activity and the visible texts to the job log.
+- The 1.61.0 Play Store gate failed process_killed at native fire (alert screen and notification passed). After a kill the watch engine reads places and states from files, so the arrival event write is its first DB open, and the decision waited for that write before native could ring (3+ s lags seen only in process_killed). The engine's event history write now runs in the background in order and retries on failure; the alert no longer waits for the DB. The gate now reads the rotated native log too, judges the decision-to-fire lag from log times (30 s limit) instead of a 15 s poll, and prints a per-scenario timeline plus a logcat excerpt on failure.
 
 ---
 
