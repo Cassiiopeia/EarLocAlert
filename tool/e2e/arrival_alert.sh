@@ -465,6 +465,36 @@ restore_screen_setting() {
   adb_device shell settings put global stay_on_while_plugged_in "$ORIGINAL_STAY_ON_VALUE" >/dev/null 2>&1 || true
 }
 
+# CI 에뮬레이터 부하로 "Pixel Launcher isn't responding" 창이 앱을 덮으면 화면 조작이 막힌다.
+# hide_error_dialogs 를 켜도 런처 ANR 창은 뜬 적이 있어(1.61.1 게이트), 보이면 "Wait" 를 눌러 닫는다 (#428)
+dismiss_anr_dialogs() {
+  local i target
+  for i in 1 2 3; do
+    adb_device shell uiautomator dump /sdcard/e2e_anr.xml >/dev/null 2>&1 || return 0
+    target=$(adb_device shell cat /sdcard/e2e_anr.xml 2>/dev/null | python3 -c '
+import re, sys
+xml = sys.stdin.read()
+if not re.search(r"isn.t responding|응답하지 않", xml):
+    sys.exit(0)
+m = re.search(r"text=\"(?:Wait|기다리기)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", xml)
+if m:
+    a, b, c, d = map(int, m.groups())
+    print((a + c) // 2, (b + d) // 2)
+else:
+    print("back")
+' 2>/dev/null)
+    [ -n "$target" ] || return 0
+    echo "[e2e] system 'isn't responding' dialog on screen, dismissing ($target)"
+    if [ "$target" = back ]; then
+      adb_device shell input keyevent KEYCODE_BACK
+    else
+      # shellcheck disable=SC2086
+      adb_device shell input tap $target
+    fi
+    sleep 3
+  done
+}
+
 # 기기 준비 대기: 입력·패키지 서비스가 응답할 때까지 (최대 120초) + 안정화 5초
 wait_device_ready() {
   local waited=0
@@ -473,6 +503,7 @@ wait_device_ready() {
       && adb_device shell pm path android >/dev/null 2>&1; then
       keep_screen_awake
       sleep 5
+      dismiss_anr_dialogs
       return 0
     fi
     sleep 3; waited=$((waited + 3))
