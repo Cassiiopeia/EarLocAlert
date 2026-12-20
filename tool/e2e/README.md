@@ -63,12 +63,14 @@ push 로 시작하는 스토어 배포(`PROJECT-FLUTTER-ANDROID-PLAYSTORE-CICD.y
 | 확인 | 근거 로그 |
 |---|---|
 | 엔진 결정 | `diagnostic.bg.log` `decision ... transition=entered -> alert` |
-| 네이티브 발화 | `diagnostic.log` `alert started place=` |
+| 네이티브 발화 | `diagnostic.log` (회전된 `diagnostic.1.log.gz` 포함) `alert started place=`, 엔진 결정 줄과의 시각 차이 30초 이하 |
 | 알림 화면 | `diagnostic.app.log` `alert session promoted place=` |
 | 상태바 알림 | `dumpsys notification` 의 `channel=ear_loc_alert_session` |
 | 끄기 | `diagnostic.app.log` `session dismissed place=` |
 
 결과는 화면과 `build/e2e/arrival_alert_{UTC}.md` 에 표로 남고, 하나라도 FAIL 이면 종료 코드 1 이다.
+
+시나리오마다 엔진 결정 > 네이티브 발화 > 화면 승격 시각을 `[e2e] timeline` 으로 출력한다 (`build/e2e/timeline_{시나리오}.txt`). 실패하면 `logcat_{시나리오}.txt` 와 그 요약도 남겨, CI 아티팩트를 받지 않아도 실행 로그만으로 원인을 볼 수 있다.
 
 ## 에뮬레이터로 못 보는 것
 
