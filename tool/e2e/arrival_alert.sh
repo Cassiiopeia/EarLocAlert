@@ -188,10 +188,20 @@ if buttons:
     print((left + right) // 2, (top + bottom) // 2)
 ')
     [ -n "$center" ] && break
+    # 1.61.2 게이트: app_updated 의 끄기 버튼만 못 찾음 > 시스템 응답 없음 창이 덮었을 수 있어 닫고 다시 찾음 (#428)
+    dismiss_anr_dialogs
     sleep 3
   done
   if [ -z "$center" ]; then
     echo "[e2e] dismiss button not found"
+    # 그때 화면을 CI 로그에 바로 남김 (아티팩트를 못 받아도 원인이 보이게)
+    adb_device shell dumpsys activity activities 2>/dev/null | grep -m2 -E "topResumedActivity|mResumedActivity" | sed 's/^ */  /'
+    adb_device shell cat /sdcard/e2e_window.xml 2>/dev/null | python3 -c '
+import re, sys
+xml = sys.stdin.read()
+texts = [t for t in re.findall(r"(?:text|content-desc)=\"([^\"]+)\"", xml) if t.strip()]
+print("  visible: " + " | ".join(texts[:25])[:600])
+' 2>/dev/null || true
     # 실패 화면을 리포트에 남김 (마지막 덤프와 스크린샷)
     mkdir -p "$REPORT_DIR"
     adb_device pull /sdcard/e2e_window.xml "$REPORT_DIR/dismiss_failed_$(date +%H%M%S).xml" >/dev/null 2>&1 || true
