@@ -1,7 +1,16 @@
 # Changelog
 
-**현재 버전:** 1.61.1  
-**마지막 업데이트:** 2026-12-20T01:59:25Z  
+**현재 버전:** 1.61.2  
+**마지막 업데이트:** 2026-12-20T04:13:54Z  
+
+---
+
+## [1.61.2] - 2026-12-20
+
+**PR:** #441  
+
+**버그 수정**
+- The 1.61.1 release gate failed at setup because a system "Pixel Launcher isn't responding" dialog covered the app on all 3 add_place attempts (hide_error_dialogs did not suppress it). The gate now taps Wait on such a dialog whenever it waits for the device to be ready. ()
 
 ---
 
