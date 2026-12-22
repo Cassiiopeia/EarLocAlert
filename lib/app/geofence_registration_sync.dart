@@ -68,8 +68,15 @@ class GeofenceRegistrationSync {
   /// 감시를 시작한다 — 현재 목록으로 1회 동기화 후 변경을 구독한다.
   Future<void> start() async {
     if (_subscription != null) return;
-    final initialPlaces = await _places.findAll();
-    await _apply(initialPlaces);
+    // 첫 동기화 실패해도 구독은 만든다 (다음 목록에서 재시도, #447)
+    List<AlertPlace>? initialPlaces;
+    try {
+      final places = await _places.findAll();
+      await _apply(places);
+      initialPlaces = places;
+    } on Object catch (error) {
+      Diagnostics.log('sync', 'geofence initial sync failed $error');
+    }
     var isFirstEmission = true;
     _subscription = _places.watchAll().listen((places) {
       // 구독 즉시 오는 현재 목록이 방금 반영한 목록과 같으면 건너뜀 (위치 조회·OS 재등록 중복 방지, #396)
