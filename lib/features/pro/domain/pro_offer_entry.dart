@@ -7,6 +7,8 @@ enum ProOfferEntry {
   settingsCard('settings_card', ProOfferHighlight.general),
   soundPicker('sound_picker', ProOfferHighlight.sounds),
   vibrationPattern('vibration_pattern', ProOfferHighlight.vibrationPatterns),
+  ringsOnce('rings_once', ProOfferHighlight.general),
+  accentColor('accent_color', ProOfferHighlight.general),
   history('history', ProOfferHighlight.history),
   routines('routines', ProOfferHighlight.routines),
   backup('backup', ProOfferHighlight.backup);

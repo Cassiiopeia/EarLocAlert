@@ -2077,4 +2077,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonClearSearch => '検索語を消去';
+
+  @override
+  String get placeFormRepeatTitle => '通知回数';
+
+  @override
+  String get placeFormRepeatAlways => '毎回';
+
+  @override
+  String get placeFormRepeatOnce => '1回だけ';
+
+  @override
+  String get placeRingsOnceInfo => '1回だけ通知';
+
+  @override
+  String get placeRungDoneInfo => '通知済み · もう一度オン';
+
+  @override
+  String get settingsAccentTitle => 'アクセントカラー';
+
+  @override
+  String get accentSheetHint => 'ボタンや選択の表示に使う色です。通知画面は常にミントです';
+
+  @override
+  String get accentMint => 'ミント';
+
+  @override
+  String get accentBlue => 'ブルー';
+
+  @override
+  String get accentPurple => 'パープル';
+
+  @override
+  String get accentPink => 'ピンク';
+
+  @override
+  String get accentOrange => 'オレンジ';
 }

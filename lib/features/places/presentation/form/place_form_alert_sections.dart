@@ -127,3 +127,42 @@ class _PlaceFormVibrationSection extends StatelessWidget {
     );
   }
 }
+
+/// 알림 횟수: 계속 / 한 번만 (#328). 잠겨 있으면 "한 번만" 은 프로 안내를 연다
+class _PlaceFormRepeatSection extends StatelessWidget {
+  const _PlaceFormRepeatSection({
+    required this.ringsOnce,
+    required this.onChanged,
+  });
+
+  final bool ringsOnce;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.placeFormRepeatTitle, style: context.appTextStyles.body),
+        const SizedBox(height: AppSpacing.xs),
+        IconLabelSegmentedControl<bool>(
+          segments: [
+            IconLabelSegment(
+              value: false,
+              icon: Icons.repeat,
+              label: l10n.placeFormRepeatAlways,
+            ),
+            IconLabelSegment(
+              value: true,
+              icon: Icons.looks_one_outlined,
+              label: l10n.placeFormRepeatOnce,
+            ),
+          ],
+          selected: ringsOnce,
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}

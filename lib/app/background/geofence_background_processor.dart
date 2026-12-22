@@ -46,7 +46,9 @@ class GeofenceBackgroundProcessor {
     required BackgroundAlertPort alertPort,
     required String Function() idGenerator,
     required DateTime Function() clock,
-  }) : _places = places,
+    Future<void> Function(String placeId)? markRung,
+  }) : _markRung = markRung,
+       _places = places,
        _states = states,
        _events = events,
        _evaluator = evaluator,
@@ -60,6 +62,9 @@ class GeofenceBackgroundProcessor {
   final GeofenceEvaluator _evaluator;
   final BackgroundAlertPort _alertPort;
   final String Function() _idGenerator;
+
+  /// 한 번만 장소를 끄는 쓰기 출구 (#328). 판정 저장소는 읽기 전용이라 따로 받음
+  final Future<void> Function(String placeId)? _markRung;
 
   /// 판정을 직렬화한다 (이슈 #131).
   ///
@@ -431,6 +436,7 @@ class GeofenceBackgroundProcessor {
     }
 
     if (!notify) return null;
+    if (place.ringsOnce) await _disableRungPlace(place.id);
 
     return PendingAlert(
       placeId: place.id,
@@ -449,6 +455,16 @@ class GeofenceBackgroundProcessor {
       longitude: place.longitude,
       radiusMeters: place.radiusMeters,
     );
+  }
+
+  /// 한 번만 장소 끄기 (#328): 실패·지연해도 알림은 그대로
+  Future<void> _disableRungPlace(String placeId) async {
+    try {
+      await _markRung?.call(placeId).timeout(const Duration(seconds: 2));
+      Diagnostics.log('engine', 'once place disabled place=$placeId');
+    } on Object catch (error) {
+      Diagnostics.log('engine', 'once place disable failed error=$error');
+    }
   }
 
   /// 상태가 실제로 바뀐 경우에만 남긴다 (이슈 #127).

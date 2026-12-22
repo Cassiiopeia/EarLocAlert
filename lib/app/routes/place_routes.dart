@@ -53,6 +53,12 @@ class _PlaceFormRoute extends ConsumerWidget {
         ),
       ),
       onDescribeSound: (sound) => _describeSound(ref, sound, context.l10n),
+      // 한 번만 울리는 장소 (#328): 무료는 잠금, 이미 지정한 값은 그대로
+      isRingsOnceUnlocked: ref
+          .watch(featureAccessControllerProvider)
+          .canUseRingsOnce,
+      onUnlockRingsOnce: () =>
+          unawaited(showProOfferSheet(context, entry: ProOfferEntry.ringsOnce)),
       // 장소별 진동 패턴 (#311) — 무료는 기본만, 이미 고른 패턴은 그대로 유지
       onPickVibrationPattern: (current) async {
         final choice = await showVibrationPatternSheet(

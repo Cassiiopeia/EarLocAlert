@@ -98,6 +98,9 @@ class SnapshotPlaceRepository implements PlaceRepository {
       _rejectWrite('setEnabled');
 
   @override
+  Future<void> markRung(String id) => _rejectWrite('markRung');
+
+  @override
   Future<void> setEnabledMany(Map<String, bool> enabledById) =>
       _rejectWrite('setEnabledMany');
 

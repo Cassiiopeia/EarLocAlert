@@ -2164,4 +2164,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonClearSearch => 'Clear search';
+
+  @override
+  String get placeFormRepeatTitle => 'Alert repeat';
+
+  @override
+  String get placeFormRepeatAlways => 'Every time';
+
+  @override
+  String get placeFormRepeatOnce => 'Only once';
+
+  @override
+  String get placeRingsOnceInfo => 'Alerts once';
+
+  @override
+  String get placeRungDoneInfo => 'Done · turn on again';
+
+  @override
+  String get settingsAccentTitle => 'Accent color';
+
+  @override
+  String get accentSheetHint =>
+      'Used for buttons and selections. The alert screen stays mint';
+
+  @override
+  String get accentMint => 'Mint';
+
+  @override
+  String get accentBlue => 'Blue';
+
+  @override
+  String get accentPurple => 'Purple';
+
+  @override
+  String get accentPink => 'Pink';
+
+  @override
+  String get accentOrange => 'Orange';
 }

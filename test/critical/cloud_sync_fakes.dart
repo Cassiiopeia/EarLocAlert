@@ -120,6 +120,9 @@ class MemoryPlaceRepository implements PlaceRepository {
       places.values.where((value) => value.enabled).toList();
 
   @override
+  Future<void> markRung(String id) async {}
+
+  @override
   Future<void> setEnabled(String id, {required bool enabled}) async {}
 
   @override

@@ -9,6 +9,8 @@ import '../../features/geofence/data/drift_geofence_event_repository.dart';
 import '../../features/geofence/data/drift_geofence_state_repository.dart';
 import '../../features/geofence/domain/geofence_evaluator.dart';
 import '../../features/geofence/domain/geofence_event.dart';
+import '../../features/places/data/place_repository_provider.dart';
+import '../../features/places/data/snapshot_writing_place_repository.dart';
 import '../../features/places/data/drift_place_repository.dart';
 import 'background_alert_notifier.dart';
 import 'decision_repositories.dart';
@@ -109,6 +111,10 @@ abstract final class _LocalContext {
       ),
       events: DriftGeofenceEventRepository(db),
       evaluator: const GeofenceEvaluator(),
+      markRung: SnapshotWritingPlaceRepository(
+        DriftPlaceRepository(db),
+        alarmSnapshotFile(),
+      ).markRung,
       alertPort: BackgroundAlertNotifier(
         plugin: plugin,
         store: PendingAlertStore(),

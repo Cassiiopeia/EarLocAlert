@@ -42,6 +42,12 @@ abstract class AlertPlace with _$AlertPlace {
     /// 이 장소 진동 패턴 (#311). null 이면 기본 패턴 설정을 따름
     VibrationPattern? vibrationPattern,
 
+    /// 첫 알림이 울리면 이 장소를 끔 (#328)
+    @Default(false) bool ringsOnce,
+
+    /// [ringsOnce] 로 울려서 꺼진 상태. 다시 켜면 false
+    @Default(false) bool hasRung,
+
     /// 알림이 활성인 시간 창 (이슈 #81).
     ///
     /// **빈 목록이면 항상 활성**이다 — 창을 더하면 그 시간에만 울린다.

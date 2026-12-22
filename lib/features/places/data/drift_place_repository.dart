@@ -51,8 +51,15 @@ class DriftPlaceRepository implements PlaceRepository {
 
   @override
   Future<void> setEnabled(String id, {required bool enabled}) async {
+    await (_db.update(
+      _db.alertPlaces,
+    )..where((t) => t.id.equals(id))).write(_enabledRow(enabled));
+  }
+
+  @override
+  Future<void> markRung(String id) async {
     await (_db.update(_db.alertPlaces)..where((t) => t.id.equals(id))).write(
-      AlertPlacesCompanion(enabled: Value(enabled)),
+      const AlertPlacesCompanion(enabled: Value(false), hasRung: Value(true)),
     );
   }
 
@@ -63,7 +70,7 @@ class DriftPlaceRepository implements PlaceRepository {
       for (final entry in enabledById.entries) {
         await (_db.update(_db.alertPlaces)
               ..where((t) => t.id.equals(entry.key)))
-            .write(AlertPlacesCompanion(enabled: Value(entry.value)));
+            .write(_enabledRow(entry.value));
       }
     });
   }
@@ -83,6 +90,12 @@ class DriftPlaceRepository implements PlaceRepository {
     return query.watch().map((rows) => rows.map(_toDomain).toList());
   }
 
+  /// 다시 켜면 "울려서 꺼짐" 표시를 지움 (#328)
+  AlertPlacesCompanion _enabledRow(bool enabled) => AlertPlacesCompanion(
+    enabled: Value(enabled),
+    hasRung: enabled ? const Value(false) : const Value.absent(),
+  );
+
   AlertPlace _toDomain(AlertPlaceRow row) {
     return AlertPlace(
       id: row.id,
@@ -95,6 +108,8 @@ class DriftPlaceRepository implements PlaceRepository {
       soundEnabled: row.soundEnabled,
       sound: row.sound,
       vibrationPattern: VibrationPattern.tryParse(row.vibrationPattern),
+      ringsOnce: row.ringsOnce,
+      hasRung: row.hasRung,
       schedules: row.schedules,
       // Drift 는 DateTime 을 로컬로 되돌려주므로 UTC 로 되돌린다
       // (docs/04-CONVENTIONS.md — 저장은 UTC, 표시 직전에만 로컬)
@@ -114,6 +129,8 @@ class DriftPlaceRepository implements PlaceRepository {
       soundEnabled: Value(place.soundEnabled),
       sound: Value(place.sound),
       vibrationPattern: Value(place.vibrationPattern?.name),
+      ringsOnce: Value(place.ringsOnce),
+      hasRung: Value(place.hasRung),
       schedules: Value(place.schedules),
       createdAt: Value(place.createdAt.toUtc()),
     );

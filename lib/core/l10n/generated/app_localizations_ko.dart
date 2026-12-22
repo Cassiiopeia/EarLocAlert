@@ -2081,4 +2081,40 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get commonClearSearch => '검색어 지우기';
+
+  @override
+  String get placeFormRepeatTitle => '알림 횟수';
+
+  @override
+  String get placeFormRepeatAlways => '계속';
+
+  @override
+  String get placeFormRepeatOnce => '한 번만';
+
+  @override
+  String get placeRingsOnceInfo => '한 번만 알림';
+
+  @override
+  String get placeRungDoneInfo => '알림 완료 · 다시 켜기';
+
+  @override
+  String get settingsAccentTitle => '강조 색';
+
+  @override
+  String get accentSheetHint => '버튼과 선택 표시에 쓰는 색이에요. 알림 화면은 항상 민트예요';
+
+  @override
+  String get accentMint => '민트';
+
+  @override
+  String get accentBlue => '파랑';
+
+  @override
+  String get accentPurple => '보라';
+
+  @override
+  String get accentPink => '분홍';
+
+  @override
+  String get accentOrange => '주황';
 }

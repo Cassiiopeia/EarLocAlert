@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:drift/drift.dart' show TableUpdate;
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/database/app_database_provider.dart';
+import '../core/ui/foundation/app_accent_controller.dart';
+import '../core/ui/foundation/app_accent_preference.dart';
 import '../core/ui/foundation/app_theme_controller.dart';
 import '../core/config/build_info.dart';
 import '../core/config/dev_flag.dart';
@@ -316,6 +320,9 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
       // 화면 없이 울리던 세션이면 알림 화면이 반복 알림을 대신한다 (이슈 #233)
       unawaited(_backgroundRinger.onForeground());
       // 확인 못 한 구매 마저 확인·환불 반영 (#294) — 엔진이 며칠 살아 있어도 3일 자동 환불 전에 닿게
+      // 감시 엔진(다른 isolate)이 끈 한 번만 장소를 목록에 반영 (#328)
+      final database = ref.read(appDatabaseProvider);
+      database.notifyUpdates({TableUpdate.onTable(database.alertPlaces)});
       unawaited(ref.read(proAccessCoordinatorProvider).onResumed());
       // 다른 기기에서 바꾼 장소 반영 (#330)
       ref.read(cloudSyncCoordinatorProvider).onResumed();
@@ -511,6 +518,10 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
     // 사용자가 고른 언어가 기기 언어보다 우선한다. `system` 이면 기기 언어를
     // 따르고, 지원하지 않는 언어이면 영어다 (이슈 #163)
     final language = ref.watch(appLanguageControllerProvider);
+    // 강조 색은 프로 (#329): 환불되면 저장값은 두고 민트로 보임
+    final accent = ref.watch(featureAccessControllerProvider).canUseAccentColors
+        ? ref.watch(appAccentControllerProvider)
+        : AppAccentPreference.mint;
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appName,
       locale: language.locale,
@@ -519,8 +530,8 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
       localeListResolutionCallback: (deviceLocales, supported) =>
           resolveAppLocale(language, deviceLocales ?? const []),
       // 라이트·다크 두 벌 (이슈 #272). 사용자가 설정에서 고르고, 기본은 기기를 따른다
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(accent: accent),
+      darkTheme: AppTheme.dark(accent: accent),
       themeMode: ref.watch(appThemeControllerProvider).themeMode,
       debugShowCheckedModeBanner: false,
       routerConfig: _router,

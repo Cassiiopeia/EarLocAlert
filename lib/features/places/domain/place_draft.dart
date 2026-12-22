@@ -17,6 +17,7 @@ class PlaceDraft {
     required this.sound,
     required this.schedules,
     this.vibrationPattern,
+    this.ringsOnce = false,
   });
 
   // 신규 등록 기본값 (폼 초기값과 변경 판정이 함께 읽음)
@@ -42,6 +43,9 @@ class PlaceDraft {
   /// null 이면 기본 패턴 설정 따름 (#311)
   final VibrationPattern? vibrationPattern;
 
+  /// 첫 알림 뒤 끔 (#328)
+  final bool ringsOnce;
+
   /// 저장하지 않은 변경이 있는가
   ///
   /// 기준 2개: 편집은 원본과 다른가, 신규는 기본값에서 건드렸는가
@@ -55,7 +59,8 @@ class PlaceDraft {
           direction != defaultDirection ||
           soundEnabled != defaultSoundEnabled ||
           sound != AlertSound.fallback ||
-          vibrationPattern != null;
+          vibrationPattern != null ||
+          ringsOnce;
     }
 
     // 좌표는 숫자로 비교 (`37.4` <-> `37.40` 같은 값)
@@ -67,6 +72,7 @@ class PlaceDraft {
         soundEnabled != existing.soundEnabled ||
         sound != existing.sound ||
         vibrationPattern != existing.vibrationPattern ||
+        ringsOnce != existing.ringsOnce ||
         !_isSameScheduleOrder(schedules, existing.schedules);
   }
 

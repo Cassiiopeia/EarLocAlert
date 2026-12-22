@@ -102,6 +102,8 @@ abstract final class PlaceBackup {
       // 선택 필드 (#311): 없으면 기본 패턴 따름
       if (place.vibrationPattern != null)
         'vibrationPattern': place.vibrationPattern!.name,
+      // 선택 필드 (#328): 없으면 계속 울림
+      if (place.ringsOnce) 'ringsOnce': true,
       'schedules': [
         for (final schedule in place.schedules)
           {
@@ -239,6 +241,7 @@ abstract final class PlaceBackup {
       vibrationPattern: item['vibrationPattern'] is String
           ? VibrationPattern.tryParse(item['vibrationPattern'] as String)
           : null,
+      ringsOnce: item['ringsOnce'] == true,
       schedules: schedules,
       createdAt: createdAt.toUtc(),
     );

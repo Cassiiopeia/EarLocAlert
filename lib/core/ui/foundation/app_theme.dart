@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app_accent_preference.dart';
 import 'app_color_palette.dart';
 import 'app_semantic_colors.dart';
 import 'app_spacing.dart';
@@ -16,9 +17,20 @@ abstract final class AppTheme {
   /// (스낵바 등)는 이 값을 직접 받아야 글꼴이 빠지지 않는다
   static const _fontFamily = 'Pretendard';
 
-  static ThemeData dark() => _build(AppColorPalette.dark, Brightness.dark);
+  /// [accent] 는 강조 색 (#329). 알림 화면은 인자 없이 불러 늘 민트
+  static ThemeData dark({
+    AppAccentPreference accent = AppAccentPreference.mint,
+  }) => _build(
+    accent.applyTo(AppColorPalette.dark, Brightness.dark),
+    Brightness.dark,
+  );
 
-  static ThemeData light() => _build(AppColorPalette.light, Brightness.light);
+  static ThemeData light({
+    AppAccentPreference accent = AppAccentPreference.mint,
+  }) => _build(
+    accent.applyTo(AppColorPalette.light, Brightness.light),
+    Brightness.light,
+  );
 
   static ThemeData _build(AppColorPalette p, Brightness brightness) {
     final colorScheme = ColorScheme(
