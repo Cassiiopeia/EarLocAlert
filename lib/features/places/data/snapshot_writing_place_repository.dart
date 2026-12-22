@@ -52,6 +52,12 @@ class SnapshotWritingPlaceRepository implements PlaceRepository {
   }
 
   @override
+  Future<void> markRung(String id) async {
+    await _database.markRung(id);
+    await _refreshAfterWrite('markRung');
+  }
+
+  @override
   Future<void> setEnabledMany(Map<String, bool> enabledById) async {
     await _database.setEnabledMany(enabledById);
     await _refreshAfterWrite('setEnabledMany');

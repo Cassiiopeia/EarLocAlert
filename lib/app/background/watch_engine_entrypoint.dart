@@ -17,6 +17,8 @@ import '../../features/geofence/data/android_geofence_monitor.dart';
 import '../../features/geofence/data/drift_geofence_event_repository.dart';
 import '../../features/geofence/data/drift_geofence_state_repository.dart';
 import '../../features/geofence/domain/geofence_evaluator.dart';
+import '../../features/places/data/place_repository_provider.dart';
+import '../../features/places/data/snapshot_writing_place_repository.dart';
 import '../../features/places/data/drift_place_repository.dart';
 import '../../features/places/domain/place_repository.dart';
 import '../../core/entitlement/place_limits.dart';
@@ -75,6 +77,10 @@ void watchEngineMain() {
   final host = WatchEngineHost(
     processor: GeofenceBackgroundProcessor(
       places: places,
+      markRung: SnapshotWritingPlaceRepository(
+        databasePlaces,
+        alarmSnapshotFile(),
+      ).markRung,
       states: states,
       events: DeferredWriteGeofenceEventRepository(
         DriftGeofenceEventRepository(db),

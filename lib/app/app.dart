@@ -316,6 +316,9 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
       // 화면 없이 울리던 세션이면 알림 화면이 반복 알림을 대신한다 (이슈 #233)
       unawaited(_backgroundRinger.onForeground());
       // 확인 못 한 구매 마저 확인·환불 반영 (#294) — 엔진이 며칠 살아 있어도 3일 자동 환불 전에 닿게
+      // 감시 엔진(다른 isolate)이 끈 한 번만 장소를 목록에 반영 (#328)
+      final database = ref.read(appDatabaseProvider);
+      database.notifyUpdates({TableUpdate.onTable(database.alertPlaces)});
       unawaited(ref.read(proAccessCoordinatorProvider).onResumed());
       // 다른 기기에서 바꾼 장소 반영 (#330)
       ref.read(cloudSyncCoordinatorProvider).onResumed();

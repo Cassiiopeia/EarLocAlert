@@ -101,6 +101,7 @@ IosAdaptiveWatch iosAdaptiveWatch(Ref ref) {
     platform: const IosWatchChannel(),
     processor: GeofenceBackgroundProcessor(
       places: places,
+      markRung: appPlaces.markRung,
       states: ref.watch(geofenceStateRepositoryProvider),
       events: ref.watch(geofenceEventRepositoryProvider),
       evaluator: const GeofenceEvaluator(),

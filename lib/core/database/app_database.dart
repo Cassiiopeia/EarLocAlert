@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   /// v4 — `alert_places.vibration_pattern` 추가 (#311)
   /// v5 — `place_routines` 테이블 추가 (#315)
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   /// 기존 사용자의 데이터를 살린 채 컬럼을 더한다.
   ///
@@ -80,6 +80,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         // nullable 이라 기존 장소는 기본 패턴을 따름 (진동 변화 없음)
         await m.addColumn(alertPlaces, alertPlaces.vibrationPattern);
+      }
+      if (from < 6) {
+        await m.addColumn(alertPlaces, alertPlaces.ringsOnce);
+        await m.addColumn(alertPlaces, alertPlaces.hasRung);
       }
       if (from < 5) {
         // 새 테이블이라 기존 데이터 변화 없음

@@ -57,6 +57,8 @@ abstract final class AlarmSnapshotCodec {
     'soundEnabled': place.soundEnabled,
     'sound': place.sound.storageValue,
     'vibrationPattern': place.vibrationPattern?.name,
+    'ringsOnce': place.ringsOnce,
+    'hasRung': place.hasRung,
     'schedules': [
       for (final schedule in place.schedules)
         AlertScheduleJson.toJson(schedule),
@@ -80,6 +82,9 @@ abstract final class AlarmSnapshotCodec {
       vibrationPattern: VibrationPattern.tryParse(
         json['vibrationPattern'] as String?,
       ),
+      // 옛 스냅샷에는 없음 (#328)
+      ringsOnce: json['ringsOnce'] == true,
+      hasRung: json['hasRung'] == true,
       schedules: AlertScheduleJson.listFromJson(json['schedules']),
       createdAt: DateTime.parse(_required<String>(json, 'createdAt')).toUtc(),
     );

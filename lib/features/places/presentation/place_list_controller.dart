@@ -45,6 +45,9 @@ class PlaceActions extends _$PlaceActions {
 
     /// 이 장소 진동 패턴 (#311). null 이면 기본 패턴 설정 따름
     VibrationPattern? vibrationPattern,
+
+    /// 첫 알림 뒤 끔 (#328)
+    bool ringsOnce = false,
   }) async {
     final repo = ref.read(placeRepositoryProvider);
     final isNew = id == null;
@@ -80,6 +83,7 @@ class PlaceActions extends _$PlaceActions {
         soundEnabled: soundEnabled,
         sound: sound,
         vibrationPattern: vibrationPattern,
+        ringsOnce: ringsOnce,
         schedules: schedules,
         enabled: existing?.enabled ?? true,
         createdAt: existing?.createdAt ?? DateTime.now().toUtc(),
@@ -97,7 +101,7 @@ class PlaceActions extends _$PlaceActions {
           'direction=${direction.name} sound=$soundEnabled '
           'tone=${sound.storageValue} '
           'vibration=${vibrationPattern?.name ?? "default"} '
-          'schedules=${schedules.length}',
+          'schedules=${schedules.length} once=$ringsOnce',
     );
     return const [];
   }

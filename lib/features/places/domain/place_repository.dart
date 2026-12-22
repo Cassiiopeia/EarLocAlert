@@ -21,6 +21,9 @@ abstract interface class PlaceRepository {
   /// 활성/비활성 토글 (F1.7)
   Future<void> setEnabled(String id, {required bool enabled});
 
+  /// 한 번만 장소가 울림: 끄고 울린 표시 (#328)
+  Future<void> markRung(String id);
+
   /// 여러 장소 켜기·끄기를 한 번에 (#315 루틴). 감시 동기화가 한 번만 돌게 한 트랜잭션
   Future<void> setEnabledMany(Map<String, bool> enabledById);
 

@@ -118,6 +118,20 @@ class PlaceCard extends StatelessWidget {
                           color: secondary,
                         ),
                       ),
+                      // 한 번만 장소 (#328): 울려서 꺼졌으면 다시 켜라고 알림
+                      if (place.ringsOnce) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          !enabled && place.hasRung
+                              ? context.l10n.placeRungDoneInfo
+                              : context.l10n.placeRingsOnceInfo,
+                          style: context.appTextStyles.caption.copyWith(
+                            color: secondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                       // 시간대가 걸려 있으면 드러낸다 — 창 밖이라 안 울린
                       // 것을 알 방법이 없으면 사용자는 앱을 믿지 못한다
                       // (F4.5 와 같은 이유, 이슈 #81)

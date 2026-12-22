@@ -146,6 +146,8 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
   /// null 이면 기본 패턴 설정 따름 (#311)
   late VibrationPattern? _vibrationPattern = widget.existing?.vibrationPattern;
 
+  late bool _ringsOnce = widget.existing?.ringsOnce ?? false;
+
   /// 조회로 얻은 알림음 이름. null 이면 잠정값을 쓴다.
   ///
   /// 잠정값은 번역이 필요해 `BuildContext` 가 있어야 만들 수 있다 —
@@ -208,6 +210,15 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
     setState(() => _vibrationPattern = choice.pattern);
   }
 
+  /// 알림 횟수 고르기 (#328): 잠긴 상태의 "한 번만" 은 프로 안내. 이미 고른 값은 유지
+  void _selectRingsOnce(bool ringsOnce) {
+    if (ringsOnce && !_ringsOnce && !widget.isRingsOnceUnlocked) {
+      widget.onUnlockRingsOnce?.call();
+      return;
+    }
+    setState(() => _ringsOnce = ringsOnce);
+  }
+
   Future<void> _pickSound() async {
     final pick = widget.onPickSound;
     if (pick == null) return;
@@ -251,6 +262,7 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
     sound: _sound,
     schedules: _schedules,
     vibrationPattern: _vibrationPattern,
+    ringsOnce: _ringsOnce,
   ).hasUnsavedChangesFrom(widget.existing);
 
   /// 나가도 되는지 묻는다 (이슈 #112).
@@ -385,6 +397,11 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
                       setState(() => _soundEnabled = value),
                   soundLabel: _soundLabel ?? _fallbackLabel(l10n, _sound),
                   onPickSound: widget.onPickSound == null ? null : _pickSound,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _PlaceFormRepeatSection(
+                  ringsOnce: _ringsOnce,
+                  onChanged: _selectRingsOnce,
                 ),
                 if (widget.onPickVibrationPattern != null) ...[
                   const SizedBox(height: AppSpacing.md),
@@ -553,6 +570,7 @@ class _PlaceFormScreenState extends ConsumerState<PlaceFormScreen> {
                   soundEnabled: _soundEnabled,
                   sound: _sound,
                   vibrationPattern: _vibrationPattern,
+                  ringsOnce: _ringsOnce,
                   schedules: _schedules,
                 );
     } on Object catch (error) {
