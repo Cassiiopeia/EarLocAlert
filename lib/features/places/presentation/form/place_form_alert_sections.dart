@@ -144,8 +144,7 @@ class _PlaceFormRepeatSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.placeFormRepeatTitle, style: context.appTextStyles.body),
-        const SizedBox(height: AppSpacing.xs),
+        SectionTitleWithTrailingValue(l10n.placeFormRepeatTitle),
         IconLabelSegmentedControl<bool>(
           segments: [
             IconLabelSegment(

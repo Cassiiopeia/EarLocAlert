@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../core/domain/vibration_pattern.dart';
 import '../../../core/entitlement/place_limits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/foundation/app_accent_preference.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
 import '../../../core/ui/foundation/app_spacing.dart';
 
 /// 프로 혜택 한 줄: 아이콘, 항목 이름, 프로 값 (null = 체크 표시)
 typedef ProBenefit = ({IconData icon, String label, String? value});
 
-/// 프로 혜택 8개 (#352, #330): 문구는 프로 안내 시트 비교표와 같은 키, 아이콘은 설정 화면과 같은 outlined
+/// 프로 혜택 10개 (#352, #330): 문구는 프로 안내 시트 비교표와 같은 키, 아이콘은 설정 화면과 같은 outlined
 List<ProBenefit> proBenefitsOf(AppLocalizations l10n) => [
   (
     icon: Icons.place_outlined,
@@ -30,6 +31,13 @@ List<ProBenefit> proBenefitsOf(AppLocalizations l10n) => [
     icon: Icons.history_outlined,
     label: l10n.proRowHistory,
     value: l10n.proValueFullHistory,
+  ),
+  // 한 번만 울리기 (#328), 강조 색 (#329)
+  (icon: Icons.looks_one_outlined, label: l10n.proRowRingsOnce, value: null),
+  (
+    icon: Icons.palette_outlined,
+    label: l10n.proRowAccent,
+    value: l10n.proValueColorCount(AppAccentPreference.values.length),
   ),
   (icon: Icons.route_outlined, label: l10n.proRowRoutines, value: null),
   (icon: Icons.cloud_sync_outlined, label: l10n.proRowBackup, value: null),

@@ -1170,5 +1170,12 @@
   "accentBlue": "파랑",
   "accentPurple": "보라",
   "accentPink": "분홍",
-  "accentOrange": "주황"
+  "accentOrange": "주황",
+  "proRowRingsOnce": "한 번만 울리기",
+  "proRowAccent": "강조 색",
+  "proValueDefaultAccent": "민트",
+  "proValueColorCount": "{count}가지",
+  "@proValueColorCount": {
+    "placeholders": {"count": {"type": "int"}}
+  }
 }

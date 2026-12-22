@@ -4013,6 +4013,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'주황'**
   String get accentOrange;
+
+  /// No description provided for @proRowRingsOnce.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번만 울리기'**
+  String get proRowRingsOnce;
+
+  /// No description provided for @proRowAccent.
+  ///
+  /// In ko, this message translates to:
+  /// **'강조 색'**
+  String get proRowAccent;
+
+  /// No description provided for @proValueDefaultAccent.
+  ///
+  /// In ko, this message translates to:
+  /// **'민트'**
+  String get proValueDefaultAccent;
+
+  /// No description provided for @proValueColorCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}가지'**
+  String proValueColorCount(int count);
 }
 
 class _AppLocalizationsDelegate

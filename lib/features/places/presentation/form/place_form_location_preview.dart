@@ -114,8 +114,9 @@ class _LocationPreviewState extends State<_LocationPreview> {
                       Marker(
                         markerId: const MarkerId('picked'),
                         position: target,
+                        // 원과 같은 색 (강조 색 #329)
                         icon: BitmapDescriptor.defaultMarkerWithHue(
-                          BitmapDescriptor.hueCyan,
+                          HSVColor.fromColor(semantic.alertEnter).hue,
                         ),
                       ),
                     },

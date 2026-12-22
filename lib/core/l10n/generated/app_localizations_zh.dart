@@ -2095,4 +2095,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accentOrange => '橙色';
+
+  @override
+  String get proRowRingsOnce => '仅响一次';
+
+  @override
+  String get proRowAccent => '强调色';
+
+  @override
+  String get proValueDefaultAccent => '薄荷绿';
+
+  @override
+  String proValueColorCount(int count) {
+    return '$count种';
+  }
 }

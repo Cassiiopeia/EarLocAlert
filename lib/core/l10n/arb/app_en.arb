@@ -763,5 +763,9 @@
   "accentBlue": "Blue",
   "accentPurple": "Purple",
   "accentPink": "Pink",
-  "accentOrange": "Orange"
+  "accentOrange": "Orange",
+  "proRowRingsOnce": "Ring only once",
+  "proRowAccent": "Accent color",
+  "proValueDefaultAccent": "Mint",
+  "proValueColorCount": "{count} colors"
 }
