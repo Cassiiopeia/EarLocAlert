@@ -84,7 +84,7 @@ print_alert_timeline() {
       | tail -20 | cut -c1-220 | sed 's/^/  /'
     echo "  -- diagnostic.app.log (app)"
     read_log_since diagnostic.app.log "$since" \
-      | grep -E "pending alert|alert session promoted|alert promotion failed|ringing alert|session dismissed" \
+      | grep -E "pending alert|alert session promoted|alert promotion failed|ringing alert|session dismissed|onboarding (finished|exit)" \
       | tail -8 | cut -c1-220 | sed 's/^/  /'
   } | tee -a "$REPORT_DIR/timeline_${scenario}.txt"
 }
@@ -202,6 +202,8 @@ xml = sys.stdin.read()
 texts = [t for t in re.findall(r"(?:text|content-desc)=\"([^\"]+)\"", xml) if t.strip()]
 print("  visible: " + " | ".join(texts[:25])[:600])
 ' 2>/dev/null || true
+    # 화면이 왜 바뀌었는지 가릴 수 있게 앱 로그 끝부분도 남김
+    read_log_since diagnostic.app.log 1970 | tail -15 | cut -c1-200 | sed 's/^/  /'
     # 실패 화면을 리포트에 남김 (마지막 덤프와 스크린샷)
     mkdir -p "$REPORT_DIR"
     adb_device pull /sdcard/e2e_window.xml "$REPORT_DIR/dismiss_failed_$(date +%H%M%S).xml" >/dev/null 2>&1 || true
