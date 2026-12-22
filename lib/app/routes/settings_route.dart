@@ -274,6 +274,19 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
           : null,
       // 앱 언어 (이슈 #163) — 고르면 바로 적용되고 저장된다
       // 화면 모드 (이슈 #272) — 고르면 바로 적용되고 저장된다
+      // 강조 색 (#329): 무료는 민트로 보이고, 다른 색을 고르면 프로 안내
+      accentPreference:
+          ref.watch(featureAccessControllerProvider).canUseAccentColors
+          ? ref.watch(appAccentControllerProvider)
+          : AppAccentPreference.mint,
+      onAccentChanged: (next) =>
+          unawaited(ref.read(appAccentControllerProvider.notifier).select(next)),
+      onUnlockAccent:
+          ref.watch(featureAccessControllerProvider).canUseAccentColors
+          ? null
+          : () => unawaited(
+              showProOfferSheet(context, entry: ProOfferEntry.accentColor),
+            ),
       themePreference: ref.watch(appThemeControllerProvider),
       onThemeChanged: (next) =>
           unawaited(ref.read(appThemeControllerProvider.notifier).select(next)),

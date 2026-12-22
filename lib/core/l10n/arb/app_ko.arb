@@ -1158,5 +1158,12 @@
   "diagnosticsEmptyDetail": "앱을 다시 켜거나 감시가 시작되면 쌓여요",
   "routineEmptyTitle": "아직 루틴이 없어요",
   "commonRetry": "다시 시도",
-  "commonClearSearch": "검색어 지우기"
+  "commonClearSearch": "검색어 지우기",
+  "settingsAccentTitle": "강조 색",
+  "accentSheetHint": "버튼과 선택 표시에 쓰는 색이에요. 알림 화면은 항상 민트예요",
+  "accentMint": "민트",
+  "accentBlue": "파랑",
+  "accentPurple": "보라",
+  "accentPink": "분홍",
+  "accentOrange": "주황"
 }

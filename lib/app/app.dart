@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ui/foundation/app_accent_controller.dart';
+import '../core/ui/foundation/app_accent_preference.dart';
 import '../core/ui/foundation/app_theme_controller.dart';
 import '../core/config/build_info.dart';
 import '../core/config/dev_flag.dart';
@@ -511,6 +513,10 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
     // 사용자가 고른 언어가 기기 언어보다 우선한다. `system` 이면 기기 언어를
     // 따르고, 지원하지 않는 언어이면 영어다 (이슈 #163)
     final language = ref.watch(appLanguageControllerProvider);
+    // 강조 색은 프로 (#329): 환불되면 저장값은 두고 민트로 보임
+    final accent = ref.watch(featureAccessControllerProvider).canUseAccentColors
+        ? ref.watch(appAccentControllerProvider)
+        : AppAccentPreference.mint;
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appName,
       locale: language.locale,
@@ -519,8 +525,8 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
       localeListResolutionCallback: (deviceLocales, supported) =>
           resolveAppLocale(language, deviceLocales ?? const []),
       // 라이트·다크 두 벌 (이슈 #272). 사용자가 설정에서 고르고, 기본은 기기를 따른다
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(accent: accent),
+      darkTheme: AppTheme.dark(accent: accent),
       themeMode: ref.watch(appThemeControllerProvider).themeMode,
       debugShowCheckedModeBanner: false,
       routerConfig: _router,

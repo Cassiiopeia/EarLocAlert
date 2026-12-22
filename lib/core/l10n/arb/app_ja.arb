@@ -751,5 +751,12 @@
   "diagnosticsEmptyDetail": "アプリを再起動するか監視が始まると記録されます。",
   "routineEmptyTitle": "まだルーティンがありません",
   "commonRetry": "再試行",
-  "commonClearSearch": "検索語を消去"
+  "commonClearSearch": "検索語を消去",
+  "settingsAccentTitle": "アクセントカラー",
+  "accentSheetHint": "ボタンや選択の表示に使う色です。通知画面は常にミントです",
+  "accentMint": "ミント",
+  "accentBlue": "ブルー",
+  "accentPurple": "パープル",
+  "accentPink": "ピンク",
+  "accentOrange": "オレンジ"
 }

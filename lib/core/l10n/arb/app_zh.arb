@@ -751,5 +751,12 @@
   "diagnosticsEmptyDetail": "重新打开应用或开始监测后就会出现记录。",
   "routineEmptyTitle": "还没有例程",
   "commonRetry": "重试",
-  "commonClearSearch": "清除搜索"
+  "commonClearSearch": "清除搜索",
+  "settingsAccentTitle": "强调色",
+  "accentSheetHint": "用于按钮和选中状态。提醒界面始终为薄荷色",
+  "accentMint": "薄荷绿",
+  "accentBlue": "蓝色",
+  "accentPurple": "紫色",
+  "accentPink": "粉色",
+  "accentOrange": "橙色"
 }

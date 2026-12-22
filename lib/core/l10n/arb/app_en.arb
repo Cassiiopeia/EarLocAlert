@@ -751,5 +751,12 @@
   "diagnosticsEmptyDetail": "They will appear when you reopen the app or monitoring starts.",
   "routineEmptyTitle": "No routines yet",
   "commonRetry": "Try again",
-  "commonClearSearch": "Clear search"
+  "commonClearSearch": "Clear search",
+  "settingsAccentTitle": "Accent color",
+  "accentSheetHint": "Used for buttons and selections. The alert screen stays mint",
+  "accentMint": "Mint",
+  "accentBlue": "Blue",
+  "accentPurple": "Purple",
+  "accentPink": "Pink",
+  "accentOrange": "Orange"
 }

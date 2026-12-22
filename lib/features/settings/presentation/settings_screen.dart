@@ -6,11 +6,13 @@ import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/locale_resolver.dart';
 import 'language_sheet.dart';
+import 'accent_color_sheet.dart';
 import 'theme_mode_sheet.dart';
 import '../../../core/ui/components/grouped_list_row.dart';
 import '../../../core/ui/feedback/app_feedback.dart';
 import '../../../core/ui/components/grouped_list_section.dart';
 import '../../../core/ui/components/locked_content_blur.dart';
+import '../../../core/ui/foundation/app_accent_preference.dart';
 import '../../../core/ui/foundation/app_theme_preference.dart';
 
 import '../../../core/ui/foundation/app_color_palette.dart';
@@ -87,6 +89,9 @@ class SettingsScreen extends StatelessWidget {
     required this.onLanguageChanged,
     required this.themePreference,
     required this.onThemeChanged,
+    required this.accentPreference,
+    required this.onAccentChanged,
+    this.onUnlockAccent,
     required this.appVersion,
     this.onCheckUpdate,
     required this.onOpenTerms,
@@ -151,6 +156,11 @@ class SettingsScreen extends StatelessWidget {
   /// 화면 모드 (이슈 #272). app 계층이 값을 내려주고, 고르면 바로 적용된다
   final AppThemePreference themePreference;
   final ValueChanged<AppThemePreference> onThemeChanged;
+
+  /// 지금 보이는 강조 색 (#329). [onUnlockAccent] 가 있으면 잠겨 있어 민트 외는 프로 안내
+  final AppAccentPreference accentPreference;
+  final ValueChanged<AppAccentPreference> onAccentChanged;
+  final VoidCallback? onUnlockAccent;
 
   /// 설치된 앱 버전과 업데이트 확인 (이슈 #179). app 계층이 값과 동작을 내려준다.
   /// 버전은 읽기 전에도 `-` 로 자리를 지킨다 — 줄이 깜빡이며 생기지 않게 한다
@@ -235,6 +245,17 @@ class SettingsScreen extends StatelessWidget {
       onActionPressed: () => onThemeChanged(themePreference),
       duration: const Duration(seconds: 8),
     );
+  }
+
+  Future<void> _openAccent(BuildContext context) async {
+    final picked = await showAccentColorSheet(
+      context,
+      current: accentPreference,
+    );
+    if (picked == null || picked == accentPreference) return;
+    final unlock = onUnlockAccent;
+    if (unlock != null) return unlock();
+    onAccentChanged(picked);
   }
 
   /// 장소 백업·동기화 네 줄 (내보내기, 불러오기, 자동 백업, 드라이브 동기화). 무료면 한 덩어리로 흐리게 잠금 (#294)
@@ -368,6 +389,15 @@ class SettingsScreen extends StatelessWidget {
                   title: context.l10n.settingsThemeTitle,
                   subtitle: themePreferenceLabel(context.l10n, themePreference),
                   onTap: () => _openTheme(context),
+                ),
+                GroupedListRow.navigation(
+                  icon: Icons.palette_outlined,
+                  title: context.l10n.settingsAccentTitle,
+                  subtitle: accentPreferenceLabel(
+                    context.l10n,
+                    accentPreference,
+                  ),
+                  onTap: () => _openAccent(context),
                 ),
                 GroupedListRow.navigation(
                   icon: Icons.help_outline,
