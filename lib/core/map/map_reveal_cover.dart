@@ -2,13 +2,14 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../diagnostics/diagnostics.dart';
 import '../ui/foundation/app_color_palette.dart';
 
-/// 지도 타일이 그려지기 전의 밝은 바탕을 가린다 (이슈 #143)
+/// 다크 모드에서 지도 타일이 그려지기 전의 밝은 바탕을 가린다 (이슈 #143)
 ///
 /// 콜드 스타트마다 지도 영역이 2~3초 **밝은 베이지**로 보였다가 어두워졌다.
 /// 스타일 적용 실패가 아니라 타일을 받기 전 Maps SDK 의 기본 바탕이다 —
@@ -84,6 +85,10 @@ class _MapRevealCoverState extends State<MapRevealCover> {
 
   @override
   Widget build(BuildContext context) {
+    // 덮개는 다크 전용: 라이트 지도는 항상 밝아 걷는 조건(밝은 픽셀 5% 미만)을 못 채움
+    if (Theme.brightnessOf(context) == Brightness.light) {
+      return widget.builder((_) {});
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
