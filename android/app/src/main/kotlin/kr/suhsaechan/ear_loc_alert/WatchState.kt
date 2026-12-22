@@ -57,6 +57,11 @@ object WatchState {
         prefs(context).edit().putLong(KEY_REGISTERED_AT, nowMs).apply()
     }
 
+    /** 등록 실패: 감시 점검이 다시 등록하도록 기록을 지움 */
+    fun clearRegistered(context: Context) {
+        prefs(context).edit().remove(KEY_REGISTERED_AT).apply()
+    }
+
     fun markEvent(context: Context, nowMs: Long = System.currentTimeMillis()) {
         prefs(context).edit().putLong(KEY_EVENT_AT, nowMs).apply()
     }

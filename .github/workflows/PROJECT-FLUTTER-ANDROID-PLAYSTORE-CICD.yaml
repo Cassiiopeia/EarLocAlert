@@ -105,10 +105,9 @@ env:
 
 jobs:
   # 도착 알림 e2e 게이트 (#428): push 배포만. 실패하면 아래 prepare-build 가 건너뛰어져 스토어 업로드가 멈춘다.
-  # 수동 실행은 같은 커밋이 push 에서 이미 통과했으므로 다시 돌리지 않는다. 긴급 우회는 레포 변수 E2E_GATE_BYPASS_REASON.
+  # 수동 실행도 그 커밋을 다시 시험한다 (통과 여부를 모르는 커밋 차단, #448). 긴급 우회는 레포 변수 E2E_GATE_BYPASS_REASON.
   arrival-e2e-gate:
     name: 도착 알림 e2e 게이트
-    if: ${{ github.event_name == 'push' }}
     uses: ./.github/workflows/PROJECT-FLUTTER-ARRIVAL-E2E-GATE.yaml
     secrets: inherit
 
@@ -126,6 +125,7 @@ jobs:
       version: ${{ steps.current_version.outputs.version }}
       version_code: ${{ steps.current_version.outputs.version_code }}
       project_type: ${{ steps.current_version.outputs.project_type }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
 
     steps:
       - name: Checkout repository
@@ -136,6 +136,14 @@ jobs:
 
       - name: Pull latest changes
         run: git pull origin main
+
+      # 게이트가 시험한 커밋과 같은 코드인지 확인하고 SHA 고정
+      - name: HEAD SHA 고정
+        id: commit
+        working-directory: ${{ github.workspace }}
+        run: |
+          bash .github/scripts/verify_tested_commit.sh "$GITHUB_SHA"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Create .env file
         env:
@@ -243,11 +251,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ needs.prepare-build.outputs.commit_sha }}
           fetch-depth: 0
-
-      - name: Pull latest changes
-        run: git pull origin main
 
       # 프로젝트 파일들 다운로드
       - name: Download project files
@@ -582,7 +587,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ needs.prepare-build.outputs.commit_sha }}
           fetch-depth: 0
 
       # Service Account JSON 설정

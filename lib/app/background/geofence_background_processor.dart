@@ -77,6 +77,13 @@ class GeofenceBackgroundProcessor {
   /// 있는 동안만 유지되며, 프로세스가 새로 뜨면 비어 있다 — 그때는
   /// 검증을 건너뛴다. 근거 없이 막으면 진짜 도착을 놓친다.
   PositionSample? _lastSample;
+
+  /// 거부된 측정이 이어진 구간의 시작과 마지막 (#448)
+  PositionSample? _rejectedRunStart;
+  PositionSample? _lastRejected;
+
+  /// 거부된 측정을 새 기준으로 받아들이기까지의 시간
+  static const Duration _baselineRecoveryAfter = Duration(seconds: 30);
   final DateTime Function() _clock;
 
   /// OS 지오펜스 이벤트 하나를 처리하고 **알림까지 발행한다.**
@@ -208,9 +215,7 @@ class GeofenceBackgroundProcessor {
   /// 서비스가 위치를 직접 받을 때 쓴다.
   ///
   /// 여러 장소가 동시에 전이할 수 있지만 **알림은 하나만 돌려준다** —
-  /// 진동과 화면은 하나뿐이다. 나머지 장소의 상태·이력은 정상 기록된다.
-  /// 먼저 발견된 것을 쓰는 이유는 목록 순서가 생성 시각 오름차순이라
-  /// 결정적이기 때문이다.
+  /// 진동과 화면은 하나뿐이다. 장소 이름은 합쳐 보인다 ([_mergeSimultaneousAlerts]).
   Future<PendingAlert?> handlePosition({required PositionSample sample}) {
     return _serialize(() => _handlePositionLocked(sample: sample));
   }
@@ -219,18 +224,19 @@ class GeofenceBackgroundProcessor {
     required PositionSample sample,
   }) async {
     final places = await _places.findAll();
-    PendingAlert? firstAlert;
+    final alerts = <PendingAlert>[];
     var inspected = 0;
 
     // **정밀 측정도 튈 수 있다** (이슈 #131). 실기기 로그에서 네이티브가
     // 같은 튄 좌표를 정밀 감시에도 넣었고, 두 경로가 함께 가짜 알림을 냈다.
     if (!isPlausibleMove(
-      from: _lastSample,
-      latitude: sample.latitude,
-      longitude: sample.longitude,
-      at: sample.timestamp,
-      accuracyMeters: sample.accuracyMeters,
-    )) {
+          from: _lastSample,
+          latitude: sample.latitude,
+          longitude: sample.longitude,
+          at: sample.timestamp,
+          accuracyMeters: sample.accuracyMeters,
+        ) &&
+        !_isBaselineRecovered(sample)) {
       Diagnostics.log(
         'engine',
         'precise decision lat=${sample.latitude} lng=${sample.longitude} '
@@ -242,6 +248,8 @@ class GeofenceBackgroundProcessor {
       return null;
     }
     _lastSample = sample;
+    _rejectedRunStart = null;
+    _lastRejected = null;
 
     for (final place in places) {
       // 비활성 장소는 상태도 건드리지 않는다 — 다시 켤 때 묵은 상태와
@@ -279,8 +287,9 @@ class GeofenceBackgroundProcessor {
         // 변화가 없는 판정은 호출부가 한 줄로 요약한다 (이슈 #127).
         logQuietDecision: false,
       );
-      firstAlert ??= alert;
+      if (alert != null) alerts.add(alert);
     }
+    final firstAlert = _mergeSimultaneousAlerts(alerts);
 
     // **두 줄을 한 줄로 합친다** (이슈 #127). 예전에는 좌표(`위치 측정`)와
     // 결과(`판정 결과 알림 없음`)가 따로 나와, 정보는 적은데 자리는 두 배로
@@ -295,6 +304,54 @@ class GeofenceBackgroundProcessor {
     }
 
     return firstAlert;
+  }
+
+  /// 튄 첫 측정이 기준이 된 경우의 복구 (#448)
+  ///
+  /// 거부된 측정끼리 서로 이어지며 [_baselineRecoveryAfter] 이상 계속되면 기준을 바꾼다.
+  /// 몇 초 만에 되돌아가는 튐(#131)은 그대로 거부
+  bool _isBaselineRecovered(PositionSample sample) {
+    final previous = _lastRejected;
+    _lastRejected = sample;
+    final isSameRun =
+        previous != null &&
+        isPlausibleMove(
+          from: previous,
+          latitude: sample.latitude,
+          longitude: sample.longitude,
+          at: sample.timestamp,
+          accuracyMeters: sample.accuracyMeters,
+        );
+    final runStart = isSameRun ? _rejectedRunStart : null;
+    if (runStart == null) {
+      _rejectedRunStart = sample;
+      return false;
+    }
+    return sample.timestamp.difference(runStart.timestamp) >=
+        _baselineRecoveryAfter;
+  }
+
+  /// 한 측정에서 여러 장소가 함께 전이한 경우: 진동·화면은 하나라 이름을 합침 (#448)
+  ///
+  /// 대표는 도착 알림 우선 (목록 순서), 같은 방향의 이름만 합침
+  PendingAlert? _mergeSimultaneousAlerts(List<PendingAlert> alerts) {
+    if (alerts.isEmpty) return null;
+    final primary = alerts.firstWhere(
+      (alert) => alert.direction == AlertDirection.enter,
+      orElse: () => alerts.first,
+    );
+    final merged = alerts
+        .where((alert) => alert.direction == primary.direction)
+        .toList();
+    if (merged.length == 1) return primary;
+    Diagnostics.log(
+      'engine',
+      'alerts merged places=${merged.map((alert) => alert.placeId).join(",")}',
+    );
+    return primary.copyWith(
+      placeName: merged.map((alert) => alert.placeName).join(', '),
+      soundEnabled: merged.any((alert) => alert.soundEnabled),
+    );
   }
 
   /// 전이를 이력에 남기고 알림이 필요한지 판단한다.

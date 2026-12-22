@@ -9,7 +9,7 @@
 # 실기기(Galaxy·iPhone) 확인은 이 게이트가 아니라 배포 직후 필수 절차다 (tool/e2e/README.md).
 #
 # 긴급 우회: 레포 변수 E2E_GATE_BYPASS_REASON 에 사유를 적으면 게이트를 건너뛰고 사유를 실행 요약에 남긴다. 끝나면 변수를 지운다.
-# 호출: PROJECT-FLUTTER-ANDROID-PLAYSTORE-CICD.yaml · PROJECT-FLUTTER-IOS-TESTFLIGHT.yaml 의 push 실행 (수동 실행은 같은 커밋이 push 에서 이미 통과)
+# 호출: PROJECT-FLUTTER-ANDROID-PLAYSTORE-CICD.yaml · PROJECT-FLUTTER-IOS-TESTFLIGHT.yaml 의 push·수동 실행
 # ===================================================================
 
 name: PROJECT-FLUTTER-ARRIVAL-E2E-GATE

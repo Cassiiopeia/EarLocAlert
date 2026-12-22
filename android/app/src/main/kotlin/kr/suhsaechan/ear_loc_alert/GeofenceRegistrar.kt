@@ -68,7 +68,7 @@ class GeofenceRegistrar(private val context: Context) {
      * 개수가 최대 40개(장소 20 × 2)라 부분 갱신의 복잡도가 이득보다 크다.
      */
     @SuppressLint("MissingPermission")
-    fun sync(fences: List<Map<String, Any?>>) {
+    fun sync(fences: List<Map<String, Any?>>, onFailure: () -> Unit = {}) {
         client.removeGeofences(pendingIntent())
         registered = emptySet()
         if (fences.isEmpty()) return
@@ -111,6 +111,7 @@ class GeofenceRegistrar(private val context: Context) {
                     // 걸리지 않은 채로 조용히 넘어간다 — 도착을 영영 감지하지
                     // 못하는데 예전에는 그 사실조차 알 수 없었다 (이슈 #95)
                     registered = emptySet()
+                    onFailure()
                     DiagnosticLog.write(context, "registrar", "geofence registration failed $error")
                 }
                 .addOnSuccessListener {
@@ -124,6 +125,7 @@ class GeofenceRegistrar(private val context: Context) {
         } catch (error: SecurityException) {
             // 배경 위치 권한이 없다 — 온보딩이 받아야 한다.
             // 권한을 받은 뒤 다음 장소 목록 변경에서 재시도된다.
+            onFailure()
             DiagnosticLog.write(context, "registrar", "location permission missing, registration unavailable $error")
         }
     }
