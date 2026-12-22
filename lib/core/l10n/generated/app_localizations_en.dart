@@ -2201,4 +2201,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accentOrange => 'Orange';
+
+  @override
+  String get proRowRingsOnce => 'Ring only once';
+
+  @override
+  String get proRowAccent => 'Accent color';
+
+  @override
+  String get proValueDefaultAccent => 'Mint';
+
+  @override
+  String proValueColorCount(int count) {
+    return '$count colors';
+  }
 }

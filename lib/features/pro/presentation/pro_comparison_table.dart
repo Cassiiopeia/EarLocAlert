@@ -4,11 +4,12 @@ import '../../../core/domain/vibration_pattern.dart';
 import '../../../core/entitlement/place_limits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/text/keep_all.dart';
+import '../../../core/ui/foundation/app_accent_preference.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
 import '../../../core/ui/foundation/app_spacing.dart';
 import '../domain/pro_offer_entry.dart';
 
-/// 무료·프로 비교표 (#366): 기본 알림 1줄 + 프로 혜택 8줄, 들어온 자리의 혜택 줄을 민트 면으로 강조
+/// 무료·프로 비교표 (#366): 기본 알림 1줄 + 프로 혜택 10줄, 들어온 자리의 혜택 줄을 민트 면으로 강조
 class ProComparisonTable extends StatelessWidget {
   const ProComparisonTable({required this.highlight, super.key});
 
@@ -46,6 +47,14 @@ class ProComparisonTable extends StatelessWidget {
         l10n.proValueRecentHistory,
         l10n.proValueFullHistory,
         ProOfferHighlight.history,
+      ),
+      // 한 번만 울리기 (#328), 강조 색 (#329)
+      (l10n.proRowRingsOnce, '', null, null),
+      (
+        l10n.proRowAccent,
+        l10n.proValueDefaultAccent,
+        l10n.proValueColorCount(AppAccentPreference.values.length),
+        null,
       ),
       (l10n.proRowRoutines, '', null, ProOfferHighlight.routines),
       (l10n.proRowBackup, '', null, ProOfferHighlight.backup),

@@ -2113,4 +2113,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accentOrange => 'オレンジ';
+
+  @override
+  String get proRowRingsOnce => '一度だけ鳴らす';
+
+  @override
+  String get proRowAccent => 'アクセントカラー';
+
+  @override
+  String get proValueDefaultAccent => 'ミント';
+
+  @override
+  String proValueColorCount(int count) {
+    return '$count色';
+  }
 }

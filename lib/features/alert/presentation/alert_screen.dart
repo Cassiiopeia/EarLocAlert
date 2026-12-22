@@ -91,7 +91,7 @@ class AlertScreen extends StatelessWidget {
                   accent: accent,
                   // 기본 마커는 빨간색이라 이 화면의 색과 부딪힌다.
                   // 진입·이탈 색과 결이 맞는 것으로 고른다
-                  markerHue: markerHueFor(session.direction),
+                  markerHue: markerHueFor(session.direction, accent),
                   height: (constraints.maxHeight * _mapCardHeightRatio).clamp(
                     _mapCardMinHeight,
                     _mapCardMaxHeight,

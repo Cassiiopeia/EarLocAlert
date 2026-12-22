@@ -307,7 +307,7 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
                   zoom: places.isEmpty ? _fallback.zoom : 14,
                 ),
                 style: MapStyle.jsonForBrightness(Theme.of(context).brightness),
-                markers: _markers(places),
+                markers: _markers(places, semantic),
                 circles: _circles(places, semantic),
                 onMapCreated: (controller) {
                   _map = controller;
@@ -528,7 +528,7 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
     );
   }
 
-  Set<Marker> _markers(List<AlertPlace> places) {
+  Set<Marker> _markers(List<AlertPlace> places, AppSemanticColors semantic) {
     return {
       for (final place in places)
         Marker(
@@ -536,7 +536,9 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
           position: LatLng(place.latitude, place.longitude),
           // 비활성 장소는 흐리게 — 지도에서 지워버리면 "왜 안 보이지"가 된다
           alpha: place.enabled ? 1 : 0.45,
-          icon: BitmapDescriptor.defaultMarkerWithHue(_markerHue(place)),
+          icon: BitmapDescriptor.defaultMarkerWithHue(
+            _markerHue(place, semantic),
+          ),
           // **정보 말풍선을 띄우지 않는다** (이슈 #228). SDK 말풍선은 흰 바탕
           // 고정이라 다크 지도 위에서 혼자 튀었다. 마커를 누르면 시트의 카드가
           // 강조되고 원이 굵어져 같은 정보(이름·방향·반경)를 이미 보여준다
@@ -569,7 +571,8 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
   Color _directionColor(AlertPlace place, AppSemanticColors semantic) =>
       place.direction.colorFrom(semantic);
 
-  double _markerHue(AlertPlace place) => markerHueFor(place.direction);
+  double _markerHue(AlertPlace place, AppSemanticColors semantic) =>
+      markerHueFor(place.direction, _directionColor(place, semantic));
 
   /// 마커를 누르면 그 장소를 지목하고 시트를 연다.
   ///

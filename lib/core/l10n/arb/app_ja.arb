@@ -763,5 +763,9 @@
   "accentBlue": "ブルー",
   "accentPurple": "パープル",
   "accentPink": "ピンク",
-  "accentOrange": "オレンジ"
+  "accentOrange": "オレンジ",
+  "proRowRingsOnce": "一度だけ鳴らす",
+  "proRowAccent": "アクセントカラー",
+  "proValueDefaultAccent": "ミント",
+  "proValueColorCount": "{count}色"
 }

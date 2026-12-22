@@ -2117,4 +2117,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get accentOrange => '주황';
+
+  @override
+  String get proRowRingsOnce => '한 번만 울리기';
+
+  @override
+  String get proRowAccent => '강조 색';
+
+  @override
+  String get proValueDefaultAccent => '민트';
+
+  @override
+  String proValueColorCount(int count) {
+    return '$count가지';
+  }
 }
