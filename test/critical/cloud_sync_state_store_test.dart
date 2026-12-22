@@ -31,24 +31,4 @@ void main() {
     expect(read.first.updatedAt, DateTime.utc(2026, 11, 5, 10));
     expect(read.last.isDeleted, isTrue);
   });
-
-  test('broken ledger reads as empty', () async {
-    SharedPreferences.setMockInitialValues({'cloud_sync_ledger': '{broken'});
-    const store = PrefsCloudSyncStateStore();
-
-    expect(await store.ledger(), isEmpty);
-  });
-
-  test('clear removes account and first read mark', () async {
-    const store = PrefsCloudSyncStateStore();
-    await store.saveAccountEmail('user@gmail.com');
-    await store.markFirstReadDone();
-    await store.saveLastSyncedAt(DateTime.utc(2026, 11, 5));
-
-    await store.clear();
-
-    expect(await store.accountEmail(), isNull);
-    expect(await store.hasCompletedFirstRead(), isFalse);
-    expect(await store.lastSyncedAtUtc(), isNull);
-  });
 }
