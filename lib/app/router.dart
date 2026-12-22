@@ -113,15 +113,22 @@ abstract final class AppRoutes {
   static const settings = '/settings';
 }
 
-/// 온보딩 끝 > 홈. 잠금 화면 알람 권한은 여기서 한 번만 묻는다 (이슈 #235)
+/// 온보딩 끝 > 홈 (알림이 울리는 중이면 알림 화면). 잠금 화면 알람 권한은 여기서 한 번만 묻는다 (이슈 #235)
 /// 다시 온 사용자도 여기를 지나므로 앱 시작 시 묻는 자리이기도 함 — 이미 정해졌으면 아무것도 하지 않음
 void _finishOnboarding(BuildContext context) {
+  final container = ProviderScope.containerOf(context, listen: false);
   if (Platform.isIOS) {
     unawaited(
-      ProviderScope.containerOf(context, listen: false)
+      container
           .read(arrivalAlarmCoordinatorProvider)
           .requestIfUndetermined('onboarding_finished'),
     );
+  }
+  // 울리는 중이면 홈으로 덮지 않음: 새로 켜진 앱은 알림 승격이 자동 완료보다 먼저 올 수 있음 (#428)
+  if (container.read(activeAlertProvider) != null) {
+    Diagnostics.log('permission', 'onboarding exit kept alert screen');
+    context.go(AppRoutes.alert);
+    return;
   }
   context.go(AppRoutes.home);
 }
