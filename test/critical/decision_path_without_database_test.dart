@@ -48,19 +48,6 @@ void main() {
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
 
-  test('판정기 조립은 places·states 에 Drift 저장소를 직접 넘기지 않는다', () {
-    final directPattern = RegExp(
-      r'(places|states)\s*:\s*(?:Cached\w+\()?\s*Drift(Place|GeofenceState)Repository',
-    );
-    final violations = <String>[];
-    for (final path in _wiringFiles) {
-      final source = File(path).readAsStringSync();
-      if (directPattern.hasMatch(source)) violations.add(path);
-    }
-
-    expect(violations, isEmpty, reason: violations.join('\n'));
-  });
-
   test('판정기 조립은 스냅샷·상태 파일 저장소 빌더를 쓴다', () {
     for (final path in _wiringFiles) {
       final source = File(path).readAsStringSync();

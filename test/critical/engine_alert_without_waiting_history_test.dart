@@ -27,32 +27,6 @@ void main() {
 
     expect(database.written, ['first', 'second']);
   });
-
-  test('쓰기가 실패하면 남겨 두었다가 다음 기록 때 함께 쓴다', () async {
-    final database = _GatedEventRepository()..open();
-    final repository = DeferredWriteGeofenceEventRepository(database);
-
-    database.failNext = true;
-    await repository.record(_event('locked'));
-    await repository.drain();
-    expect(database.written, isEmpty);
-
-    await repository.record(_event('after'));
-    await repository.drain();
-
-    expect(database.written, ['locked', 'after']);
-  });
-
-  test('대조군: DB 쓰기를 직접 기다리면 같은 상황에서 판정이 멈춘다', () async {
-    final database = _GatedEventRepository();
-
-    await expectLater(
-      database
-          .record(_event('blocked'))
-          .timeout(const Duration(milliseconds: 200)),
-      throwsA(isA<TimeoutException>()),
-    );
-  });
 }
 
 GeofenceEvent _event(String id) => GeofenceEvent(

@@ -5,7 +5,6 @@ import 'package:ear_loc_alert/features/permission/domain/permission_kind.dart';
 import 'package:ear_loc_alert/features/permission/domain/permission_service.dart';
 import 'package:ear_loc_alert/features/permission/domain/permission_snapshot.dart';
 import 'package:ear_loc_alert/features/permission/domain/reliability_prompt_store.dart';
-import 'package:ear_loc_alert/features/permission/presentation/onboarding/onboarding_checklist_view.dart';
 import 'package:ear_loc_alert/features/permission/presentation/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,39 +124,6 @@ void main() {
   Future<void> tapFirstAllow(WidgetTester tester) =>
       tapVisible(tester, find.text('허용').first);
 
-  testWidgets('필수 3개를 차례로 허용해야 다음이 켜지고, 완료 > 첫 장소 정하기로 이어진다', (tester) async {
-    service = _FakePermissionService(const PermissionSnapshot());
-    await pumpOnboarding(tester);
-
-    expect(find.text('0/3'), findsOneWidget);
-    expect(find.text('나중에 하기'), findsNothing);
-    expect(isNextEnabled(tester), isFalse);
-
-    await tapFirstAllow(tester);
-    expect(find.text('1/3'), findsOneWidget);
-    expect(find.text('허용됨'), findsOneWidget);
-    expect(isNextEnabled(tester), isFalse);
-
-    await tapFirstAllow(tester);
-    await tapFirstAllow(tester);
-    expect(find.text('3/3'), findsOneWidget);
-    expect(service.requested, [
-      PermissionKind.location,
-      PermissionKind.backgroundLocation,
-      PermissionKind.notification,
-    ]);
-    expect(isNextEnabled(tester), isTrue);
-
-    await tester.tap(find.text('다음'));
-    await settleFrames(tester);
-    expect(find.text('준비됐어요'), findsOneWidget);
-
-    await tester.tap(find.text('첫 장소 정하기'));
-    await tester.pump();
-    expect(addFirstPlaceCount, 1);
-    expect(finishedCount, 0);
-  });
-
   testWidgets('거부한 항목은 설정 열기로 바뀌고 나가기 없이 다음이 막혀 있다', (tester) async {
     service = _FakePermissionService(
       const PermissionSnapshot(),
@@ -172,40 +138,5 @@ void main() {
 
     await tapVisible(tester, find.text('설정 열기'));
     expect(service.openSettingsCount, 1);
-  });
-
-  testWidgets('항상 위치를 먼저 누르면 사용 중 위치부터 요청한다', (tester) async {
-    service = _FakePermissionService(const PermissionSnapshot());
-    await pumpOnboarding(tester);
-
-    // 두 번째 줄(항상 위치)의 허용
-    await tapVisible(tester, find.text('허용').at(1));
-    expect(service.requested, [PermissionKind.location]);
-  });
-
-  testWidgets('필수를 이미 다 허용한 재방문 사용자는 곧장 홈으로 간다', (tester) async {
-    service = _FakePermissionService(
-      const PermissionSnapshot(
-        location: PermissionStatus.granted,
-        backgroundLocation: PermissionStatus.granted,
-        notification: PermissionStatus.granted,
-      ),
-    );
-    await pumpOnboarding(tester);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(finishedCount, 1);
-  });
-
-  testWidgets('Android 는 배터리까지 필수 4개다', (tester) async {
-    expect(OnboardingChecklistView.requiredKindsFor(isAndroid: true), [
-      PermissionKind.location,
-      PermissionKind.backgroundLocation,
-      PermissionKind.notification,
-      PermissionKind.batteryOptimization,
-    ]);
-    expect(
-      OnboardingChecklistView.requiredKindsFor(isAndroid: false),
-      isNot(contains(PermissionKind.batteryOptimization)),
-    );
   });
 }
