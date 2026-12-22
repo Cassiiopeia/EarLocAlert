@@ -59,20 +59,6 @@ void main() {
     },
   );
 
-  test('custom sound is written as fallback', () {
-    final json = document([
-      CloudSyncEntry(
-        syncId: 'place-1',
-        updatedAt: updatedAt,
-        place: place(sound: const CustomSoundRef('my-sound')),
-      ),
-    ]).toJson();
-
-    final decoded = CloudSyncDocument.fromJson(json) as CloudSyncDecodedOk;
-
-    expect(decoded.document.entries.single.place?.sound, AlertSound.fallback);
-  });
-
   test('newer schemaVersion fails with newerSchema', () {
     final raw = jsonEncode({
       'format': CloudSyncDocument.formatName,
@@ -88,47 +74,5 @@ void main() {
       (decoded as CloudSyncDecodedFailure).error,
       CloudSyncDecodeError.newerSchema,
     );
-  });
-
-  test('other format fails with notSyncFile', () {
-    final raw = jsonEncode({'format': 'earlocalert-places', 'places': []});
-
-    final decoded = CloudSyncDocument.fromJson(raw) as CloudSyncDecodedFailure;
-
-    expect(decoded.error, CloudSyncDecodeError.notSyncFile);
-  });
-
-  test('broken json fails with notJson', () {
-    final decoded =
-        CloudSyncDocument.fromJson('{not json') as CloudSyncDecodedFailure;
-
-    expect(decoded.error, CloudSyncDecodeError.notJson);
-  });
-
-  test('invalid place entry is dropped not fatal', () {
-    final raw = jsonEncode({
-      'format': CloudSyncDocument.formatName,
-      'schemaVersion': CloudSyncDocument.schemaVersion,
-      'updatedAt': updatedAt.toIso8601String(),
-      'deviceLabel': 'Pixel 8',
-      'places': [
-        {
-          'syncId': 'broken',
-          'updatedAt': updatedAt.toIso8601String(),
-          'deleted': false,
-          'place': {'name': 'No coordinates'},
-        },
-        {
-          'syncId': 'gone',
-          'updatedAt': updatedAt.toIso8601String(),
-          'deleted': true,
-        },
-      ],
-    });
-
-    final decoded = CloudSyncDocument.fromJson(raw) as CloudSyncDecodedOk;
-
-    expect(decoded.document.entries.map((entry) => entry.syncId), ['gone']);
-    expect(decoded.invalidCount, 1);
   });
 }

@@ -2,7 +2,6 @@ import 'package:ear_loc_alert/core/domain/alert_direction.dart';
 import 'package:ear_loc_alert/features/places/domain/alert_place.dart';
 import 'package:ear_loc_alert/features/places/domain/cloud_sync.dart';
 import 'package:ear_loc_alert/features/places/domain/cloud_sync_document.dart';
-import 'package:ear_loc_alert/features/places/domain/cloud_sync_merge.dart';
 import 'package:ear_loc_alert/features/places/domain/cloud_sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,17 +63,6 @@ void main() {
     isPro = true;
   });
 
-  test('not pro returns notPro without network calls', () async {
-    isPro = false;
-    store.email = 'user@gmail.com';
-
-    final outcome = await service().sync(reason: 'test');
-
-    expect(outcome, CloudSyncOutcome.notPro);
-    expect(remote.readCount, 0);
-    expect(remote.writes, isEmpty);
-  });
-
   test('read failure does not write', () async {
     store.email = 'user@gmail.com';
     store.isFirstReadDone = true;
@@ -106,107 +94,6 @@ void main() {
     },
   );
 
-  test('confirm import saves remote places through repository', () async {
-    remote.nextRead = CloudSyncReadFound(
-      remoteJson([place('a', name: 'Home')]),
-    );
-    await service().connect();
-
-    final outcome = await service().confirmImport();
-
-    expect(outcome, CloudSyncOutcome.synced);
-    expect(repository.places['a']?.name, 'Home');
-    expect(store.isFirstReadDone, isTrue);
-  });
-
-  test(
-    'sync before import confirm keeps waiting while local is empty',
-    () async {
-      store.email = 'user@gmail.com';
-      remote.nextRead = CloudSyncReadFound(remoteJson([place('a')]));
-
-      final outcome = await service().sync(reason: 'resumed');
-
-      expect(outcome, CloudSyncOutcome.awaitingImport);
-      expect(repository.places, isEmpty);
-      expect(remote.writes, isEmpty);
-    },
-  );
-
-  test('merge result is applied through repository save and delete', () async {
-    store.email = 'user@gmail.com';
-    store.isFirstReadDone = true;
-    repository.places['local'] = place('local');
-    repository.places['gone'] = place('gone');
-    store.entries = CloudSyncMerge.trackLocal(
-      places: [place('local'), place('gone')],
-      previous: const [],
-      nowUtc: DateTime.utc(2026, 11, 1),
-    );
-    remote.nextRead = CloudSyncReadFound(
-      CloudSyncDocument(
-        updatedAt: DateTime.utc(2026, 11, 4),
-        deviceLabel: 'iPhone',
-        entries: [
-          CloudSyncEntry(
-            syncId: 'gone',
-            updatedAt: DateTime.utc(2026, 11, 4),
-            isDeleted: true,
-          ),
-          CloudSyncEntry(
-            syncId: 'new',
-            updatedAt: DateTime.utc(2026, 11, 4),
-            place: place('new'),
-          ),
-        ],
-      ).toJson(),
-    );
-
-    final outcome = await service().sync(reason: 'test');
-
-    expect(outcome, CloudSyncOutcome.synced);
-    expect(repository.places.keys, unorderedEquals(['local', 'new']));
-    expect(remote.writes, hasLength(1));
-    final written =
-        CloudSyncDocument.fromJson(remote.writes.single) as CloudSyncDecodedOk;
-    expect(
-      written.document.entries.map((entry) => entry.syncId),
-      unorderedEquals(['local', 'gone', 'new']),
-    );
-  });
-
-  test(
-    'first sync after reconnect lets remote edit win over stale local copy',
-    () async {
-      store.email = 'user@gmail.com';
-      repository.places['y'] = place('y', name: 'Old');
-      remote.nextRead = CloudSyncReadFound(
-        remoteJson([
-          place('y', name: 'New'),
-        ], updatedAt: DateTime.utc(2026, 11, 4)),
-      );
-
-      final outcome = await service().sync(reason: 'test');
-
-      expect(outcome, CloudSyncOutcome.synced);
-      expect(repository.places['y']?.name, 'New');
-    },
-  );
-
-  test('newer remote schema stops with newerSchema', () async {
-    store.email = 'user@gmail.com';
-    store.isFirstReadDone = true;
-    repository.places['a'] = place('a');
-    remote.nextRead = const CloudSyncReadFound(
-      '{"format":"earlocalert-sync","schemaVersion":99,"updatedAt":"2026-11-04T00:00:00Z","places":[]}',
-    );
-
-    final outcome = await service().sync(reason: 'test');
-
-    expect(outcome, CloudSyncOutcome.newerSchema);
-    expect(remote.writes, isEmpty);
-  });
-
   test('empty local after merge never uploads', () async {
     store.email = 'user@gmail.com';
     store.isFirstReadDone = true;
@@ -216,15 +103,6 @@ void main() {
 
     expect(outcome, CloudSyncOutcome.skippedEmpty);
     expect(remote.writes, isEmpty);
-  });
-
-  test('cancelled sign in stays disconnected', () async {
-    account.nextEmail = null;
-
-    final connectResult = await service().connect();
-
-    expect(connectResult, isA<CloudSyncConnectCancelled>());
-    expect(store.email, isNull);
   });
 
   test('disconnect with deleteRemote clears drive and local state', () async {

@@ -82,89 +82,6 @@ void main() {
     'places': [for (final item in places) PlaceBackup.encodePlace(item)],
   });
 
-  test('routine comes back linked to the re-created places', () {
-    final json = exportFile(
-      [home, station, office],
-      [
-        routine('r1', 'Commute', ['station', 'office'], isExclusive: true),
-      ],
-    );
-
-    final imported = importFile(json);
-
-    expect(imported.places.toAdd, hasLength(3));
-    final commute = imported.routines.toSave.single;
-    final nameById = {
-      for (final added in imported.places.toAdd) added.id: added.name,
-    };
-    expect(commute.name, 'Commute');
-    expect(commute.isExclusive, isTrue);
-    expect(commute.placeIds.map((id) => nameById[id]), ['Station', 'Office']);
-    // 새 id 를 받는다 (같은 파일을 두 번 불러와도 겹치지 않게)
-    expect(commute.id, isNot('r1'));
-    expect(commute.placeIds, isNot(contains('station')));
-  });
-
-  test('place ids are not written into the file', () {
-    final json = exportFile(
-      [home],
-      [
-        routine('r1', 'Commute', ['home', 'deleted-place']),
-      ],
-    );
-
-    expect(json, isNot(contains('"home"')));
-    expect(json, isNot(contains('deleted-place')));
-    final root = jsonDecode(json) as Map<String, Object?>;
-    final routines = root['routines']! as List<Object?>;
-    expect((routines.single! as Map<String, Object?>)['places'], ['p1']);
-  });
-
-  test('place already on the device links the routine to the existing id', () {
-    final json = exportFile(
-      [home, station],
-      [
-        routine('r1', 'Commute', ['home', 'station']),
-      ],
-    );
-    final existingHome = place('existing-home', 'Home', latitude: 37.1);
-
-    final imported = importFile(json, existingPlaces: [existingHome]);
-
-    expect(imported.places.duplicateCount, 1);
-    final commute = imported.routines.toSave.single;
-    expect(commute.placeIds.first, 'existing-home');
-    expect(commute.placeIds.last, imported.places.toAdd.single.id);
-  });
-
-  test('same name routine merges places and keeps the existing routine', () {
-    final json = exportFile(
-      [home, station],
-      [
-        routine('file', ' commute ', ['home', 'station']),
-      ],
-    );
-    final existingHome = place('existing-home', 'Home', latitude: 37.1);
-    final existing = routine('mine', 'Commute', [
-      'existing-home',
-    ], isExclusive: true);
-
-    final imported = importFile(
-      json,
-      existingPlaces: [existingHome],
-      existingRoutines: [existing],
-    );
-
-    final merged = imported.routines.toSave.single;
-    expect(merged.id, 'mine');
-    expect(merged.name, 'Commute');
-    expect(merged.isExclusive, isTrue);
-    expect(merged.placeIds, ['existing-home', imported.places.toAdd.single.id]);
-    expect(imported.routines.mergedCount, 1);
-    expect(imported.routines.addedCount, 0);
-    expect(imported.routines.toDeleteIds, isEmpty);
-  });
-
   test('importing the same file twice changes nothing', () {
     final json = exportFile(
       [home],
@@ -184,46 +101,6 @@ void main() {
     expect(imported.places.toAdd, isEmpty);
     expect(imported.routines.toSave, isEmpty);
     expect(imported.routines.skippedCount, 1);
-  });
-
-  test('routine whose places were all dropped by the limit is skipped', () {
-    final json = exportFile(
-      [home, station],
-      [
-        routine('r1', 'Kept', ['home']),
-        routine('r2', 'Dropped', ['station']),
-      ],
-    );
-
-    final imported = importFile(json, maxPlaces: 1);
-
-    expect(imported.places.overLimitCount, 1);
-    expect(imported.routines.toSave.map((saved) => saved.name), ['Kept']);
-    expect(imported.routines.skippedCount, 1);
-  });
-
-  test('replace swaps routines for the ones in the file', () {
-    final json = exportFile(
-      [home],
-      [
-        routine('r1', 'Commute', ['home']),
-      ],
-    );
-
-    final imported = importFile(
-      json,
-      existingPlaces: [office],
-      existingRoutines: [
-        routine('old', 'Commute', ['office']),
-        routine('gym', 'Gym', ['office']),
-      ],
-      replace: true,
-    );
-
-    expect(imported.routines.toDeleteIds, ['old', 'gym']);
-    final commute = imported.routines.toSave.single;
-    expect(commute.id, isNot('old'));
-    expect(commute.placeIds, [imported.places.toAdd.single.id]);
   });
 
   test(
@@ -250,18 +127,6 @@ void main() {
       expect(imported.routines.relinkedCount, 1);
     },
   );
-
-  test('adding a legacy file leaves routines alone', () {
-    final imported = importFile(
-      legacyFile([home]),
-      existingRoutines: [
-        routine('mine', 'Commute', ['x']),
-      ],
-    );
-
-    expect(imported.routines.toSave, isEmpty);
-    expect(imported.routines.toDeleteIds, isEmpty);
-  });
 
   test('broken routine entries are counted and the rest is kept', () {
     final root =

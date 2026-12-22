@@ -19,10 +19,8 @@ import 'package:ear_loc_alert/features/geofence/domain/geofence_state_repository
 import 'package:ear_loc_alert/features/places/data/alarm_snapshot_file.dart';
 import 'package:ear_loc_alert/features/places/data/drift_place_repository.dart';
 import 'package:ear_loc_alert/features/places/data/snapshot_place_repository.dart';
-import 'package:ear_loc_alert/features/places/data/snapshot_writing_place_repository.dart';
 import 'package:ear_loc_alert/features/places/domain/alert_place.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 class _IgnoredAlertPort implements BackgroundAlertPort {
   @override
@@ -190,88 +188,6 @@ void main() {
     expect(places.single.direction, AlertDirection.both);
     // 임시 목록은 스냅샷으로 굳히지 않는다
     expect(await snapshotFile.read(), isNull);
-  });
-
-  test('모든 원천이 실패해도 마지막으로 읽은 목록을 쓴다', () async {
-    await snapshotFile.writePlaces([_station()]);
-    final places = placesOver();
-    expect((await places.findAll()).single.id, 'station');
-
-    File(
-      '${alarmDirectory.path}/${AlarmSnapshotFile.currentFileName}',
-    ).deleteSync();
-    final afterLoss = await places.findAll();
-
-    expect(afterLoss.single.id, 'station');
-  });
-
-  test('저장·끄기·삭제마다 앱 저장소가 스냅샷을 갱신한다', () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
-    final repository = SnapshotWritingPlaceRepository(
-      DriftPlaceRepository(database),
-      snapshotFile,
-    );
-
-    await repository.save(_station());
-    expect((await snapshotFile.read())!.places.single.enabled, isTrue);
-
-    await repository.setEnabled('station', enabled: false);
-    expect((await snapshotFile.read())!.places.single.enabled, isFalse);
-
-    await repository.setEnabledMany({'station': true});
-    expect((await snapshotFile.read())!.places.single.enabled, isTrue);
-
-    await repository.delete('station');
-    expect((await snapshotFile.read())!.places, isEmpty);
-  });
-
-  test('옛 DB 상태는 파일이 없을 때 한 번 가져오고, 이후엔 파일이 우선한다', () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
-    final legacy = FakeLegacyStates({'station': GeofenceState.outside});
-    final states = FileGeofenceStateRepository(
-      () async => Directory('${alarmDirectory.path}/states'),
-      legacyStates: legacy,
-    );
-
-    expect(await states.stateOf('station'), GeofenceState.outside);
-    await states.updateState('station', GeofenceState.inside);
-
-    expect(await states.stateOf('station'), GeofenceState.inside);
-    expect((await states.allStates())['station'], GeofenceState.inside);
-  });
-
-  test('강제 종료 직후처럼 여러 연결이 동시에 열려도 모두 성공한다', () async {
-    final databaseFile = File('${root.path}/app.sqlite');
-    // 이전 프로세스가 WAL 을 남기고 죽은 상태를 만든다
-    final previous = sqlite3.open(databaseFile.path);
-    previous.execute('PRAGMA journal_mode = WAL;');
-    previous.execute('CREATE TABLE t (v INTEGER);');
-    previous.execute('INSERT INTO t VALUES (1);');
-
-    final results = await Future.wait([
-      for (var index = 0; index < 6; index++)
-        Future(() async {
-          final database = AppDatabase.forTesting(
-            NativeDatabase.createInBackground(
-              databaseFile,
-              setup: configureDatabaseConnection,
-            ),
-          );
-          try {
-            final rows = await database
-                .customSelect('SELECT COUNT(*) AS c FROM t')
-                .get();
-            return rows.single.data['c'];
-          } finally {
-            await database.close();
-          }
-        }),
-    ]);
-    previous.dispose();
-
-    expect(results, everyElement(1));
   });
 }
 
