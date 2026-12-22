@@ -756,5 +756,12 @@
   "placeFormRepeatAlways": "毎回",
   "placeFormRepeatOnce": "1回だけ",
   "placeRingsOnceInfo": "1回だけ通知",
-  "placeRungDoneInfo": "通知済み · もう一度オン"
+  "placeRungDoneInfo": "通知済み · もう一度オン",
+  "settingsAccentTitle": "アクセントカラー",
+  "accentSheetHint": "ボタンや選択の表示に使う色です。通知画面は常にミントです",
+  "accentMint": "ミント",
+  "accentBlue": "ブルー",
+  "accentPurple": "パープル",
+  "accentPink": "ピンク",
+  "accentOrange": "オレンジ"
 }

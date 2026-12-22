@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'core/ui/foundation/app_accent_controller.dart';
+import 'core/ui/foundation/app_accent_preference.dart';
 import 'core/ui/foundation/app_theme_controller.dart';
 import 'core/ui/foundation/app_theme_preference.dart';
 import 'core/l10n/app_language_controller.dart';
@@ -26,10 +28,11 @@ Future<void> main() async {
   // 그려졌다가 바뀌는 깜빡임이 생긴다. 읽기에 실패해도 기기 언어로 뜬다.
   // 화면 모드도 같은 이유로 첫 프레임 전에 읽는다 (이슈 #272)
   // 무료/프로도 첫 프레임 전에 읽는다 — 잠긴 화면이 열렸다 닫히는 깜빡임 방지 (#294)
-  final (_, language, themePreference, proSource) = await (
+  final (_, language, themePreference, accentPreference, proSource) = await (
     SplashOverlay.warmUp(),
     const AppLanguageStore().read(),
     const AppThemeStore().read(),
+    const AppAccentStore().read(),
     _readInitialProSource(),
   ).wait;
 
@@ -38,6 +41,7 @@ Future<void> main() async {
       overrides: [
         appLanguageInitialProvider.overrideWithValue(language),
         appThemeInitialProvider.overrideWithValue(themePreference),
+        appAccentInitialProvider.overrideWithValue(accentPreference),
         proEntitlementInitialProvider.overrideWithValue(proSource),
       ],
       child: const EarLocAlertApp(),

@@ -57,6 +57,8 @@ class PlaceFormScreen extends ConsumerStatefulWidget {
     this.onPickSound,
     this.onDescribeSound,
     this.onPickVibrationPattern,
+    this.isRingsOnceUnlocked = true,
+    this.onUnlockRingsOnce,
     super.key,
   });
 
@@ -97,6 +99,10 @@ class PlaceFormScreen extends ConsumerStatefulWidget {
     VibrationPattern? current,
   )?
   onPickVibrationPattern;
+
+  /// "한 번만" 을 고를 수 있는가 (#328). 잠겨 있으면 [onUnlockRingsOnce] 로 프로 안내
+  final bool isRingsOnceUnlocked;
+  final VoidCallback? onUnlockRingsOnce;
 
   @override
   ConsumerState<PlaceFormScreen> createState() => _PlaceFormScreenState();

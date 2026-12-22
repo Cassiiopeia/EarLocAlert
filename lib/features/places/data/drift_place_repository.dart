@@ -51,9 +51,9 @@ class DriftPlaceRepository implements PlaceRepository {
 
   @override
   Future<void> setEnabled(String id, {required bool enabled}) async {
-    await (_db.update(_db.alertPlaces)..where((t) => t.id.equals(id))).write(
-      _enabledRow(enabled),
-    );
+    await (_db.update(
+      _db.alertPlaces,
+    )..where((t) => t.id.equals(id))).write(_enabledRow(enabled));
   }
 
   @override

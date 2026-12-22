@@ -756,5 +756,12 @@
   "placeFormRepeatAlways": "每次",
   "placeFormRepeatOnce": "仅一次",
   "placeRingsOnceInfo": "仅提醒一次",
-  "placeRungDoneInfo": "已提醒 · 重新开启"
+  "placeRungDoneInfo": "已提醒 · 重新开启",
+  "settingsAccentTitle": "强调色",
+  "accentSheetHint": "用于按钮和选中状态。提醒界面始终为薄荷色",
+  "accentMint": "薄荷绿",
+  "accentBlue": "蓝色",
+  "accentPurple": "紫色",
+  "accentPink": "粉色",
+  "accentOrange": "橙色"
 }

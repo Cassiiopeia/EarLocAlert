@@ -3941,6 +3941,78 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'검색어 지우기'**
   String get commonClearSearch;
+
+  /// No description provided for @placeFormRepeatTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 횟수'**
+  String get placeFormRepeatTitle;
+
+  /// No description provided for @placeFormRepeatAlways.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속'**
+  String get placeFormRepeatAlways;
+
+  /// No description provided for @placeFormRepeatOnce.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번만'**
+  String get placeFormRepeatOnce;
+
+  /// No description provided for @placeRingsOnceInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번만 알림'**
+  String get placeRingsOnceInfo;
+
+  /// No description provided for @placeRungDoneInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 완료 · 다시 켜기'**
+  String get placeRungDoneInfo;
+
+  /// No description provided for @settingsAccentTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'강조 색'**
+  String get settingsAccentTitle;
+
+  /// No description provided for @accentSheetHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'버튼과 선택 표시에 쓰는 색이에요. 알림 화면은 항상 민트예요'**
+  String get accentSheetHint;
+
+  /// No description provided for @accentMint.
+  ///
+  /// In ko, this message translates to:
+  /// **'민트'**
+  String get accentMint;
+
+  /// No description provided for @accentBlue.
+  ///
+  /// In ko, this message translates to:
+  /// **'파랑'**
+  String get accentBlue;
+
+  /// No description provided for @accentPurple.
+  ///
+  /// In ko, this message translates to:
+  /// **'보라'**
+  String get accentPurple;
+
+  /// No description provided for @accentPink.
+  ///
+  /// In ko, this message translates to:
+  /// **'분홍'**
+  String get accentPink;
+
+  /// No description provided for @accentOrange.
+  ///
+  /// In ko, this message translates to:
+  /// **'주황'**
+  String get accentOrange;
 }
 
 class _AppLocalizationsDelegate

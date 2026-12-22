@@ -25,6 +25,9 @@ class FeatureAccess {
   /// 한 번만 울리는 장소를 고를 수 있는가 (#328). 이미 지정한 장소의 동작은 등급과 무관
   bool get canUseRingsOnce => _isUnlocked;
 
+  /// 강조 색을 고를 수 있는가 (#329). 무료는 민트
+  bool get canUseAccentColors => _isUnlocked;
+
   bool get canUsePlaceBackup => _isUnlocked;
 
   /// 구글 드라이브 동기화 (연결·가져오기·올리기 전부, #330). 무료는 장소 1개라 동기화할 것이 없음

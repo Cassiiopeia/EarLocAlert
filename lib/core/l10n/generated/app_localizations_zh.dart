@@ -2059,4 +2059,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonClearSearch => '清除搜索';
+
+  @override
+  String get placeFormRepeatTitle => '提醒次数';
+
+  @override
+  String get placeFormRepeatAlways => '每次';
+
+  @override
+  String get placeFormRepeatOnce => '仅一次';
+
+  @override
+  String get placeRingsOnceInfo => '仅提醒一次';
+
+  @override
+  String get placeRungDoneInfo => '已提醒 · 重新开启';
+
+  @override
+  String get settingsAccentTitle => '强调色';
+
+  @override
+  String get accentSheetHint => '用于按钮和选中状态。提醒界面始终为薄荷色';
+
+  @override
+  String get accentMint => '薄荷绿';
+
+  @override
+  String get accentBlue => '蓝色';
+
+  @override
+  String get accentPurple => '紫色';
+
+  @override
+  String get accentPink => '粉色';
+
+  @override
+  String get accentOrange => '橙色';
 }
