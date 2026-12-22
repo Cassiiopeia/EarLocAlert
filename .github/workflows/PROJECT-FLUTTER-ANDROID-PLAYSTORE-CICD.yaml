@@ -233,6 +233,8 @@ jobs:
     name: Android AAB 빌드
     runs-on: ubuntu-latest
     needs: prepare-build
+    # 수동 실행은 게이트 job 이 건너뜀 > 조건이 없으면 뒤 job 까지 같이 건너뜀 (#428)
+    if: ${{ !cancelled() && needs.prepare-build.result == 'success' }}
     defaults:
       run:
         working-directory: ${{ env.FLUTTER_PROJECT_DIR }}
@@ -570,6 +572,8 @@ jobs:
     # ubuntu-latest(26.04) 에는 Ruby 3.4.1 빌드가 없음 (#404)
     runs-on: ubuntu-24.04
     needs: [prepare-build, build-android]
+    # 수동 실행은 게이트 job 이 건너뜀 > 조건이 없으면 뒤 job 까지 같이 건너뜀 (#428)
+    if: ${{ !cancelled() && needs.prepare-build.result == 'success' && needs.build-android.result == 'success' }}
     defaults:
       run:
         working-directory: ${{ env.FLUTTER_PROJECT_DIR }}
