@@ -548,7 +548,11 @@ class AlertWatchService : Service() {
      * 재부팅 후 스스로 복원한 것(`WatchEngine.onSyncRequested`).
      */
     private fun applyGeofences(fences: List<Map<String, Any?>>) {
-        registrar.sync(fences)
+        // 등록은 비동기: 실패하면 "감시 중" 표시를 거둠 (#448)
+        registrar.sync(fences) {
+            lastRegisteredIds = emptyList()
+            WatchState.clearRegistered(this)
+        }
         lastRegisteredIds = registrar.registeredIds()
 
         // 서비스가 없어도 복구할 수 있게 네이티브 사본을 남긴다 (이슈 #159)

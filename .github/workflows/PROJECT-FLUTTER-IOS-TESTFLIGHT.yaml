@@ -135,10 +135,9 @@ env:
 
 jobs:
   # 도착 알림 e2e 게이트 (#428): push 배포만. 실패하면 아래 prepare-build 가 건너뛰어져 스토어 업로드가 멈춘다.
-  # 수동 실행은 같은 커밋이 push 에서 이미 통과했으므로 다시 돌리지 않는다. 긴급 우회는 레포 변수 E2E_GATE_BYPASS_REASON.
+  # 수동 실행도 그 커밋을 다시 시험한다 (통과 여부를 모르는 커밋 차단, #448). 긴급 우회는 레포 변수 E2E_GATE_BYPASS_REASON.
   arrival-e2e-gate:
     name: 도착 알림 e2e 게이트
-    if: ${{ github.event_name == 'push' }}
     uses: ./.github/workflows/PROJECT-FLUTTER-ARRIVAL-E2E-GATE.yaml
     secrets: inherit
 
@@ -200,6 +199,7 @@ jobs:
       - name: HEAD SHA 고정
         id: commit
         run: |
+          bash "${{ github.workspace }}/.github/scripts/verify_tested_commit.sh" "$GITHUB_SHA"
           SHA=$(git rev-parse HEAD)
           echo "commit_sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "📌 빌드 대상 커밋: $SHA"

@@ -24,7 +24,7 @@ class FileGeofenceStateRepository implements GeofenceStateRepository {
   final GeofenceStateRepository? _legacyStates;
   final Duration _legacyReadTimeout;
 
-  // 파일 이름: {placeId}.state, 내용: inside | outside
+  // 파일 이름: {placeId}.state, 내용: inside | outside | unknown(지운 표시)
   static const String _fileSuffix = '.state';
 
   /// 옛 상태를 이미 시도한 장소 (실패한 DB 를 판정마다 다시 두드리지 않음)
@@ -47,7 +47,9 @@ class FileGeofenceStateRepository implements GeofenceStateRepository {
         if (entity is! File || !entity.path.endsWith(_fileSuffix)) continue;
         final placeId = _placeIdOf(entity.path);
         final state = await _parse(entity);
-        if (state != null) stateByPlaceId[placeId] = state;
+        if (state != null && state != GeofenceState.unknown) {
+          stateByPlaceId[placeId] = state;
+        }
       }
     } on Object catch (error) {
       Diagnostics.log('state', 'list failed error=$error');
@@ -57,7 +59,7 @@ class FileGeofenceStateRepository implements GeofenceStateRepository {
 
   @override
   Future<void> updateState(String placeId, GeofenceState state) async {
-    // unknown 은 "파일 없음" 으로 표현
+    // unknown 은 지운 표시로 저장
     if (state == GeofenceState.unknown) {
       await remove(placeId);
       return;
@@ -68,9 +70,11 @@ class FileGeofenceStateRepository implements GeofenceStateRepository {
 
   @override
   Future<void> remove(String placeId) async {
-    final file = await _fileOf(placeId);
-    if (await file.exists()) await file.delete();
-    // 지운 뒤에는 옛 상태를 다시 가져오지 않음 (지운 의도가 되살아나면 가짜 알림)
+    // 파일을 지우지 않고 unknown 으로 남김: 재실행 뒤 옛 DB 상태가 되살아나면 가짜 알림 (#448)
+    await writeFileAtomically(
+      await _fileOf(placeId),
+      GeofenceState.unknown.name,
+    );
     _legacyTriedPlaceIds.add(placeId);
   }
 
@@ -99,7 +103,7 @@ class FileGeofenceStateRepository implements GeofenceStateRepository {
     try {
       final file = await _fileOf(placeId);
       if (!await file.exists()) return null;
-      return _parse(file);
+      return await _parse(file);
     } on Object catch (error) {
       Diagnostics.log('state', 'read failed place=$placeId error=$error');
       return null;
@@ -108,7 +112,7 @@ class FileGeofenceStateRepository implements GeofenceStateRepository {
 
   Future<GeofenceState?> _parse(File file) async {
     final contents = (await file.readAsString()).trim();
-    for (final state in [GeofenceState.inside, GeofenceState.outside]) {
+    for (final state in GeofenceState.values) {
       if (state.name == contents) return state;
     }
     return null;

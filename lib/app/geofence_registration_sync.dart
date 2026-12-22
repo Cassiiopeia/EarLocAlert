@@ -168,6 +168,11 @@ class GeofenceRegistrationSync {
       }
     }
 
+    // 꺼 둔 장소의 옛 상태 정리: 다시 켤 때 묵은 상태가 되살아나지 않게 (#448)
+    for (final place in places) {
+      if (!place.enabled) await _states.remove(place.id);
+    }
+
     await _monitor.sync(targets);
 
     // 초기값을 정할 장소를 고른다 (이슈 #231) — 새로 들어왔거나(unknown),
