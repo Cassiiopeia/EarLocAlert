@@ -103,6 +103,34 @@ void main() {
     expect(alert!.placeName, 'Station');
   });
 
+  test('이력 저장이 실패해도 진입 알림은 나간다 (#446)', () async {
+    await snapshotFile.writePlaces([_station()]);
+    final closedDatabase = AppDatabase.forTesting(NativeDatabase.memory());
+    await closedDatabase.close();
+    final processor = GeofenceBackgroundProcessor(
+      places: placesOver(),
+      states: FileGeofenceStateRepository(() async {
+        return Directory('${alarmDirectory.path}/states');
+      }),
+      events: DriftGeofenceEventRepository(closedDatabase),
+      evaluator: const GeofenceEvaluator(),
+      alertPort: _IgnoredAlertPort(),
+      idGenerator: () => 'event',
+      clock: DateTime.now,
+    );
+
+    await processor.handleTransition(
+      placeId: 'station',
+      eventType: GeofenceEventType.exited,
+    );
+    final alert = await processor.handleTransition(
+      placeId: 'station',
+      eventType: GeofenceEventType.entered,
+    );
+
+    expect(alert?.placeName, 'Station');
+  });
+
   test('현재 스냅샷이 깨지면 백업본으로 판정한다', () async {
     await snapshotFile.writePlaces([_station(id: 'old')]);
     await snapshotFile.writePlaces([_station(id: 'new')]);
