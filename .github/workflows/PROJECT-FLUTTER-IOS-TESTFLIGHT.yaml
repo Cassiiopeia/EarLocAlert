@@ -336,6 +336,8 @@ jobs:
         working-directory: ${{ env.APP_ROOT }}
     timeout-minutes: 120
     needs: prepare-build
+    # 수동 실행은 게이트 job 이 건너뜀 > 조건이 없으면 뒤 job 까지 같이 건너뜀 (#428)
+    if: ${{ !cancelled() && needs.prepare-build.result == 'success' }}
 
     steps:
       # 준비 job 이 고정한 커밋으로 체크아웃한다 (pull 하지 않는다)
