@@ -61,7 +61,7 @@ REVIEW_CANCEL_POLL_SECONDS = 10
 # 취소 후 빌드를 다시 붙일 수 있는 버전 상태
 REVIEW_REOPENED_VERSION_STATES = %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED].freeze
 
-def cancel_waiting_review_submission(api_key, bundle_id)
+def cancel_waiting_review_submission(api_key, bundle_id, new_version)
   Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
   platform = Spaceship::ConnectAPI::Platform::IOS
   app = Spaceship::ConnectAPI::App.find(bundle_id)
@@ -75,6 +75,12 @@ def cancel_waiting_review_submission(api_key, bundle_id)
   unless submission.state == "WAITING_FOR_REVIEW"
     UI.important("[review] submission left as is state=#{submission.state} id=#{submission.id}")
     return
+  end
+
+  # 새 빌드가 제출 가능(VALID)한지 먼저 확인: 아니면 앞 제출 유지
+  new_build = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: new_version, build_number: ENV["BUILD_NUMBER"], platform: "IOS").first
+  unless new_build && new_build.processing_state == "VALID"
+    UI.user_error!("새 빌드 #{new_version} (#{ENV['BUILD_NUMBER']}) 제출 불가 상태: 앞 제출은 취소하지 않음")
   end
 
   UI.important("[review] canceling waiting submission id=#{submission.id} (new build replaces it)")
@@ -191,28 +197,41 @@ platform :ios do
       UI.message("📂 metadata_path=#{metadata_path}")
 
       # 심사 대기 중이면 새 빌드를 붙일 수 없다 > 이전 제출 취소 후 새 빌드로 다시 제출 (#348)
-      cancel_waiting_review_submission(api_key, app_id) if submit_to_appstore
+      cancel_waiting_review_submission(api_key, app_id, app_ver) if submit_to_appstore
 
-      deliver(
-        api_key: api_key,
-        app_identifier: app_id,
-        app_version: app_ver,
-        build_number: ENV["BUILD_NUMBER"],
-        submit_for_review: submit_to_appstore,
-        # 심사 통과 즉시 자동 출시한다 (이슈 #264). store_submit 일 때만 켜면 store_prepare 로 만든 버전이
-        # 수동 출시로 남아 승인 뒤에도 공개되지 않는다 — 1.30.0 이 그렇게 대기했고 광고 스토어 연결도 미뤄졌다.
-        automatic_release: true,
-        force: true,
-        run_precheck_before_submit: false,
-        skip_binary_upload: true,
-        skip_metadata: false,
-        metadata_path: metadata_path,
-        skip_screenshots: true,
-        precheck_include_in_app_purchases: false,
-        submission_information: {
-          add_id_info_uses_idfa: false
-        }
-      )
+      # 취소 직후에는 빌드 연결이 잠시 거절될 수 있어 60초 간격 최대 5회 시도
+      deliver_attempt = 0
+      begin
+        deliver_attempt += 1
+        deliver(
+          api_key: api_key,
+          app_identifier: app_id,
+          app_version: app_ver,
+          build_number: ENV["BUILD_NUMBER"],
+          submit_for_review: submit_to_appstore,
+          # 심사 통과 즉시 자동 출시한다 (이슈 #264). store_submit 일 때만 켜면 store_prepare 로 만든 버전이
+          # 수동 출시로 남아 승인 뒤에도 공개되지 않는다 — 1.30.0 이 그렇게 대기했고 광고 스토어 연결도 미뤄졌다.
+          automatic_release: true,
+          force: true,
+          run_precheck_before_submit: false,
+          skip_binary_upload: true,
+          skip_metadata: false,
+          metadata_path: metadata_path,
+          skip_screenshots: true,
+          precheck_include_in_app_purchases: false,
+          submission_information: {
+            add_id_info_uses_idfa: false
+          }
+        )
+      rescue StandardError => error
+        if deliver_attempt < 5 && error.message.include?("current resource state")
+          UI.important("심사 제출 거절, 재시도 #{deliver_attempt}/5: #{error.message}")
+          sleep(60)
+          retry
+        end
+        puts "::error::iOS 심사 제출 실패 (v#{app_ver} build #{ENV['BUILD_NUMBER']}): 심사에 올라간 것이 없을 수 있음, App Store Connect 확인 필요" if submit_to_appstore
+        raise
+      end
       if submit_to_appstore
         puts "✅ APP STORE 심사 자동 제출 완료!"
       else
