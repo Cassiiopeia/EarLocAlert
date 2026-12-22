@@ -353,20 +353,25 @@ class GeofenceBackgroundProcessor {
 
     final notify = suppression == null;
     final occurredAt = now.toUtc();
-    await _events.record(
-      GeofenceEvent(
-        id: _idGenerator(),
-        placeId: place.id,
-        type: transition == GeofenceTransition.entered
-            ? GeofenceEventType.entered
-            : GeofenceEventType.exited,
-        occurredAt: occurredAt,
-        latitude: latitude ?? place.latitude,
-        longitude: longitude ?? place.longitude,
-        accuracyMeters: accuracyMeters ?? -1,
-        notified: notify,
-      ),
-    );
+    // 이력 저장 (실패해도 알림은 그대로: 상태를 이미 갱신해 재판정이 없음, #446)
+    try {
+      await _events.record(
+        GeofenceEvent(
+          id: _idGenerator(),
+          placeId: place.id,
+          type: transition == GeofenceTransition.entered
+              ? GeofenceEventType.entered
+              : GeofenceEventType.exited,
+          occurredAt: occurredAt,
+          latitude: latitude ?? place.latitude,
+          longitude: longitude ?? place.longitude,
+          accuracyMeters: accuracyMeters ?? -1,
+          notified: notify,
+        ),
+      );
+    } on Object catch (error) {
+      Diagnostics.log('engine', 'event record failed error=$error');
+    }
 
     if (!notify) return null;
 
