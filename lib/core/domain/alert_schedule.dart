@@ -60,7 +60,10 @@ abstract class AlertSchedule with _$AlertSchedule {
       return daysOfWeek.contains(localNow.weekday); // 오늘 시작한 몫
     }
     if (minute < endMinuteOfDay) {
-      final yesterday = localNow.subtract(const Duration(days: 1)).weekday;
+      // 요일 산술: 24시간 빼기는 서머타임 다음 날에 이틀 전이 됨 (#469)
+      final yesterday = localNow.weekday == DateTime.monday
+          ? DateTime.sunday
+          : localNow.weekday - 1;
       return daysOfWeek.contains(yesterday); // 어제 시작한 몫
     }
     return false;
