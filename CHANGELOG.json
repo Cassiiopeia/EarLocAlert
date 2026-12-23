@@ -1,14 +1,39 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-22T17:13:26Z",
-    "currentVersion": "1.62.0",
+    "lastUpdated": "2026-12-23T11:04:04Z",
+    "currentVersion": "1.62.1",
     "projectType": "flutter",
-    "totalReleases": 149,
+    "totalReleases": 150,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.62.1",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-23",
+      "pr_number": 472,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * 동시에 판정된 \"한 번만\" 장소가 알림 없이 꺼지던 문제를 고쳤습니다\n  * \"한 번만\" 장소를 다시 켠 뒤에도 한 번만 울립니다 (Android)\n  * 무료로 바뀐 뒤 삭제한 장소를 \"되돌리기\"로 되살릴 수 있습니다\n  * 다른 기기와 동기화해도 직접 넣은 알림음이 유지됩니다\n  * 동기화 중에 바꾼 장소도 이어서 올라갑니다\n  * 서머타임이 시작된 다음 날 새벽에 시간대가 닫혀 있던 문제를 고쳤습니다\n  * 울려서 꺼진 장소를 편집해도 그 표시가 남습니다",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "동시에 판정된 \"한 번만\" 장소가 알림 없이 꺼지던 문제를 고쳤습니다",
+            "\"한 번만\" 장소를 다시 켠 뒤에도 한 번만 울립니다 (Android)",
+            "무료로 바뀐 뒤 삭제한 장소를 \"되돌리기\"로 되살릴 수 있습니다",
+            "다른 기기와 동기화해도 직접 넣은 알림음이 유지됩니다",
+            "동기화 중에 바꾼 장소도 이어서 올라갑니다",
+            "서머타임이 시작된 다음 날 새벽에 시간대가 닫혀 있던 문제를 고쳤습니다",
+            "울려서 꺼진 장소를 편집해도 그 표시가 남습니다"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.62.0",
       "project_type": "flutter",
