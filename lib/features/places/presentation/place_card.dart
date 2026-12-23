@@ -430,12 +430,18 @@ void showPlaceDeletedSnack(
   ScaffoldMessengerState messenger,
   AppLocalizations l10n,
   PlaceActions actions,
-  AlertPlace deleted,
+  DeletedPlace deleted,
 ) {
   showSnackBarWithActionButton(
     messenger,
-    message: l10n.placeDeleted(deleted.name),
+    message: l10n.placeDeleted(deleted.place.name),
     actionLabel: l10n.placeUndo,
-    onActionPressed: () => actions.restore(deleted),
+    onActionPressed: () async {
+      final allowedCount = await actions.restore(deleted);
+      // 되살리지 못하면 이유 안내 (#464)
+      if (allowedCount != null) {
+        showToastOnMessenger(messenger, l10n.placeErrorLimit(allowedCount));
+      }
+    },
   );
 }
