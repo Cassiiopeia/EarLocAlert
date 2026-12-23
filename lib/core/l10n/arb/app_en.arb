@@ -160,7 +160,7 @@
   "placeErrorEmptyName": "Enter a name",
   "placeErrorRadius": "Radius must be between {min} m and {max} m",
   "placeErrorCoordinates": "The location coordinates are not valid",
-  "placeErrorLimit": "You can add up to {max} places",
+  "placeErrorLimit": "You can add up to {max, plural, =1{1 place} other{{max} places}}",
   "placeErrorEmptyWindow": "The start and end times are the same. To alert all day, remove the hours",
   "placeErrorNoDays": "Pick at least one day",
   "placeEmptyTitle": "Add your first place",

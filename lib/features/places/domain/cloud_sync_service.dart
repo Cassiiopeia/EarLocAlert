@@ -81,10 +81,22 @@ class CloudSyncService {
   /// 진행 중 동기화 (겹쳐 돌면 장부가 엉킴 > 하나로 묶음)
   Future<CloudSyncOutcome>? _running;
 
-  /// 동기화 1회 (겹친 호출은 진행 중인 것을 기다림)
+  /// 진행 중 동기화 뒤에 한 번 더 돌 예약 (#468)
+  Future<CloudSyncOutcome>? _followUp;
+
+  // 진행 중 동기화의 결과를 함께 쓰는 사유 (로컬 변화 없음)
+  static const _joinableReasons = {'resumed', 'manual'};
+
+  /// 동기화 1회. 겹친 호출: 진행 중 결과 공유, 로컬 변화 사유는 끝난 뒤 한 번 더
   Future<CloudSyncOutcome> sync({required String reason}) {
     final running = _running;
-    if (running != null) return running;
+    if (running != null) {
+      if (_joinableReasons.contains(reason)) return running;
+      return _followUp ??= running.then((_) {
+        _followUp = null;
+        return sync(reason: reason);
+      });
+    }
     final next = _syncOnce(reason).whenComplete(() => _running = null);
     _running = next;
     return next;

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../../core/domain/alert_sound.dart';
+
 import 'alert_place.dart';
 import 'cloud_sync_document.dart';
 import 'cloud_sync_merge_core.dart';
@@ -101,7 +103,12 @@ abstract final class CloudSyncMerge {
       remainingSlots < 0 ? 0 : remainingSlots,
     );
     final toSave = [
-      for (final entry in [...edits, ...keptAdditions]) entry.place!,
+      for (final entry in edits)
+        _keepDeviceOnlyFields(
+          local: placeById[entry.syncId]!,
+          remote: entry.place!,
+        ),
+      for (final entry in keptAdditions) entry.place!,
     ];
     final droppedOverLimit = additions.length - keptAdditions.length;
     // 가져오지 않은 새 장소는 장부에 넣지 않음 (넣으면 다음 동기화가 삭제로 봄). Drive 에는 남김
@@ -121,6 +128,23 @@ abstract final class CloudSyncMerge {
       droppedOverLimit: droppedOverLimit,
       hasRemoteChanges: toSave.isNotEmpty || toDelete.isNotEmpty,
       hasLocalChanges: mergeResult.hasLocalChanges,
+    );
+  }
+
+  /// 원격 수정 적용 때 이 기기에만 있는 값 2개 유지
+  ///
+  /// - 사용자 음원(#465): 파일에는 기본음으로 실림(옛 버전 앱 포함) > 원격이 기본음이면 유지,
+  ///   다른 내장음이면 일부러 바꾼 것이라 원격을 따름
+  /// - "울려서 꺼짐" 표시(#470): 원격에서도 꺼진 상태일 때만 유지
+  static AlertPlace _keepDeviceOnlyFields({
+    required AlertPlace local,
+    required AlertPlace remote,
+  }) {
+    final isCustomSoundKept =
+        local.sound is CustomSoundRef && remote.sound == AlertSound.fallback;
+    return remote.copyWith(
+      sound: isCustomSoundKept ? local.sound : remote.sound,
+      hasRung: local.hasRung && !remote.enabled,
     );
   }
 

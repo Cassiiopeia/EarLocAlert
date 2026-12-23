@@ -552,7 +552,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String placeErrorLimit(int max) {
-    return 'You can add up to $max places';
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: '$max places',
+      one: '1 place',
+    );
+    return 'You can add up to $_temp0';
   }
 
   @override
