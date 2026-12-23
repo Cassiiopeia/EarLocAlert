@@ -34,7 +34,7 @@ import 'pending_alert.dart';
 /// | [handleTransition] | OS 전이 | 안 한다 | 감시 서비스 폴백 경로 |
 /// | [handlePosition] | 좌표 측정 | 안 한다 | 감시 서비스 정밀 모드 |
 ///
-/// 판정 이후(상태 저장·이력 기록·`shouldNotify`)는 [_recordAndDecide] 하나로
+/// 판정 이후(알림 판단·이력 기록)는 [_decide]·[_commit] 으로
 /// 모인다. 이 부분을 복제하면 경로마다 규칙이 어긋나 한쪽에서만 울리거나
 /// 두 번 울린다.
 class GeofenceBackgroundProcessor {
@@ -203,7 +203,7 @@ class GeofenceBackgroundProcessor {
       );
     }
 
-    return _recordAndDecide(
+    final decision = _decide(
       place: place,
       target: place.toGeofenceTarget(),
       transition: evaluation.transition,
@@ -212,6 +212,9 @@ class GeofenceBackgroundProcessor {
       // OS 이벤트는 드물게 온다 — 변화가 없어도 남길 값어치가 있다
       logQuietDecision: true,
     );
+    if (decision == null) return null;
+    await _commit(decision, isRung: decision.alert != null);
+    return decision.alert;
   }
 
   /// 정밀 측정 하나로 모든 활성 장소를 판정한다 (이슈 #93).
@@ -229,7 +232,7 @@ class GeofenceBackgroundProcessor {
     required PositionSample sample,
   }) async {
     final places = await _places.findAll();
-    final alerts = <PendingAlert>[];
+    final decisions = <_PlaceDecision>[];
     var inspected = 0;
 
     // **정밀 측정도 튈 수 있다** (이슈 #131). 실기기 로그에서 네이티브가
@@ -280,7 +283,7 @@ class GeofenceBackgroundProcessor {
         accuracyMeters: sample.accuracyMeters,
       );
 
-      final alert = await _recordAndDecide(
+      final decision = _decide(
         place: place,
         target: target,
         transition: evaluation.transition,
@@ -292,9 +295,19 @@ class GeofenceBackgroundProcessor {
         // 변화가 없는 판정은 호출부가 한 줄로 요약한다 (이슈 #127).
         logQuietDecision: false,
       );
-      if (alert != null) alerts.add(alert);
+      if (decision != null) decisions.add(decision);
     }
+    final alerts = [for (final decision in decisions) ?decision.alert];
     final firstAlert = _mergeSimultaneousAlerts(alerts);
+    // 알림에 실린 장소만 "울림" 처리 (안 실린 장소는 켜 둠, #466)
+    for (final decision in decisions) {
+      await _commit(
+        decision,
+        isRung:
+            decision.alert != null &&
+            decision.alert!.direction == firstAlert?.direction,
+      );
+    }
 
     // **두 줄을 한 줄로 합친다** (이슈 #127). 예전에는 좌표(`위치 측정`)와
     // 결과(`판정 결과 알림 없음`)가 따로 나와, 정보는 적은데 자리는 두 배로
@@ -338,7 +351,8 @@ class GeofenceBackgroundProcessor {
 
   /// 한 측정에서 여러 장소가 함께 전이한 경우: 진동·화면은 하나라 이름을 합침 (#448)
   ///
-  /// 대표는 도착 알림 우선 (목록 순서), 같은 방향의 이름만 합침
+  /// 대표는 도착 알림 우선 (목록 순서), 같은 방향의 이름만 합침.
+  /// 다른 방향은 울리지 않음: 이력 "알림" 제외, 한 번만 장소도 켜 둠 (#466)
   PendingAlert? _mergeSimultaneousAlerts(List<PendingAlert> alerts) {
     if (alerts.isEmpty) return null;
     final primary = alerts.firstWhere(
@@ -359,14 +373,14 @@ class GeofenceBackgroundProcessor {
     );
   }
 
-  /// 전이를 이력에 남기고 알림이 필요한지 판단한다.
+  /// 전이 1건의 알림 필요 여부 판단 (저장은 [_commit])
   ///
   /// **세 진입점이 공유한다** — 여기를 복제하면 OS 경로와 정밀 경로의
   /// 규칙이 반드시 어긋난다.
   ///
   /// [accuracyMeters] 가 null 이면 OS 이벤트다. GPS 정확도가 없으므로
   /// 0(완벽)으로 오독되지 않게 -1 을 "정보 없음" 센티널로 쓴다.
-  Future<PendingAlert?> _recordAndDecide({
+  _PlaceDecision? _decide({
     required AlertPlace place,
     required GeofenceTarget target,
     required GeofenceTransition transition,
@@ -379,7 +393,7 @@ class GeofenceBackgroundProcessor {
     /// OS 이벤트는 드물어서 남길 값어치가 있지만, 정밀 측정은 몇 초마다
     /// 오므로 "전이없음"까지 남기면 로그가 그것만으로 가득 찬다.
     required bool logQuietDecision,
-  }) async {
+  }) {
     // 같은 시계에서 갈린다 — **이력은 UTC, 스케줄 판정은 로컬.**
     // 스케줄은 "그곳의 아침 8시"라는 벽시계 규칙이라 UTC 로 판정하면
     // 시간대·서머타임에서 어긋난다 (이슈 #81).
@@ -413,48 +427,60 @@ class GeofenceBackgroundProcessor {
       return null;
     }
 
-    final notify = suppression == null;
     final occurredAt = now.toUtc();
+    final isEntered = transition == GeofenceTransition.entered;
+    return _PlaceDecision(
+      place: place,
+      eventType: isEntered
+          ? GeofenceEventType.entered
+          : GeofenceEventType.exited,
+      occurredAt: occurredAt,
+      latitude: latitude ?? place.latitude,
+      longitude: longitude ?? place.longitude,
+      accuracyMeters: accuracyMeters ?? -1,
+      alert: suppression != null
+          ? null
+          : PendingAlert(
+              placeId: place.id,
+              placeName: place.name,
+              direction: isEntered ? AlertDirection.enter : AlertDirection.exit,
+              soundEnabled: place.soundEnabled,
+              occurredAt: occurredAt,
+              sound: place.sound,
+              vibrationPattern: place.vibrationPattern,
+              // 알림 화면이 지도를 그리는 데 쓴다 (이슈 #142).
+              // **측정된 내 좌표가 아니라 장소 좌표다** — 보여줄 것은
+              // "어디에 도착했는가"이지 "내가 정확히 어디 서 있는가"가 아니다.
+              latitude: place.latitude,
+              longitude: place.longitude,
+              radiusMeters: place.radiusMeters,
+            ),
+    );
+  }
+
+  /// 판단 결과 저장: 이력 기록 > 울린 한 번만 장소 끄기
+  Future<void> _commit(_PlaceDecision decision, {required bool isRung}) async {
     // 이력 저장 (실패해도 알림은 그대로: 상태를 이미 갱신해 재판정이 없음, #446)
     try {
       await _events.record(
         GeofenceEvent(
           id: _idGenerator(),
-          placeId: place.id,
-          type: transition == GeofenceTransition.entered
-              ? GeofenceEventType.entered
-              : GeofenceEventType.exited,
-          occurredAt: occurredAt,
-          latitude: latitude ?? place.latitude,
-          longitude: longitude ?? place.longitude,
-          accuracyMeters: accuracyMeters ?? -1,
-          notified: notify,
+          placeId: decision.place.id,
+          type: decision.eventType,
+          occurredAt: decision.occurredAt,
+          latitude: decision.latitude,
+          longitude: decision.longitude,
+          accuracyMeters: decision.accuracyMeters,
+          notified: isRung,
         ),
       );
     } on Object catch (error) {
       Diagnostics.log('engine', 'event record failed error=$error');
     }
 
-    if (!notify) return null;
-    if (place.ringsOnce) await _disableRungPlace(place.id);
-
-    return PendingAlert(
-      placeId: place.id,
-      placeName: place.name,
-      direction: transition == GeofenceTransition.entered
-          ? AlertDirection.enter
-          : AlertDirection.exit,
-      soundEnabled: place.soundEnabled,
-      occurredAt: occurredAt,
-      sound: place.sound,
-      vibrationPattern: place.vibrationPattern,
-      // 알림 화면이 지도를 그리는 데 쓴다 (이슈 #142).
-      // **측정된 내 좌표가 아니라 장소 좌표다** — 보여줄 것은
-      // "어디에 도착했는가"이지 "내가 정확히 어디 서 있는가"가 아니다.
-      latitude: place.latitude,
-      longitude: place.longitude,
-      radiusMeters: place.radiusMeters,
-    );
+    if (isRung && decision.place.ringsOnce) {
+      await _disableRungPlace(decision.place.id);
+    }
   }
 
   /// 한 번만 장소 끄기 (#328): 실패·지연해도 알림은 그대로
@@ -510,4 +536,25 @@ class GeofenceBackgroundProcessor {
     });
     return completer.future;
   }
+}
+
+/// 장소 1곳의 전이 판단 결과. [alert] 가 null 이면 억제된 전이
+class _PlaceDecision {
+  const _PlaceDecision({
+    required this.place,
+    required this.eventType,
+    required this.occurredAt,
+    required this.latitude,
+    required this.longitude,
+    required this.accuracyMeters,
+    required this.alert,
+  });
+
+  final AlertPlace place;
+  final GeofenceEventType eventType;
+  final DateTime occurredAt;
+  final double latitude;
+  final double longitude;
+  final double accuracyMeters;
+  final PendingAlert? alert;
 }
