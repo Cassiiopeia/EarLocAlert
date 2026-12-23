@@ -33,17 +33,10 @@ class AlarmSnapshotFile {
   static const String currentFileName = 'alarm_snapshot.json';
   static const String backupFileName = 'alarm_snapshot.bak.json';
 
-  /// 마지막으로 쓴 내용 (같은 내용 반복 쓰기 생략)
-  String? _lastWrittenPlacesKey;
-
-  /// 장소 목록 저장. 내용이 같으면 쓰지 않음. 쓰면 true
+  /// 장소 목록 저장. 현재본 파일과 내용이 같으면 쓰지 않음. 쓰면 true
+  ///
+  /// 비교 대상은 메모리가 아니라 파일: 앱과 감시 엔진이 같은 파일을 씀 (#467)
   Future<bool> writePlaces(List<AlertPlace> places) async {
-    final placesKey = AlarmSnapshotCodec.encode(
-      places,
-      writtenAt: DateTime.utc(2000),
-    );
-    if (placesKey == _lastWrittenPlacesKey) return false;
-
     final directory = await _directory();
     final currentFile = File(p.join(directory.path, currentFileName));
     final backupFile = File(p.join(directory.path, backupFileName));
@@ -51,13 +44,13 @@ class AlarmSnapshotFile {
     // 현재본이 정상일 때만 백업 (깨진 것을 백업으로 밀어 마지막 정상본을 잃지 않게)
     final previousContents = await _readValidContents(currentFile);
     if (previousContents != null) {
+      if (_hasSamePlaces(previousContents, places)) return false;
       await writeFileAtomically(backupFile, previousContents);
     }
     await writeFileAtomically(
       currentFile,
       AlarmSnapshotCodec.encode(places, writtenAt: _clock()),
     );
-    _lastWrittenPlacesKey = placesKey;
     Diagnostics.log(
       'snapshot',
       'written places=${places.length} '
@@ -103,6 +96,16 @@ class AlarmSnapshotFile {
       );
       return null;
     }
+  }
+
+  /// 저장 시각을 뺀 장소 내용 비교
+  bool _hasSamePlaces(String contents, List<AlertPlace> places) {
+    final comparedAt = DateTime.utc(2000);
+    return AlarmSnapshotCodec.encode(
+          AlarmSnapshotCodec.decode(contents),
+          writtenAt: comparedAt,
+        ) ==
+        AlarmSnapshotCodec.encode(places, writtenAt: comparedAt);
   }
 
   /// 해석까지 되는 파일 내용만 돌려줌 (백업 복사용)
