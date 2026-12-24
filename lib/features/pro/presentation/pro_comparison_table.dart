@@ -8,6 +8,7 @@ import '../../../core/ui/foundation/app_accent_preference.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
 import '../../../core/ui/foundation/app_spacing.dart';
 import '../domain/pro_offer_entry.dart';
+import '../../../core/ui/components/app_panel_decoration.dart';
 
 /// 무료·프로 비교표 (#366): 기본 알림 1줄 + 프로 혜택 10줄, 들어온 자리의 혜택 줄을 민트 면으로 강조
 class ProComparisonTable extends StatelessWidget {
@@ -64,11 +65,7 @@ class ProComparisonTable extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.small),
-        border: Border.all(color: colors.separator),
-      ),
+      decoration: appPanelDecoration(context),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -83,7 +80,7 @@ class ProComparisonTable extends StatelessWidget {
             pro: Text(
               l10n.proSheetColumnPro,
               style: context.appTextStyles.caption.copyWith(
-                color: colors.accent,
+                color: colors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
@@ -116,21 +113,16 @@ class _ComparisonRow extends StatelessWidget {
 
   final String label;
 
-  /// 들어온 자리의 혜택 줄인가 > 민트 면 + 굵은 항목명
+  /// 들어온 자리의 혜택 줄인가 > 한 단 밝은 면 + 굵은 항목명
   final bool isHighlighted;
   final Widget free;
   final Widget pro;
-
-  // 강조 줄 민트 섞는 비율
-  static const double _highlightTintRatio = 0.14;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return ColoredBox(
-      color: isHighlighted
-          ? Color.lerp(colors.surface, colors.accent, _highlightTintRatio)!
-          : Colors.transparent,
+      color: isHighlighted ? colors.elevated : Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
@@ -166,7 +158,7 @@ class _ComparisonValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final color = isPro ? colors.accent : colors.textSecondary;
+    final color = isPro ? colors.textPrimary : colors.textSecondary;
     final text = value;
     if (text == null) {
       return Icon(Icons.check_outlined, size: AppIconSize.inline, color: color);

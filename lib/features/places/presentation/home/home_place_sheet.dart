@@ -47,12 +47,20 @@ class _PlaceSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final manageRoutines = onManageRoutines;
     return Container(
+      // 한 판: 윗선 1px, 안의 장소는 선으로만 나눔
+      foregroundDecoration: BoxDecoration(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
+        border: Border.all(color: context.appColors.outline),
+      ),
       decoration: BoxDecoration(
-        color: context.appColors.background,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.card),
+        color: context.appColors.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           // 손잡이 — 이 시트가 끌어올려진다는 유일한 단서다
@@ -62,7 +70,7 @@ class _PlaceSheet extends ConsumerWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: context.appColors.textSecondary,
+                color: context.appColors.outline,
                 borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
             ),
@@ -132,14 +140,10 @@ class _PlaceSheet extends ConsumerWidget {
 
     return ListView.separated(
       controller: scrollController,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.sm,
-        0,
-        AppSpacing.sm,
-        AppSpacing.lg,
-      ),
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       itemCount: places.length + (onUnlockPro == null ? 0 : 1),
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
+      separatorBuilder: (context, _) =>
+          Divider(height: AppStroke.line, color: context.appColors.separator),
       itemBuilder: (context, index) {
         final unlock = onUnlockPro;
         if (unlock != null && index == places.length) {
@@ -190,7 +194,7 @@ class _LockedPlacePreview extends StatelessWidget {
             icon: Icons.home_outlined,
             name: l10n.proLockedExamplePlaceHome,
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const Divider(height: AppStroke.line),
           _ExamplePlaceRow(
             icon: Icons.train_outlined,
             name: l10n.proLockedExamplePlaceStation,
@@ -211,15 +215,11 @@ class _ExamplePlaceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Container(
+    return Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.small),
-      ),
       child: Row(
         children: [
-          Icon(icon, color: colors.accent),
+          Icon(icon, color: colors.textSecondary),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(name, style: context.appTextStyles.headline)),
           Switch(value: true, onChanged: (_) {}),
@@ -241,7 +241,7 @@ class _SettingsButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // 떠 있는 버튼은 한 규격으로 (디자인 리뷰 #155) — 모양·크기·탭 범위를
     // 공용 버튼이 정한다. 예전 38×34dp 원은 최소 터치 타깃에도 못 미쳤다
-    return FloatingCircleButton(
+    return FloatingControlButton(
       icon: Icons.settings_outlined,
       onPressed: onPressed,
       semanticLabel: context.l10n.placeHomeSettings,

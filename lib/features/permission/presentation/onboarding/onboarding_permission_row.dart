@@ -45,8 +45,6 @@ class OnboardingPermissionRow extends StatelessWidget {
   /// 시스템 창이 아니라 설정 화면에서 켜는 권한인가 (작은 표시를 붙임)
   final bool isOpenedInSettings;
 
-  // 강조 줄 민트 섞는 비율 · 바뀌는 시간
-  static const double _highlightTintRatio = 0.12;
   static const Duration _changeDuration = Duration(milliseconds: 320);
 
   @override
@@ -61,11 +59,11 @@ class OnboardingPermissionRow extends StatelessWidget {
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.sm - AppSpacing.xs / 2,
       ),
+      // 다음에 할 줄: 한 단 밝은 바탕 + 선
       decoration: BoxDecoration(
-        color: isNext
-            ? Color.lerp(colors.background, colors.accent, _highlightTintRatio)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.small),
+        color: isNext ? colors.surface : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: isNext ? colors.outline : Colors.transparent),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -47,9 +47,9 @@ class PlanLabel extends StatelessWidget {
     final colors = context.appColors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: isPro ? colors.accent : colors.elevated,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: isPro ? null : Border.all(color: colors.separator),
+        color: isPro ? colors.elevated : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.tag),
+        border: Border.all(color: colors.outline),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -59,7 +59,7 @@ class PlanLabel extends StatelessWidget {
         child: Text(
           isPro ? context.l10n.proChipPro : context.l10n.proChipFree,
           style: context.appTextStyles.caption.copyWith(
-            color: isPro ? colors.onAccent : colors.textSecondary,
+            color: isPro ? colors.textPrimary : colors.textSecondary,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.8,
           ),

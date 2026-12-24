@@ -39,7 +39,7 @@ class LockedContentBlur extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onUnlock,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.small),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           child: Stack(
             children: [
               // 흐린 미리보기 (입력 차단)
@@ -87,8 +87,6 @@ class LockedContentBlur extends StatelessWidget {
                         FilledButton(
                           onPressed: onUnlock,
                           style: FilledButton.styleFrom(
-                            backgroundColor: colors.accent,
-                            foregroundColor: colors.onAccent,
                             shape: const StadiumBorder(),
                             // 테마 기본값(가로 꽉 참) 대신 글자 폭만큼의 알약
                             minimumSize: const Size(0, AppControlSize.floating),

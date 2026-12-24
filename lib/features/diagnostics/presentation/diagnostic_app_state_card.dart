@@ -27,7 +27,10 @@ class _DiagnosticAppStateCardState extends State<DiagnosticAppStateCard> {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Material(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.small),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: BorderSide(color: colors.separator, width: AppStroke.line),
+        ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

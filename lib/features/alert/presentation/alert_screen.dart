@@ -292,8 +292,6 @@ class _DismissButton extends StatelessWidget {
           child: FilledButton(
             onPressed: onPressed,
             style: FilledButton.styleFrom(
-              backgroundColor: context.appColors.accent,
-              foregroundColor: context.appColors.onAccent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.card),
               ),

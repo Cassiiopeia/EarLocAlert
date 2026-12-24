@@ -179,9 +179,7 @@ class _StatusBubbleState extends State<_StatusBubble>
             decoration: BoxDecoration(
               color: colors.surface.withValues(alpha: _glassOpacity),
               borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                color: colors.separator.withValues(alpha: 0.5),
-              ),
+              border: Border.all(color: colors.outline),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -189,7 +187,7 @@ class _StatusBubbleState extends State<_StatusBubble>
               children: [
                 Text(
                   l10n.homeStatusSheetTitle,
-                  style: context.appTextStyles.caption,
+                  style: context.appTextStyles.sectionLabel,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (widget.hasDecisionFailure) ...[
@@ -315,9 +313,10 @@ class _StatusBubbleRow extends StatelessWidget {
         Container(
           width: _badgeDiameter,
           height: _badgeDiameter,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            shape: BoxShape.circle,
+          decoration: appPanelDecoration(
+            context,
+            color: Colors.transparent,
+            radius: AppRadius.small,
           ),
           child: Icon(icon, size: AppIconSize.control, color: color),
         ),

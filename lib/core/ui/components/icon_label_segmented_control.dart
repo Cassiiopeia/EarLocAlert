@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../foundation/app_color_palette.dart';
 import '../foundation/app_spacing.dart';
+import 'app_panel_decoration.dart';
 
 /// 세그먼트 한 칸
 class IconLabelSegment<T> {
@@ -16,9 +17,9 @@ class IconLabelSegment<T> {
   final String label;
 }
 
-/// iOS 결 세그먼트 선택 (이슈 #272)
+/// 1px 선 틀 세그먼트 선택 (이슈 #272 · #491)
 ///
-/// 트랙 위에서 선택한 칸만 한 층 떠오른다. 기본 `SegmentedButton` 은 칸마다
+/// 선택한 칸만 한 층 밝다. 기본 `SegmentedButton` 은 칸마다
 /// 테두리와 체크 표시가 붙어 답답했다. 칸 폭은 같게 두고, 라벨은 줄어들어도
 /// 한 줄을 지킨다 — 영어·일본어에서 줄이 바뀌면 높이가 들쭉날쭉해진다.
 class IconLabelSegmentedControl<T> extends StatelessWidget {
@@ -37,9 +38,10 @@ class IconLabelSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: context.appColors.elevated,
-        borderRadius: BorderRadius.circular(AppRadius.small),
+      decoration: appPanelDecoration(
+        context,
+        color: Colors.transparent,
+        radius: AppRadius.small,
       ),
       child: Row(
         children: [
@@ -71,14 +73,9 @@ class _SegmentCell<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.appColors;
-    // 선택 칸은 주색 아이콘 + 굵은 본문색, 나머지는 회색 — 색만으로 가르지 않는다
+    // 선택 칸은 본문색 아이콘 + 굵은 본문색, 나머지는 회색 — 색만으로 가르지 않는다
     final textColor = selected ? palette.textPrimary : palette.textSecondary;
-    final iconColor = selected ? palette.accent : palette.textSecondary;
-    // 라이트는 흰 칸이 회색 트랙에서 떠 보이고, 다크는 한 층 밝은 칸이 떠 보인다
-    final cellColor = Theme.of(context).brightness == Brightness.light
-        ? palette.surface
-        : palette.separator;
-
+    final iconColor = selected ? palette.textPrimary : palette.textSecondary;
     return Semantics(
       button: true,
       selected: selected,
@@ -91,7 +88,7 @@ class _SegmentCell<T> extends StatelessWidget {
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           decoration: BoxDecoration(
-            color: selected ? cellColor : Colors.transparent,
+            color: selected ? palette.elevated : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.small - 3),
           ),
           child: Row(

@@ -379,22 +379,25 @@ class SettingsScreen extends StatelessWidget {
             GroupedListSection(
               header: context.l10n.settingsSectionGeneral,
               children: [
-                GroupedListRow.navigation(
+                GroupedListRow.value(
                   icon: AppRowIcons.language,
                   title: context.l10n.settingsLanguageTitle,
-                  subtitle: _languageSubtitle(context),
+                  valueText: _languageSubtitle(context),
                   onTap: () => _openLanguage(context),
                 ),
-                GroupedListRow.navigation(
+                GroupedListRow.value(
                   icon: AppRowIcons.themeMode,
                   title: context.l10n.settingsThemeTitle,
-                  subtitle: themePreferenceLabel(context.l10n, themePreference),
+                  valueText: themePreferenceLabel(
+                    context.l10n,
+                    themePreference,
+                  ),
                   onTap: () => _openTheme(context),
                 ),
-                GroupedListRow.navigation(
+                GroupedListRow.value(
                   icon: AppRowIcons.accentColor,
                   title: context.l10n.settingsAccentTitle,
-                  subtitle: accentPreferenceLabel(
+                  valueText: accentPreferenceLabel(
                     context.l10n,
                     accentPreference,
                   ),
@@ -495,19 +498,57 @@ class _PermissionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = Theme.of(context).extension<AppSemanticColors>();
-    final grantedColor =
-        semantic?.statusActive ?? context.appColors.textSecondary;
+    // 이미 허용된 권한도 열 수 있게 둔다. 사용자가 끄고 싶을 수 있다
+    if (!row.granted) {
+      return GroupedListRow.navigation(
+        icon: AppRowIcons.stateMissing,
+        title: row.title,
+        subtitle: row.description,
+        onTap: row.onTap,
+      );
+    }
 
-    // 이미 허용된 권한도 열 수 있게 둔다 — 사용자가 끄고 싶을 수 있다
-    return GroupedListRow.navigation(
-      icon: row.granted ? AppRowIcons.stateOn : AppRowIcons.stateMissing,
-      iconColor: row.granted ? grantedColor : null,
+    // 허용됨: 상태 점(민트) + 짧은 글
+    return GroupedListRow.withTrailing(
+      icon: AppRowIcons.stateOn,
       title: row.title,
-      subtitle: row.granted
-          ? context.l10n.settingsPermissionGranted
-          : row.description,
+      trailing: _StatusDotValue(label: context.l10n.settingsPermissionGranted),
       onTap: row.onTap,
+    );
+  }
+}
+
+/// 상태 점 + 짧은 글 + 화살표
+class _StatusDotValue extends StatelessWidget {
+  const _StatusDotValue({required this.label});
+
+  final String label;
+
+  // 점 지름
+  static const double _dotDiameter = AppSpacing.xs;
+
+  @override
+  Widget build(BuildContext context) {
+    final semantic = Theme.of(context).extension<AppSemanticColors>();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: _dotDiameter,
+          height: _dotDiameter,
+          decoration: BoxDecoration(
+            color: semantic?.statusActive ?? context.appColors.accent,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Text(label, style: context.appTextStyles.caption),
+        Icon(
+          Icons.chevron_right_outlined,
+          size: AppIconSize.inline,
+          color: context.appColors.textSecondary,
+        ),
+      ],
     );
   }
 }

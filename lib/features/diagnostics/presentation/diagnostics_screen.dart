@@ -380,9 +380,7 @@ class _Header extends StatelessWidget {
                 if (shownCount != null)
                   Text(
                     l10n.diagnosticsShownCount(shownCount),
-                    style: context.appTextStyles.caption.copyWith(
-                      color: context.appColors.accent,
-                    ),
+                    style: context.appTextStyles.caption,
                   ),
               ],
             ),

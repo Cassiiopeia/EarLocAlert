@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../text/keep_all.dart';
 import '../foundation/app_color_palette.dart';
+import '../foundation/app_spacing.dart';
 
 enum _GroupedListRowTrailing { navigation, toggle, value, custom }
 
@@ -108,7 +109,11 @@ class GroupedListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final leading = Icon(icon, color: iconColor ?? colors.textSecondary);
+    final leading = Icon(
+      icon,
+      size: AppIconSize.control,
+      color: iconColor ?? colors.textSecondary,
+    );
     final titleText = Text(
       keepTitleWordsTogether ? context.keepAllText(title) : title,
       style: context.appTextStyles.body,
@@ -132,13 +137,17 @@ class GroupedListRow extends StatelessWidget {
       );
     }
 
+    // 큰 글자에서는 값이 제목을 밀어내므로 제목 아래로 내림
+    final isValueBelowTitle =
+        _trailing == _GroupedListRowTrailing.value &&
+        MediaQuery.textScalerOf(context).scale(_valueLayoutProbeSize) >
+            _valueLayoutProbeSize * _valueBesideTitleMaxScale;
+
     final trailing = switch (_trailing) {
-      _GroupedListRowTrailing.navigation => const Icon(
-        Icons.chevron_right_outlined,
-      ),
-      _GroupedListRowTrailing.value => Text(
-        valueText ?? '',
-        style: context.appTextStyles.body.copyWith(color: colors.textSecondary),
+      _GroupedListRowTrailing.navigation => const _RowChevron(),
+      _GroupedListRowTrailing.value => _RowValue(
+        text: isValueBelowTitle ? '' : valueText ?? '',
+        hasChevron: onTap != null,
       ),
       _GroupedListRowTrailing.custom => customTrailing,
       _GroupedListRowTrailing.toggle => null,
@@ -148,9 +157,59 @@ class GroupedListRow extends StatelessWidget {
       enabled: enabled,
       leading: leading,
       title: titleText,
-      subtitle: subtitleText,
+      subtitle: isValueBelowTitle
+          ? Text(valueText ?? '', style: context.appTextStyles.caption)
+          : subtitleText,
       trailing: trailing,
       onTap: onTap,
+    );
+  }
+
+  // 글자 배율 재는 기준 크기와, 값을 오른쪽에 둘 수 있는 최대 배율
+  static const double _valueLayoutProbeSize = 16;
+  static const double _valueBesideTitleMaxScale = 1.2;
+}
+
+/// 다음 화면이 있다는 표시
+class _RowChevron extends StatelessWidget {
+  const _RowChevron();
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    Icons.chevron_right_outlined,
+    size: AppIconSize.inline,
+    color: context.appColors.textSecondary,
+  );
+}
+
+/// 오른쪽 한 줄 값. 누를 수 있으면 화살표를 함께
+class _RowValue extends StatelessWidget {
+  const _RowValue({required this.text, required this.hasChevron});
+
+  final String text;
+  final bool hasChevron;
+
+  // 값이 차지할 수 있는 화면 폭 비율
+  static const double _maxWidthRatio = 0.45;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * _maxWidthRatio,
+          ),
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.appTextStyles.caption,
+          ),
+        ),
+        if (hasChevron) const _RowChevron(),
+      ],
     );
   }
 }

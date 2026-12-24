@@ -3,18 +3,18 @@ import 'package:flutter/material.dart';
 import '../../text/keep_all.dart';
 import '../foundation/app_color_palette.dart';
 import '../foundation/app_spacing.dart';
+import 'app_panel_decoration.dart';
 
 /// iOS 설정 앱식 묶음 (이슈 #272)
 ///
-/// 회색 머리글 + 둥근 표면 카드 + 행 사이 가는 선. 화면마다 칸 제목과 목록을
+/// 작고 굵은 머리글 + 1px 선을 두른 판 + 행 사이 1px 선 (#491). 화면마다 칸 제목과 목록을
 /// 따로 짜면 간격과 선 굵기가 제각각이 된다 — 묶음은 이것 하나로 만든다.
-/// 구분선은 아이콘 자리만큼 들여 쓴다 — iOS 목록처럼 글자 줄에 맞춘다.
 class GroupedListSection extends StatelessWidget {
   const GroupedListSection({
     this.header,
     this.footer,
     required this.children,
-    this.dividerIndent = 56,
+    this.dividerIndent = 0,
     this.headerIndent = AppSpacing.sm,
     super.key,
   });
@@ -45,27 +45,34 @@ class GroupedListSection extends StatelessWidget {
               AppSpacing.sm,
               AppSpacing.xs,
             ),
-            child: Text(header!, style: context.appTextStyles.caption),
+            child: Text(header!, style: context.appTextStyles.sectionLabel),
           ),
-        // ListTile 의 물결이 둥근 모서리 밖으로 새지 않게 잘라낸다
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.small),
-          child: Material(
-            color: palette.surface,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 0.5,
-                      thickness: 0.5,
-                      indent: dividerIndent,
-                      color: palette.separator,
-                    ),
-                  children[i],
+        // 판 선은 위에 덧그림 > 누름 물결이 선을 덮지 않음
+        Container(
+          foregroundDecoration: appPanelDecoration(
+            context,
+            color: Colors.transparent,
+          ),
+          // ListTile 의 물결이 둥근 모서리 밖으로 새지 않게 잘라낸다
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: Material(
+              color: palette.surface,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < children.length; i++) ...[
+                    if (i > 0)
+                      Divider(
+                        height: AppStroke.line,
+                        thickness: AppStroke.line,
+                        indent: dividerIndent,
+                        color: palette.separator,
+                      ),
+                    children[i],
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/foundation/app_accent_preference.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
 import '../../../core/ui/foundation/app_spacing.dart';
+import '../../../core/ui/components/app_panel_decoration.dart';
 
 /// 프로 혜택 한 줄: 아이콘, 항목 이름, 프로 값 (null = 체크 표시)
 typedef ProBenefit = ({IconData icon, String label, String? value});
@@ -76,11 +77,7 @@ class ProBenefitList extends StatelessWidget {
           ),
         ),
         Container(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.small),
-            border: Border.all(color: colors.separator),
-          ),
+          decoration: appPanelDecoration(context),
           child: Column(
             children: [
               for (final (index, benefit) in benefits.indexed) ...[
@@ -118,18 +115,19 @@ class _ProBenefitRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // 아이콘 칸 (민트 옅은 바탕)
+          // 아이콘 칸
           Container(
             width: iconTileSize,
             height: iconTileSize,
-            decoration: BoxDecoration(
-              color: colors.accent.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(AppRadius.small / 2),
+            decoration: appPanelDecoration(
+              context,
+              color: colors.elevated,
+              radius: AppRadius.tag,
             ),
             child: Icon(
               benefit.icon,
               size: AppIconSize.inline,
-              color: colors.accent,
+              color: colors.textSecondary,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -146,13 +144,13 @@ class _ProBenefitRow extends StatelessWidget {
             Icon(
               Icons.check_outlined,
               size: AppIconSize.inline,
-              color: colors.accent,
+              color: colors.textPrimary,
             )
           else
             Text(
               value,
               style: context.appTextStyles.caption.copyWith(
-                color: colors.accent,
+                color: colors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),

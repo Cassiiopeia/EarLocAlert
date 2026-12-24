@@ -21,7 +21,7 @@ import '../../../core/ui/foundation/map_style.dart';
 import '../../../core/text/keep_all.dart';
 import '../../../core/ui/components/status_bar_icons_following_theme.dart';
 import '../../../core/ui/components/coach_mark.dart';
-import '../../../core/ui/components/floating_circle_button.dart';
+import '../../../core/ui/components/floating_control_button.dart';
 import '../../../core/ui/components/locked_content_blur.dart';
 import '../../../core/ui/feedback/empty_state_message.dart';
 import '../domain/current_location_service.dart';
@@ -35,6 +35,7 @@ import '../../../core/ui/components/loading_indicator.dart';
 
 // 화면 조각은 파일을 나눴다 (아키텍처 검수 #276 — 한 파일 1000줄 안팎)
 import 'routine/place_routine_chip_bar.dart';
+import '../../../core/ui/components/app_panel_decoration.dart';
 part 'home/home_status_bar.dart';
 part 'home/home_status_bubble.dart';
 part 'home/home_weak_alert_capsule.dart';

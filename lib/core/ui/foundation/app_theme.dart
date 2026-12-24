@@ -11,7 +11,7 @@ import 'app_typography.dart';
 ///
 /// 라이트·다크 두 벌 (이슈 #272). 사용자가 설정에서 고르고, 기본은 기기를 따른다.
 /// 알림 화면만은 항상 다크다 — 밤·대중교통에서 갑자기 흰 화면이 뜨면 눈부시다.
-/// 그림자(elevation)를 쓰지 않는다 — 층은 배경 명도 차이로 구분한다.
+/// 그림자(elevation)를 쓰지 않는다. 층은 배경 명도 차이와 1px 선으로 구분한다 (#491).
 abstract final class AppTheme {
   /// 앱 글꼴. 테마 한 곳에서만 정한다 — 스타일을 통째로 덮어쓰는 테마
   /// (스낵바 등)는 이 값을 직접 받아야 글꼴이 빠지지 않는다
@@ -35,8 +35,9 @@ abstract final class AppTheme {
   static ThemeData _build(AppColorPalette p, Brightness brightness) {
     final colorScheme = ColorScheme(
       brightness: brightness,
-      primary: p.accent,
-      onPrimary: p.onAccent,
+      // 버튼·라디오·슬라이더·진행 표시는 무채색. 민트는 상태 표시 전용 (#491)
+      primary: p.textPrimary,
+      onPrimary: p.background,
       secondary: p.warning,
       onSecondary: p.onWarning,
       error: p.danger,
@@ -45,12 +46,15 @@ abstract final class AppTheme {
       onSurface: p.textPrimary,
       onSurfaceVariant: p.textSecondary,
       surfaceContainerHighest: p.elevated,
-      // 선택된 칩·세그먼트 바탕과 글자. 비워 두면 흰 글자가 연한 바탕에 묻힌다
-      secondaryContainer: p.accent.withValues(alpha: 0.2),
+      // 선택된 칩·세그먼트 바탕과 글자
+      secondaryContainer: p.elevated,
       onSecondaryContainer: p.textPrimary,
-      outline: p.separator,
+      outline: p.outline,
       outlineVariant: p.separator,
     );
+
+    final line = BorderSide(color: p.separator, width: AppStroke.line);
+    final controlLine = BorderSide(color: p.outline, width: AppStroke.line);
 
     return ThemeData(
       useMaterial3: true,
@@ -67,12 +71,13 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: p.background,
       extensions: [p, AppSemanticColors.fromPalette(p)],
 
-      // 그림자 금지 — 층은 배경 명도로
+      // 그림자 금지. 층은 배경 명도와 1px 선으로
       cardTheme: CardThemeData(
         elevation: 0,
         color: p.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: line,
         ),
         margin: EdgeInsets.zero,
       ),
@@ -80,13 +85,12 @@ abstract final class AppTheme {
       // 버튼 textStyle 은 ThemeData.fontFamily 를 물려받지 않아 글꼴을 직접 지정 (#396)
       // 보조 버튼도 전체 폭 (디자인 리뷰 #155). 화면마다 감싸지 않고 여기서
       // 정해야 새로 만드는 버튼도 따라온다. 높이는 떠 있는 보조 요소와 같은 48.
-      // 테두리 대신 한 층 위 바탕으로 채운다 (이슈 #272) — iOS 보조 버튼 결
+      // 바탕 없이 1px 선만 둔다 (#491)
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(AppControlSize.floating),
-          backgroundColor: p.elevated,
           foregroundColor: p.textPrimary,
-          side: BorderSide.none,
+          side: controlLine,
           shape: const StadiumBorder(),
           textStyle: AppTypography.body.copyWith(
             fontFamily: _fontFamily,
@@ -97,8 +101,8 @@ abstract final class AppTheme {
       // 주요 버튼 — 하단 전체 폭 캡슐 (docs/06-UX.md)
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: p.accent,
-          foregroundColor: p.onAccent,
+          backgroundColor: p.textPrimary,
+          foregroundColor: p.background,
           disabledBackgroundColor: p.elevated,
           disabledForegroundColor: p.textSecondary,
           minimumSize: const Size.fromHeight(AppControlSize.primaryButton),
@@ -110,7 +114,7 @@ abstract final class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: p.accent),
+        style: TextButton.styleFrom(foregroundColor: p.textPrimary),
       ),
 
       // 글자색은 여기서 한 번에 입힌다 — 스타일 자체에는 색이 없다
@@ -135,22 +139,26 @@ abstract final class AppTheme {
             : SystemUiOverlayStyle.dark,
       ),
 
-      // 입력창 — 채운 둥근 칸, 포커스되면 주색 테두리 (이슈 #272)
+      // 입력창: 1px 선 칸, 포커스되면 진한 선 (#491)
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.surface,
         labelStyle: TextStyle(color: p.textSecondary),
         hintStyle: TextStyle(color: p.textSecondary),
-        border: const OutlineInputBorder(
-          borderSide: BorderSide.none,
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.small)),
+        border: OutlineInputBorder(
+          borderSide: line,
+          borderRadius: const BorderRadius.all(
+            Radius.circular(AppRadius.small),
+          ),
         ),
-        enabledBorder: const OutlineInputBorder(
-          borderSide: BorderSide.none,
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.small)),
+        enabledBorder: OutlineInputBorder(
+          borderSide: line,
+          borderRadius: const BorderRadius.all(
+            Radius.circular(AppRadius.small),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: p.accent, width: 1.5),
+          borderSide: BorderSide(color: p.textSecondary, width: 1.5),
           borderRadius: const BorderRadius.all(
             Radius.circular(AppRadius.small),
           ),
@@ -172,10 +180,14 @@ abstract final class AppTheme {
       listTileTheme: ListTileThemeData(
         iconColor: p.textSecondary,
         textColor: p.textPrimary,
+        minTileHeight: AppRowSize.minHeight,
+        horizontalTitleGap: AppSpacing.sm,
+        // 고른 라디오 줄의 아이콘도 무채색
+        selectedColor: p.textPrimary,
       ),
 
       // 스낵바 (이슈 #205). 화면보다 한 층 위로 띄우고, 되돌리기 같은
-      // 액션은 주색으로 눈에 띄게 한다
+      // 액션은 굵은 본문색 글자
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: p.elevated,
@@ -184,44 +196,62 @@ abstract final class AppTheme {
           fontFamily: _fontFamily,
           color: p.textPrimary,
         ),
-        actionTextColor: p.accent,
+        actionTextColor: p.textPrimary,
         elevation: 0,
         insetPadding: const EdgeInsets.all(AppSpacing.sm),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.small),
+          side: controlLine,
         ),
       ),
-      // 바텀시트 모서리를 카드·홈 시트와 같은 24 로 (이슈 #228)
+      // 바텀시트 모서리는 홈 시트와 같은 값 (이슈 #228)
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.surface,
-        dragHandleColor: p.separator,
+        dragHandleColor: p.outline,
         elevation: 0,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.card),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.sheet),
           ),
+          side: controlLine,
         ),
       ),
-      dialogTheme: DialogThemeData(backgroundColor: p.surface, elevation: 0),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sheet),
+          side: controlLine,
+        ),
+      ),
       chipTheme: ChipThemeData(
-        backgroundColor: p.elevated,
-        selectedColor: p.accent.withValues(alpha: 0.2),
+        backgroundColor: p.surface,
+        selectedColor: p.elevated,
         checkmarkColor: p.textPrimary,
         labelStyle: TextStyle(color: p.textPrimary),
-        side: BorderSide.none,
-        shape: const StadiumBorder(),
+        side: controlLine,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.small),
+        ),
       ),
       switchTheme: SwitchThemeData(
+        // 켜짐만 금색 (#491)
         trackColor: WidgetStateProperty.resolveWith(
           (states) =>
-              states.contains(WidgetState.selected) ? p.accent : p.elevated,
+              states.contains(WidgetState.selected) ? p.highlight : p.outline,
         ),
-        // iOS 스위치처럼 손잡이는 모드와 무관하게 흰색이다
-        thumbColor: WidgetStateProperty.all(Colors.white),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? p.onHighlight
+              : Colors.white,
+        ),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       iconTheme: IconThemeData(color: p.textPrimary),
-      dividerTheme: DividerThemeData(color: p.separator, thickness: 0.5),
+      dividerTheme: DividerThemeData(
+        color: p.separator,
+        thickness: AppStroke.line,
+      ),
     );
   }
 }

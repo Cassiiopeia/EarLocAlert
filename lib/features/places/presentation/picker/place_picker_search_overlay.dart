@@ -39,7 +39,10 @@ class _SearchOverlay extends StatelessWidget {
               height: AppControlSize.floating,
               child: Material(
                 color: context.appColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  side: BorderSide(color: context.appColors.outline),
+                ),
                 child: TextField(
                   textAlignVertical: TextAlignVertical.center,
                   controller: controller,
@@ -53,7 +56,11 @@ class _SearchOverlay extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: context.l10n.placeSearchHint,
                     hintStyle: context.appTextStyles.caption,
+                    // 선은 바깥 판이 그림 > 테마의 입력 선은 끔
+                    filled: false,
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.sm,
                     ),
@@ -93,10 +100,7 @@ class _SearchOverlay extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.only(top: AppSpacing.xs),
                 constraints: const BoxConstraints(maxHeight: 280),
-                decoration: BoxDecoration(
-                  color: context.appColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.small),
-                ),
+                decoration: appPanelDecoration(context, isControl: true),
                 child: ListView.separated(
                   shrinkWrap: true,
                   // 결과를 훑어 내리면 키보드가 비켜준다 (이슈 #228)
@@ -105,7 +109,7 @@ class _SearchOverlay extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   itemCount: results.length,
                   separatorBuilder: (_, _) =>
-                      Divider(height: 1, color: context.appColors.elevated),
+                      Divider(height: 1, color: context.appColors.separator),
                   itemBuilder: (context, index) {
                     final result = results[index];
                     return ListTile(
@@ -151,10 +155,7 @@ class _SearchMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.small),
-      ),
+      decoration: appPanelDecoration(context, isControl: true),
       child: Text(
         context.keepAllText(message),
         style: context.appTextStyles.caption,

@@ -21,10 +21,7 @@ class _PickerPanel extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.all(AppSpacing.sm),
         padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: context.appColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
+        decoration: appPanelDecoration(context, isControl: true),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

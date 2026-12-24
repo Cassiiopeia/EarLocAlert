@@ -208,7 +208,6 @@ class _BuyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.appColors;
     final loadedPrice = price.valueOrNull;
     final isPriceUnavailable = !price.isLoading && loadedPrice == null;
 
@@ -219,8 +218,6 @@ class _BuyButton extends StatelessWidget {
         FilledButton(
           onPressed: (loadedPrice == null || isBusy) ? null : onPressed,
           style: FilledButton.styleFrom(
-            backgroundColor: colors.accent,
-            foregroundColor: colors.onAccent,
             minimumSize: const Size.fromHeight(AppControlSize.primary),
             shape: const StadiumBorder(),
             textStyle: context.appTextStyles.body.copyWith(

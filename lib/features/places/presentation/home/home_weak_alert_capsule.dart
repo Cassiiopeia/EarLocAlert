@@ -42,8 +42,9 @@ class _WeakAlertCapsule extends StatelessWidget {
             vertical: AppSpacing.xs / 2,
           ),
           decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
+            color: accent.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppRadius.tag),
+            border: Border.all(color: accent.withValues(alpha: 0.5)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -111,8 +112,9 @@ class _DecisionFailureCapsule extends StatelessWidget {
             vertical: AppSpacing.xs / 2,
           ),
           decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
+            color: accent.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppRadius.tag),
+            border: Border.all(color: accent.withValues(alpha: 0.5)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
