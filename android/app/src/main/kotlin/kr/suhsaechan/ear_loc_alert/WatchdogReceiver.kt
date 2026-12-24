@@ -101,6 +101,8 @@ class WatchdogReceiver : BroadcastReceiver() {
         DiagnosticLog.write(context, "device", DeviceInfo.summary(context))
 
         ExitReasonLogger.logNew(context)
+        // 서비스가 죽어 있어도 도는 경로. 채널은 서비스가 만든 감시 채널 (#473)
+        BackgroundLocationGuard.check(context, AlertWatchService.WATCH_CHANNEL_ID, "watchdog")
         restoreFromCache(context, "watchdog")
 
         // 서비스가 없으면 되살린다. 백그라운드 시작 제한에 걸릴 수 있어 삼키되 기록한다
