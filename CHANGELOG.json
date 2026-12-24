@@ -1,14 +1,55 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-23T11:04:04Z",
-    "currentVersion": "1.62.1",
+    "lastUpdated": "2026-12-24T19:58:23Z",
+    "currentVersion": "1.63.0",
     "projectType": "flutter",
-    "totalReleases": 150,
+    "totalReleases": 151,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.63.0",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-24",
+      "pr_number": 497,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새 기능**\n  * 위치 '항상 허용'이 꺼지면 앱을 열지 않아도 알려 줍니다 (Android)\n* **개선**\n  * 화면을 더 깔끔하게 다듬었습니다. 장소 목록과 조작 버튼, 색이 한결 또렷해졌어요\n  * 설정 화면의 줄마다 아이콘을 정리했습니다\n* **버그 수정**\n  * 처음 권한을 안내할 때 눌러야 할 허용 버튼이 화면 아래에 숨던 문제를 고쳤습니다\n  * 글자를 크게 키운 기기에서 안내 제목이 낱말 중간에 끊기던 문제를 고쳤습니다\n  * 화면이 좁은 기기에서 상단 알림 표시가 넘치던 문제를 고쳤습니다\n  * 언어를 기기 설정으로 되돌려도 화면이 바뀌지 않던 문제를 고쳤습니다\n  * 되돌리기 안내 막대가 닫히지 않고 버튼을 가리던 문제를 고쳤습니다",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "위치 '항상 허용'이 꺼지면 앱을 열지 않아도 알려 줍니다 (Android)"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "화면을 더 깔끔하게 다듬었습니다. 장소 목록과 조작 버튼, 색이 한결 또렷해졌어요",
+            "설정 화면의 줄마다 아이콘을 정리했습니다"
+          ]
+        },
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "처음 권한을 안내할 때 눌러야 할 허용 버튼이 화면 아래에 숨던 문제를 고쳤습니다",
+            "글자를 크게 키운 기기에서 안내 제목이 낱말 중간에 끊기던 문제를 고쳤습니다",
+            "화면이 좁은 기기에서 상단 알림 표시가 넘치던 문제를 고쳤습니다",
+            "언어를 기기 설정으로 되돌려도 화면이 바뀌지 않던 문제를 고쳤습니다",
+            "되돌리기 안내 막대가 닫히지 않고 버튼을 가리던 문제를 고쳤습니다"
+          ]
+        }
+      },
+      "parse_method": "markdown",
+      "store_notes": {
+        "en-US": "- You now get a notice when \"Allow all the time\" location access is turned off, without opening the app (Android)\n- A cleaner look: the place list, controls and colors are clearer\n- Tidied up the icons on every row of the settings screen\n- Fixed the Allow button you need to tap being hidden below the screen during permission setup\n- Fixed guide titles breaking in the middle of a word with large text\n- Fixed the alert status at the top overflowing on narrow screens\n- Fixed the screen not changing when the language is set back to the device setting\n- Fixed the undo message staying on screen and covering buttons",
+        "ja-JP": "- 位置情報の「常に許可」がオフになると、アプリを開かなくてもお知らせします (Android)\n- 画面をすっきり整えました。場所の一覧や操作ボタン、色がより見やすくなりました\n- 設定画面の各行のアイコンを整理しました\n- 権限の案内で、押すべき許可ボタンが画面の下に隠れる問題を修正しました\n- 文字を大きくした端末で、案内の見出しが単語の途中で改行される問題を修正しました\n- 画面の狭い端末で、上部の通知状態の表示がはみ出す問題を修正しました\n- 言語を端末の設定に戻しても画面が切り替わらない問題を修正しました\n- 「元に戻す」の案内が消えず、ボタンを隠す問題を修正しました",
+        "zh-CN": "- 位置权限的“始终允许”被关闭时，无需打开应用即可收到提醒 (Android)\n- 界面更简洁：地点列表、操作按钮和配色更清晰\n- 整理了设置页面每一行的图标\n- 修复了权限引导中需要点按的“允许”按钮藏在屏幕下方的问题\n- 修复了大字体下引导标题在词语中间换行的问题\n- 修复了窄屏设备上顶部提醒状态显示超出范围的问题\n- 修复了将语言改回跟随设备设置后界面不更新的问题\n- 修复了撤销提示条不消失、遮挡按钮的问题"
+      }
+    },
     {
       "version": "1.62.1",
       "project_type": "flutter",
