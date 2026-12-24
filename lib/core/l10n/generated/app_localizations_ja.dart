@@ -1286,6 +1286,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get proRestoreDone => '購入を復元しました';
 
   @override
+  String get proRestoreChecking => 'まだ確認中です。しばらくしてからもう一度お試しください';
+
+  @override
   String get proChipFree => 'FREE';
 
   @override

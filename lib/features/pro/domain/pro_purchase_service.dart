@@ -57,6 +57,9 @@ abstract interface class ProPurchaseService {
   /// null = 조회 실패(상태를 바꾸지 말라는 신호)
   Future<bool?> hasOwnedPurchase();
 
+  /// 마지막 보유 조회가 스토어 결과를 못 받고 끝났는가 (App Store, 늦게 오면 [events] 로 옴)
+  bool get isOwnershipQueryUnfinished;
+
   /// 마지막 보유 조회에서 찾은 구매 기록. 조회 전·미보유면 null
   ProPurchaseRecord? get ownedRecord;
 

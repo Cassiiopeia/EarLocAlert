@@ -11,9 +11,12 @@ import '../domain/pro_purchase_service.dart';
 /// App Store 비소모성 상품 `pro_unlock` 결제 (#298)
 /// 흐름: 구매 스트림 구독(생성 즉시) > 상품 조회 > 결제 창 > 거래 완료 처리(finish)
 /// 보유 조회: StoreKit 2 currentEntitlements 복원 — 로그인 창 없음, 환불된 구매는 빠짐
+/// 복원 결과는 구매 스트림의 복원 묶음 1개 (보유 없으면 빈 묶음), 완료 응답보다 늦게 올 수 있음
 class StoreKitProPurchaseService implements ProPurchaseService {
-  StoreKitProPurchaseService({InAppPurchase? store})
-    : _store = store ?? InAppPurchase.instance {
+  StoreKitProPurchaseService({
+    InAppPurchase? store,
+    this.restoreResultTimeout = const Duration(seconds: 10),
+  }) : _store = store ?? InAppPurchase.instance {
     _subscription = _store.purchaseStream.listen(
       _onPurchaseUpdates,
       onError: (Object error) =>
@@ -24,8 +27,8 @@ class StoreKitProPurchaseService implements ProPurchaseService {
   // App Store Connect 비소모성 상품 ID (Play 상품과 같은 ID)
   static const String productId = 'pro_unlock';
 
-  // 복원 완료 응답 뒤 복원 거래가 스트림으로 늦게 도착할 여유 (응답과 거래가 다른 채널)
-  static const Duration _restoreSettleDuration = Duration(milliseconds: 600);
+  // 복원 완료 응답과 결과 묶음을 기다리는 최대 시간: 넘으면 보유 여부를 정하지 않음
+  final Duration restoreResultTimeout;
 
   final InAppPurchase _store;
   final _events = StreamController<ProPurchaseEvent>.broadcast();
@@ -35,8 +38,12 @@ class StoreKitProPurchaseService implements ProPurchaseService {
   /// 보유 조회 진행 중이면 같은 결과를 공유 (시작·복귀·복원이 겹쳐도 1회)
   Future<bool?>? _ownedQuery;
 
-  /// 보유 조회 중 도착한 복원 거래 — 조회 결과로만 쓰고 이벤트로 보내지 않음
-  List<PurchaseDetails>? _restoredDuringQuery;
+  /// 보유 조회가 기다리는 복원 묶음 — 조회 결과로만 쓰고 이벤트로 보내지 않음
+  Completer<List<PurchaseDetails>>? _restoreBatch;
+
+  @override
+  bool get isOwnershipQueryUnfinished => _isOwnershipQueryUnfinished;
+  bool _isOwnershipQueryUnfinished = false;
 
   @override
   ProPurchaseStore get store => ProPurchaseStore.appStore;
@@ -123,9 +130,10 @@ class StoreKitProPurchaseService implements ProPurchaseService {
   Future<bool?> hasOwnedPurchase() => _ownedQuery ??= _queryOwnedPurchase()
       .whenComplete(() => _ownedQuery = null);
 
-  /// 보유 조회: 복원 요청 > 도착한 복원 거래 수집 > 대상 상품이 있으면 보유
-  /// 복원 요청이 실패해도 대상 상품이 도착했으면 보유로 본다. 안 왔고 실패면 null
+  /// 보유 조회: 복원 요청 > 완료 응답·복원 묶음 대기 > 묶음에 대상 상품이 있으면 보유
+  /// 묶음이 안 왔거나, 오류인데 대상 상품이 없으면 null (저장된 상태 유지)
   Future<bool?> _queryOwnedPurchase() async {
+    _isOwnershipQueryUnfinished = false;
     try {
       if (!await _store.isAvailable()) {
         Diagnostics.log('pro', 'owned query skipped reason=store_unavailable');
@@ -135,18 +143,33 @@ class StoreKitProPurchaseService implements ProPurchaseService {
       Diagnostics.log('pro', 'owned query threw error=$error');
       return null;
     }
-    final restored = <PurchaseDetails>[];
-    _restoredDuringQuery = restored;
+    final batch = Completer<List<PurchaseDetails>>();
     Object? restoreError;
-    try {
-      await _store.restorePurchases();
-      await Future<void>.delayed(_restoreSettleDuration);
-    } on Object catch (error) {
-      restoreError = error;
-    } finally {
-      _restoredDuringQuery = null;
+    Future<void> requestRestore() async {
+      try {
+        await _store.restorePurchases();
+      } on Object catch (error) {
+        restoreError = error;
+      }
+      await batch.future;
     }
-    final owned = restored
+
+    _restoreBatch = batch;
+    try {
+      await requestRestore().timeout(restoreResultTimeout);
+    } on TimeoutException {
+      Diagnostics.log('pro', 'owned query unfinished');
+    } finally {
+      _restoreBatch = null;
+    }
+    if (!batch.isCompleted) {
+      _isOwnershipQueryUnfinished = restoreError == null;
+      if (restoreError != null) {
+        Diagnostics.log('pro', 'owned query failed error=$restoreError');
+      }
+      return null;
+    }
+    final owned = (await batch.future)
         .where((purchase) => purchase.productID == productId)
         .toList();
     if (owned.isNotEmpty) _ownedRecord = _recordOf(owned.first);
@@ -158,8 +181,17 @@ class StoreKitProPurchaseService implements ProPurchaseService {
     return owned.isNotEmpty;
   }
 
-  /// 거래 상태별 처리: 거래 완료 처리 > 이벤트 전달 (보유 조회 중 복원은 수집만)
+  /// 거래 상태별 처리: 거래 완료 처리 > 이벤트 전달 (보유 조회의 복원 묶음은 조회 결과로만 씀)
   Future<void> _onPurchaseUpdates(List<PurchaseDetails> purchases) async {
+    // 조회 중인 복원 묶음: 전부 restored (보유 없으면 빈 묶음)
+    final batch = _restoreBatch;
+    final isQueryResult =
+        batch != null &&
+        !batch.isCompleted &&
+        purchases.every(
+          (purchase) => purchase.status == PurchaseStatus.restored,
+        );
+    if (isQueryResult) batch.complete(purchases);
     for (final purchase in purchases) {
       final isTargetProduct =
           purchase.productID == productId || purchase.productID.isEmpty;
@@ -178,11 +210,7 @@ class StoreKitProPurchaseService implements ProPurchaseService {
         case PurchaseStatus.purchased:
           _events.add(ProPurchased(_recordOf(purchase)));
         case PurchaseStatus.restored:
-          final collecting = _restoredDuringQuery;
-          if (collecting != null) {
-            collecting.add(purchase);
-            continue;
-          }
+          if (isQueryResult) continue;
           _events.add(ProRestored(_recordOf(purchase)));
         case PurchaseStatus.canceled:
           _events.add(const ProPurchaseCancelled());
@@ -209,7 +237,7 @@ class StoreKitProPurchaseService implements ProPurchaseService {
   }
 
   /// 구매 시각 문자열 > UTC
-  /// StoreKit 2: `yyyy-MM-dd HH:mm:ss`(기기 시간대), StoreKit 1: epoch 밀리초
+  /// StoreKit 2(0.4.11 부터)·StoreKit 1: epoch 밀리초, 이전 저장분: `yyyy-MM-dd HH:mm:ss`(기기 시간대)
   static DateTime? _parsePurchaseDate(String? raw) {
     if (raw == null || raw.isEmpty) return null;
     final milliseconds = int.tryParse(raw);

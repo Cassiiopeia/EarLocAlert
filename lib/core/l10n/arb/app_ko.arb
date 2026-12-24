@@ -780,6 +780,7 @@
   "proPurchaseFailed": "결제를 마치지 못했어요",
   "proRestoreNone": "복원할 구매가 없어요",
   "proRestoreDone": "구매를 복원했어요",
+  "proRestoreChecking": "아직 확인 중이에요. 잠시 뒤 다시 눌러 주세요",
   "proChipFree": "FREE",
   "proChipPro": "PRO",
   "proInfoTitle": "이용권 정보",

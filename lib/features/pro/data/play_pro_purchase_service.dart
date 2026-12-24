@@ -120,6 +120,9 @@ class PlayProPurchaseService implements ProPurchaseService {
   }
 
   @override
+  bool get isOwnershipQueryUnfinished => false;
+
+  @override
   Future<bool?> hasOwnedPurchase() => _ownedQuery ??= _queryOwnedPurchase()
       .whenComplete(() => _ownedQuery = null);
 
@@ -284,6 +287,9 @@ class NoopProPurchaseService implements ProPurchaseService {
 
   @override
   Future<bool?> hasOwnedPurchase() async => null;
+
+  @override
+  bool get isOwnershipQueryUnfinished => false;
 
   @override
   ProPurchaseRecord? get ownedRecord => null;

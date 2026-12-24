@@ -2448,6 +2448,12 @@ abstract class AppLocalizations {
   /// **'구매를 복원했어요'**
   String get proRestoreDone;
 
+  /// No description provided for @proRestoreChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 확인 중이에요. 잠시 뒤 다시 눌러 주세요'**
+  String get proRestoreChecking;
+
   /// No description provided for @proChipFree.
   ///
   /// In ko, this message translates to:

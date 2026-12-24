@@ -479,6 +479,7 @@
   "proPurchaseFailed": "付款未完成",
   "proRestoreNone": "没有可恢复的购买",
   "proRestoreDone": "已恢复购买",
+  "proRestoreChecking": "仍在确认中，请稍后再试",
   "proChipFree": "FREE",
   "proChipPro": "PRO",
   "proInfoTitle": "终身版信息",
