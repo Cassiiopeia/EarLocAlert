@@ -214,6 +214,11 @@ jobs:
           printf '%s\n' "$ENV_CONTENT" > ${{ env.ENV_FILE_PATH }}
           echo "✅ ${{ env.ENV_FILE_PATH }} file created"
 
+      # Non-secret values (.github/config/public.env) are the source; a different value in the secret fails here.
+      - name: Merge public app settings
+        run: |
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" merge "${{ env.ENV_FILE_PATH }}" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
+
       # 빌드 프로파일 — 런타임(.env)과 컴파일타임(dart-define)을 한 곳에서 정한다 (#603)
       # 고쳐진 .env 는 아티팩트로, 플래그는 job output 으로 빌드 job 에 간다.
       # 설정(.github/config/build-profile.json)이 없는 저장소에서는 아무 일도 하지 않는다.
@@ -223,6 +228,11 @@ jobs:
           python3 "${{ github.workspace }}/.github/scripts/apply_build_profile.py" \
             release "${{ env.ENV_FILE_PATH }}" \
             --config "${{ github.workspace }}/.github/config/build-profile.json"
+
+      # A store build never starts with an address that does not open.
+      - name: Check app addresses
+        run: |
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" check-urls "${{ env.ENV_FILE_PATH }}" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
 
       - name: Create Secrets.xcconfig file
         env:
@@ -387,6 +397,7 @@ jobs:
           if [ ! -f "${{ env.ENV_FILE_PATH }}" ]; then
             printf '%s\n' "$ENV_CONTENT" > ${{ env.ENV_FILE_PATH }}
             echo "✅ ${{ env.ENV_FILE_PATH }} file created (fallback)"
+            python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" merge "${{ env.ENV_FILE_PATH }}" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
           fi
 
       # iOS 는 .env 의 MAPS_API_KEY 가 xcconfig → Info.plist 로 들어가야 한다 (이슈 #191).
@@ -531,6 +542,14 @@ jobs:
           # xcode-select만으로는 서브프로세스에 전파되지 않아 명시적으로 지정
           DEVELOPER_DIR: /Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer
         run: python3 "$GITHUB_WORKSPACE/.github/scripts/ios_release.py" archive-upload --phase build
+
+      # Same addresses inside the app, and every commit of the released issues is in this build.
+      - name: Check the built app before submission
+        working-directory: ${{ github.workspace }}
+        run: |
+          APP=$(ls "$APP_ROOT"/ios/build/ipa/*.ipa | head -n 1)
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" verify-artifact "$APP" "$APP_ROOT/${{ env.ENV_FILE_PATH }}" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" check-issues --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
 
       # 배포 설정을 코드(.github/config/store-deploy.json)에서 읽고 push 에서는 심사 제출을 낮춘다 (projectops#816).
       # push 는 TestFlight 까지만 가고, App Store 심사는 수동 실행(deploy_mode)에서 올린다.
