@@ -14,6 +14,7 @@ import '../core/config/build_info.dart';
 import '../core/config/dev_flag.dart';
 import '../core/diagnostics/diagnostics.dart';
 import '../core/domain/alert_direction.dart';
+import '../core/l10n/app_language.dart';
 import '../core/l10n/app_language_controller.dart';
 import '../core/l10n/l10n.dart';
 import '../core/l10n/locale_resolver.dart';
@@ -527,8 +528,10 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
       locale: language.locale,
       supportedLocales: supportedAppLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // 고른 언어는 `locale` 로만 전달. 여기서 돌려주면 Flutter 가 기기 로케일 자리에
+      // 기억해 `system` 으로 되돌려도 그 언어가 남음 (#494)
       localeListResolutionCallback: (deviceLocales, supported) =>
-          resolveAppLocale(language, deviceLocales ?? const []),
+          resolveAppLocale(AppLanguage.system, deviceLocales ?? const []),
       // 라이트·다크 두 벌 (이슈 #272). 사용자가 설정에서 고르고, 기본은 기기를 따른다
       theme: AppTheme.light(accent: accent),
       darkTheme: AppTheme.dark(accent: accent),
