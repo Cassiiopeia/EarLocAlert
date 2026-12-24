@@ -1,0 +1,5 @@
+# 근거: #276 #284 (계층 역방향 23건)
+description=data 구현 import 금지. data/*_provider(s).dart 조립 파일만 허용
+paths=lib/features
+extensions=.dart
+pattern=^(import|export)\s+'[^']*/data/(?![^'/]*_providers?\.dart')[^']*'

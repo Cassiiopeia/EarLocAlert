@@ -1,0 +1,5 @@
+# 근거: #276 (계층 경계)
+description=core 는 features·app 을 import 하지 않음
+paths=lib/core
+extensions=.dart
+pattern=^(import|export)\s+'(package:ear_loc_alert/|(\.\./)+)(features|app)/
