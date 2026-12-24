@@ -1,0 +1,4 @@
+{
+  "has_server": false,
+  "address_sources": ["lib/core/legal/legal_links.dart"]
+}
