@@ -256,7 +256,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.onboardingChecklistTitle,
+                context.keepAllText(l10n.onboardingChecklistTitle),
                 style: context.appTextStyles.screenTitle,
               ),
               const SizedBox(height: AppSpacing.xs),

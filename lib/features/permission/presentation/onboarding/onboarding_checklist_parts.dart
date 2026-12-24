@@ -224,7 +224,7 @@ class _OptionalSectionState extends State<_OptionalSection> {
               children: [
                 Expanded(
                   child: Text(
-                    context.l10n.onboardingOptionalHeader,
+                    context.keepAllText(context.l10n.onboardingOptionalHeader),
                     style: context.appTextStyles.caption.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
