@@ -1,6 +1,6 @@
 part of 'onboarding_checklist_view.dart';
 
-// 체크리스트 부품: 진행 링, 단계 안내 줄, 장면 설명, 선택 묶음
+// 체크리스트 부품: 진행 링, 단계 안내 줄, 장면 설명, 선택 묶음, 다음 줄 보이기
 
 /// 진행 링: 값이 바뀌면 부드럽게 참
 class _ProgressRing extends StatelessWidget {
@@ -82,6 +82,54 @@ class _RingPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.barColor != barColor ||
       oldDelegate.trackColor != trackColor;
+}
+
+/// 다음에 할 줄: 화면 밖이면 그 줄까지 자동 스크롤 (작은 화면·큰 글자에서 버튼이 아래에 숨음)
+class _KeepVisibleWhenNext extends StatefulWidget {
+  const _KeepVisibleWhenNext({required this.isNext, required this.child});
+
+  final bool isNext;
+  final Widget child;
+
+  @override
+  State<_KeepVisibleWhenNext> createState() => _KeepVisibleWhenNextState();
+}
+
+class _KeepVisibleWhenNextState extends State<_KeepVisibleWhenNext> {
+  static const Duration _scrollDuration = Duration(milliseconds: 400);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isNext) _scrollAfterFrame();
+  }
+
+  @override
+  void didUpdateWidget(_KeepVisibleWhenNext oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isNext && !oldWidget.isNext) _scrollAfterFrame();
+  }
+
+  // 배치가 끝난 뒤 스크롤 (아래로 넘친 만큼, 위로 지나쳤으면 위로. 이미 보이면 그대로)
+  void _scrollAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      for (final policy in [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        if (!mounted) return;
+        await Scrollable.ensureVisible(
+          context,
+          duration: _scrollDuration,
+          curve: Curves.easeOutCubic,
+          alignmentPolicy: policy,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// 단계별 안내 한 줄 — 바뀔 때 위로 밀려 올라가며 교체
