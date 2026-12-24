@@ -12,6 +12,9 @@
     <string name="watch_channel_description">Shows that your saved places are being monitored in the background</string>
     <string name="watch_notification_title">Monitoring your places</string>
     <string name="watch_notification_text">We\'ll alert you when you arrive or leave</string>
+    <string name="watch_notification_text_permission_lowered">\"Allow all the time\" is off, so alerts may not arrive</string>
+    <string name="permission_lowered_title">Check location permission</string>
+    <string name="permission_lowered_body">\"Allow all the time\" is off. Alerts may not arrive. Tap to turn it back on.</string>
     <string name="arrival_channel_name">Arrival and departure alerts</string>
     <string name="arrival_channel_description">Alerts you when you arrive at or leave a saved place</string>
     <string name="arrival_default_title">Location alert</string>
