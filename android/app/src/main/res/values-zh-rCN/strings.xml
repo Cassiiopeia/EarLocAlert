@@ -12,6 +12,9 @@
     <string name="watch_channel_description">提示已在后台监测您登记的地点</string>
     <string name="watch_notification_title">正在监测您的位置</string>
     <string name="watch_notification_text">到达或离开时会提醒您</string>
+    <string name="watch_notification_text_permission_lowered">“始终允许”已关闭，可能收不到提醒</string>
+    <string name="permission_lowered_title">请检查位置权限</string>
+    <string name="permission_lowered_body">“始终允许”已关闭，可能收不到提醒。点按即可重新开启。</string>
     <string name="arrival_channel_name">到达与离开提醒</string>
     <string name="arrival_channel_description">到达或离开已登记的地点时提醒您</string>
     <string name="arrival_default_title">位置提醒</string>

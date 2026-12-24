@@ -113,7 +113,7 @@ class AlertWatchService : Service() {
         var isRunning: Boolean = false
             private set
 
-        private const val WATCH_CHANNEL_ID = "ear_loc_alert_watch"
+        const val WATCH_CHANNEL_ID = "ear_loc_alert_watch"
         private const val WATCH_NOTIFICATION_ID = 3001
 
         // 판정 연속 실패 안내 알림 (#429): 감시 채널(무음)에 올림
@@ -276,6 +276,9 @@ class AlertWatchService : Service() {
         val startedAt = SystemClock.elapsedRealtime()
         super.onCreate()
 
+        // 승격보다 먼저 확인 (권한이 없으면 승격이 거부되고 바로 멈춤) (#473)
+        checkBackgroundLocation("service_created")
+
         // **엔진보다 먼저 포그라운드로 올린다** (이슈 #161).
         //
         // `startForegroundService()` 로 시작하면 OS 는 약 10초 안에 승격하기를
@@ -375,6 +378,8 @@ class AlertWatchService : Service() {
             }
         }
 
+        checkBackgroundLocation("service_started")
+
         // 감시 알림은 어떤 경로로 들어와도 유지한다
         if (!startWatchForeground()) {
             stopSelf()
@@ -440,6 +445,12 @@ class AlertWatchService : Service() {
         }
     }
 
+    /** 권한이 낮아졌으면 알림. 알림을 낼 채널을 먼저 만든다 (#473) */
+    private fun checkBackgroundLocation(reason: String): Boolean {
+        createWatchChannel()
+        return BackgroundLocationGuard.check(this, WATCH_CHANNEL_ID, reason)
+    }
+
     private fun createWatchChannel() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
         val text = AppLocale.localized(this)
@@ -465,7 +476,15 @@ class AlertWatchService : Service() {
         val text = AppLocale.localized(this)
         return Notification.Builder(this, WATCH_CHANNEL_ID)
             .setContentTitle(text.getString(R.string.watch_notification_title))
-            .setContentText(text.getString(R.string.watch_notification_text))
+            .setContentText(
+                text.getString(
+                    if (BackgroundLocationGuard.isGranted(this)) {
+                        R.string.watch_notification_text
+                    } else {
+                        R.string.watch_notification_text_permission_lowered
+                    },
+                ),
+            )
             .setSmallIcon(applicationInfo.icon)
             .setOngoing(true)
             .setContentIntent(launchPendingIntent())
@@ -851,6 +870,8 @@ class AlertWatchService : Service() {
     }
 
     private fun onScreenOn() {
+        // 위치 확인 간격 제한과 무관하게 권한은 매번 (#473)
+        if (checkBackgroundLocation("screen_on")) startWatchForeground()
         val now = SystemClock.elapsedRealtime()
         val sinceLastS =
             if (lastScreenCheckElapsedMs == 0L) "first" else ((now - lastScreenCheckElapsedMs) / 1000).toString()
