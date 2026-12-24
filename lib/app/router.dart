@@ -88,6 +88,7 @@ part 'routes/alert_route.dart';
 part 'routes/home_route.dart';
 part 'routes/pro_gate.dart';
 part 'routes/settings_route.dart';
+part 'routes/settings_permission_rows.dart';
 
 /// 앱 라우팅 (docs/02-ARCHITECTURE.md)
 ///
