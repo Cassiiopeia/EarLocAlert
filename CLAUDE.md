@@ -208,6 +208,10 @@ play();
 
 검증 스파이크 결과가 나오면 `docs/05-PLATFORM.md` 의 미검증 항목 표와 `docs/10-DECISIONS.md` 의 미결 표를 갱신한다. 결과를 남기지 않으면 6개월 뒤 같은 확인을 다시 하게 된다.
 
+## 구조 규칙 (동결 목록)
+
+`docs/architecture/rules/*.rule` 이 공통 부품 우회·토큰 직접 사용·계층 역방향·빈 catch 를 막는다. 커밋 전에 확인한다: `python3 ~/.projectops/bin/projectops_cli.py code-consult ledger . check`. `.allow` 에는 줄을 더하지 않고, 고친 항목은 `ledger . tighten` 으로 지운다. CI 에는 걸려 있지 않다.
+
 ## 커밋
 
 커밋 메시지·PR 본문에 AI 가 작성했다는 흔적을 넣지 않는다.

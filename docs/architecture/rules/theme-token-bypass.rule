@@ -1,0 +1,5 @@
+# 근거: #272 (라이트 모드에 다크 색 고정)
+description=화면과 공용 부품은 AppColors·AppTypography 대신 context.appColors·appTextStyles
+paths=lib/features,lib/core/ui/components
+extensions=.dart
+pattern=^(?![ \t]*//).*\b(AppColors|AppTypography)\.

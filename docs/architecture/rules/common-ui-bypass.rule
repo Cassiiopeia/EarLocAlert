@@ -1,0 +1,5 @@
+# 근거: #276 #284. 기존 design_system_test 는 결정 070 에서 삭제
+description=화면은 시트·대화상자·스낵바·로딩·목록 줄을 core/ui 부품으로만 띄움
+paths=lib/features,lib/app
+extensions=.dart
+pattern=^(?![ \t]*//).*(\bshowModalBottomSheet\(|\bshowDialog\b|\bAlertDialog\(|\bSnackBar\(|\b(Circular|Linear)ProgressIndicator\(|\bListTile\()

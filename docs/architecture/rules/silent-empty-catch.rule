@@ -1,0 +1,5 @@
+# 근거: #284 #397 (삼킨 예외에 기록 없음)
+description=빈 catch 금지. 삼킬 때는 Diagnostics·DiagnosticLog 로 사유 기록
+paths=lib,android/app/src/main,ios/Runner
+extensions=.dart,.kt,.swift
+pattern=(\bon [A-Z]\w*|\bcatch( \([^)\n]*\))?)[ \t]*\{\s*\}
