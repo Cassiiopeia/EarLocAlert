@@ -1,4 +1,10 @@
 {
   "has_server": false,
-  "address_sources": ["lib/core/legal/legal_links.dart"]
+  "address_sources": ["lib/core/legal/legal_links.dart"],
+  "required_pages": [
+    {"file": "lib/core/legal/legal_links.dart", "constant": "_base", "path": "/terms.html"},
+    {"file": "lib/core/legal/legal_links.dart", "constant": "_base", "path": "/terms-en.html"},
+    {"file": "lib/core/legal/legal_links.dart", "constant": "_base", "path": "/privacy.html"},
+    {"file": "lib/core/legal/legal_links.dart", "constant": "_base", "path": "/privacy-en.html"}
+  ]
 }
