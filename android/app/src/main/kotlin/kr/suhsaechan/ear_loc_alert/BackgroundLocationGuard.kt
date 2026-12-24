@@ -40,11 +40,11 @@ object BackgroundLocationGuard {
         if (wasGranted == isNowGranted) return false
 
         // 알림을 먼저 내고 기록 (중간에 죽으면 다음 확인에서 다시 시도)
-        val manager = context.getSystemService(NotificationManager::class.java)
+        val notificationManager = context.getSystemService(NotificationManager::class.java)
         if (isNowGranted) {
-            manager?.cancel(NOTIFICATION_ID)
+            notificationManager?.cancel(NOTIFICATION_ID)
         } else {
-            post(context, manager, channelId)
+            post(context, notificationManager, channelId)
         }
         preferences.edit().putBoolean(KEY_WAS_GRANTED, isNowGranted).apply()
         DiagnosticLog.write(
@@ -55,8 +55,8 @@ object BackgroundLocationGuard {
         return true
     }
 
-    private fun post(context: Context, manager: NotificationManager?, channelId: String) {
-        if (manager == null) return
+    private fun post(context: Context, notificationManager: NotificationManager?, channelId: String) {
+        if (notificationManager == null) return
         val text = AppLocale.localized(context)
         // 누르면 앱이 열리고 "항상 허용" 안내 화면이 뜸
         val contentIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
@@ -77,7 +77,7 @@ object BackgroundLocationGuard {
             .setContentIntent(contentIntent)
             .build()
         try {
-            manager.notify(NOTIFICATION_ID, notification)
+            notificationManager.notify(NOTIFICATION_ID, notification)
             DiagnosticLog.write(context, "notify", "permission lowered notification posted")
         } catch (error: SecurityException) {
             // 알림 권한이 없으면 OS 가 막음. 앱을 열면 안내 화면이 대신
