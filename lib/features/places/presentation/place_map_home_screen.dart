@@ -41,6 +41,8 @@ part 'home/home_status_bubble.dart';
 part 'home/home_weak_alert_capsule.dart';
 part 'home/home_map_controls.dart';
 part 'home/home_place_sheet.dart';
+part 'home/home_map_camera.dart';
+part 'home/home_map_view.dart';
 
 /// 메인 화면 (docs/06-UX.md "메인 화면")
 ///
@@ -172,6 +174,9 @@ class PlaceMapHomeScreen extends ConsumerStatefulWidget {
 
 class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
     with WidgetsBindingObserver {
+  // part 파일의 확장에서 화면을 다시 그릴 때 씀
+  void _update(VoidCallback change) => setState(change);
+
   /// 등록된 장소가 하나도 없을 때의 초기 지도 위치.
   ///
   /// 현재 위치로 시작하는 것이 이상적이지만 권한이 아직 없을 수 있고
@@ -271,196 +276,6 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
     if (state == AppLifecycleState.resumed) widget.onRefreshStatus?.call();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final semantic = Theme.of(context).extension<AppSemanticColors>()!;
-    final placesAsync = ref.watch(placeListProvider);
-    final places = placesAsync.valueOrNull ?? const <AlertPlace>[];
-
-    final hasEnabledPlaces = places.any((place) => place.enabled);
-    final isStatusBroken = isStatusBrokenOf(
-      isStatusKnown: widget.isStatusKnown,
-      hasEnabledPlaces: hasEnabledPlaces,
-      isMonitoring: widget.isMonitoring,
-    );
-    final isStatusChecking = isStatusCheckingOf(
-      isStatusKnown: widget.isStatusKnown,
-      hasEnabledPlaces: hasEnabledPlaces,
-    );
-
-    if (places.isNotEmpty && !_didFitCamera) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _fitCamera(places));
-    }
-
-    // 앱바가 없는 화면 — 상태바 아이콘색을 직접 맞춘다 (이슈 #272)
-    return StatusBarIconsFollowingTheme(
-      child: Scaffold(
-        backgroundColor: context.appColors.background,
-        body: Stack(
-          children: [
-            MapRevealCover(
-              screen: 'home',
-              builder: (attach) => GoogleMap(
-                initialCameraPosition: CameraPosition(
-                  target: places.isEmpty
-                      ? _fallback.target
-                      : LatLng(places.first.latitude, places.first.longitude),
-                  zoom: places.isEmpty ? _fallback.zoom : 14,
-                ),
-                style: MapStyle.jsonForBrightness(Theme.of(context).brightness),
-                markers: _markers(places, semantic),
-                circles: _circles(places, semantic),
-                onMapCreated: (controller) {
-                  _map = controller;
-                  // 다크 스타일이 조용히 사라지는 일이 있다 (이슈 #143)
-                  unawaited(
-                    ensureMapStyle(
-                      controller,
-                      'home',
-                      style: MapStyle.jsonForBrightness(
-                        Theme.of(context).brightness,
-                      ),
-                    ),
-                  );
-                  // 다크 타일이 그려질 때까지 밝은 바탕을 가린다 (이슈 #143)
-                  attach(controller);
-                  if (places.isNotEmpty) _fitCamera(places);
-                  // 장소가 없으면 기기 지역 기본 위치가 아니라 내 위치에서 시작한다 (이슈 #218)
-                  if (places.isEmpty) unawaited(_startAtCurrentLocation());
-                },
-                // 빈 곳을 누르면 선택을 푼다 — 강조가 계속 남아 있으면
-                // 무엇을 보고 있는지 헷갈린다
-                onTap: (_) => _select(null),
-                myLocationEnabled: true,
-                // **SDK 기본 버튼을 끈다** (이슈 #98). 그 버튼은 우상단 고정이라
-                // 상태 알약이 위를 덮어 잘려 보였고, 사용자가 존재 자체를 몰랐다.
-                // 커스텀 버튼으로 대체한다 — 장소 추가 위, 오른쪽 스택 (#155).
-                //
-                // 예전에는 "직접 만들면 현재 위치를 알아낼 방법이 없다"는 이유로
-                // SDK 버튼을 썼는데, 이슈 #93 에서 play-services-location 을
-                // 넣으면서 그 제약이 사라졌다.
-                myLocationButtonEnabled: false,
-                zoomControlsEnabled: false,
-                mapToolbarEnabled: false,
-                // 시트가 지도 하단을 덮는다. padding 을 주면 구글 로고와
-                // 내 위치 버튼이 시트 위로 올라온다.
-                //
-                // 시트 높이를 실시간으로 따라가게 하면 드래그할 때마다 지도가
-                // 다시 배치돼 버벅인다. 접힌 높이 기준으로 고정한다.
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.sizeOf(context).height * _sheetMin,
-                ),
-              ),
-            ),
-
-            _StatusBar(
-              isMonitoring: widget.isMonitoring,
-              isStatusKnown: widget.isStatusKnown,
-              // 켜진 장소가 없어서 감시가 안 도는 것은 고장이 아니다 —
-              // 경고 대신 안내로 보여야 한다
-              hasEnabledPlaces: hasEnabledPlaces,
-              isHeadphoneConnected: widget.isHeadphoneConnected,
-              canAlertReliably: widget.canAlertReliably,
-              missingReliability: widget.missingReliability,
-              hasDecisionFailure: widget.hasDecisionFailure,
-              onFixMonitoring: widget.onFixMonitoring,
-              onFixReliability: widget.onFixReliability,
-              onOpenSettings: widget.onOpenSettings,
-              planBadge: widget.planBadge,
-              onStatusTap: _toggleStatusBubble,
-              pillKey: _statusPillKey,
-            ),
-
-            ValueListenableBuilder<double>(
-              valueListenable: _sheetExtent,
-              builder: (context, sheetExtent, _) => _MapControls(
-                bottomFraction: sheetExtent,
-                onMyLocation: _moveToCurrentLocation,
-                onAddPlace: widget.onAddPlace,
-                addButtonKey: _addButtonKey,
-              ),
-            ),
-
-            NotificationListener<DraggableScrollableNotification>(
-              onNotification: (notification) {
-                // 시트가 움직이는 동안 FAB 이 따라 올라간다
-                _sheetExtent.value = notification.extent;
-                return false;
-              },
-              child: DraggableScrollableSheet(
-                controller: _sheet,
-                initialChildSize: _sheetInitial,
-                // 장소가 없으면 접지 않는다 — 접으면 "장소 등록" 버튼이 반쯤 잘려 보인다
-                minChildSize: places.isEmpty ? _sheetInitial : _sheetMin,
-                maxChildSize: 0.85,
-                snap: true,
-                snapSizes: const [_sheetInitial],
-                builder: (context, scrollController) => _PlaceSheet(
-                  key: _placeSheetKey,
-                  scrollController: scrollController,
-                  places: places,
-                  loading: placesAsync.isLoading,
-                  failed: placesAsync.hasError,
-                  selectedPlaceId: _selectedPlaceId,
-                  onAddPlace: widget.onAddPlace,
-                  onEditPlace: widget.onEditPlace,
-                  onUnlockPro: widget.isPlaceAddLocked
-                      ? widget.onUnlockPro
-                      : null,
-                  unlockNudgeAlertCount: widget.unlockNudgeAlertCount,
-                  onManageRoutines: widget.onManageRoutines,
-                  onAddRoutine: widget.onAddRoutine,
-                  routineAddLockedBadge: widget.routineAddLockedBadge,
-                ),
-              ),
-            ),
-
-            _StatusBubble(
-              isOpen: _isStatusBubbleOpen,
-              isMonitoring: widget.isMonitoring,
-              isBroken: isStatusBroken,
-              isChecking: isStatusChecking,
-              isHeadphoneConnected: widget.isHeadphoneConnected,
-              isWeak: isAlertWeakOf(
-                isBroken: isStatusBroken,
-                canAlertReliably: widget.canAlertReliably,
-                hasFixAction: widget.onFixReliability != null,
-              ),
-              missingReliability: widget.missingReliability,
-              hasDecisionFailure: widget.hasDecisionFailure,
-              shouldOfferProblemReport: widget.shouldOfferProblemReport,
-              onRestartWatching: widget.onRestartWatching == null
-                  ? null
-                  : () {
-                      _closeStatusBubble();
-                      widget.onRestartWatching!();
-                    },
-              onReportProblem: widget.onReportProblem == null
-                  ? null
-                  : () {
-                      _closeStatusBubble();
-                      widget.onReportProblem!();
-                    },
-              onFixReliability: widget.onFixReliability == null
-                  ? null
-                  : () {
-                      _closeStatusBubble();
-                      widget.onFixReliability!();
-                    },
-              onDismiss: _closeStatusBubble,
-              onFixMonitoring: widget.onFixMonitoring == null
-                  ? null
-                  : () {
-                      _closeStatusBubble();
-                      widget.onFixMonitoring!();
-                    },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _toggleStatusBubble() {
     setState(() => _isStatusBubbleOpen = !_isStatusBubbleOpen);
     Diagnostics.log(
@@ -475,99 +290,6 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
     if (_isStatusBubbleOpen) setState(() => _isStatusBubbleOpen = false);
   }
 
-  /// 장소가 없을 때 지도를 내 위치에서 시작한다 (이슈 #218).
-  ///
-  /// 기본 위치(한국은 서울시청)는 위치를 모를 때의 자리표시일 뿐이다. 권한이 있으면
-  /// 사용자가 "내 위치" 버튼을 찾아 누르기 전에 지도가 내 주변을 보여줘야 한다.
-  /// 실패해도 안내하지 않는다 — 사용자가 요청한 동작이 아니다. 사유는 채널이 남긴다.
-  Future<void> _startAtCurrentLocation() async {
-    if (_didTryStartAtCurrentLocation) return;
-    _didTryStartAtCurrentLocation = true;
-
-    final location = (await widget.locationService.current()).location;
-    if (!mounted || location == null) return;
-
-    // 조회하는 사이 장소가 불러와졌거나 사용자가 이미 지도를 맞췄으면 그쪽이 우선이다
-    final hasPlaces =
-        (ref.read(placeListProvider).valueOrNull ?? const <AlertPlace>[])
-            .isNotEmpty;
-    if (!shouldStartAtCurrentLocation(
-      hasPlaces: hasPlaces,
-      didFitCamera: _didFitCamera,
-    )) {
-      return;
-    }
-
-    Diagnostics.log('location', 'home started at current location');
-    await _map?.animateCamera(
-      CameraUpdate.newLatLngZoom(
-        LatLng(location.latitude, location.longitude),
-        15,
-      ),
-    );
-  }
-
-  /// 현재 위치로 지도를 옮긴다 (이슈 #98).
-  ///
-  /// 실패하면 **이유를 알려준다.** 아무 일도 일어나지 않으면 사용자는
-  /// 버튼이 고장 났다고 생각하고 계속 누른다.
-  Future<void> _moveToCurrentLocation() async {
-    // 이미 그 위치라 지도가 움직이지 않아도 눌렸다는 걸 알려준다 (이슈 #218)
-    unawaited(HapticFeedback.selectionClick());
-    final location = await fetchCurrentLocationOrShowReason(
-      context,
-      widget.locationService,
-      screenName: 'home',
-    );
-    if (location == null) return;
-
-    await _map?.animateCamera(
-      CameraUpdate.newLatLngZoom(
-        LatLng(location.latitude, location.longitude),
-        16,
-      ),
-    );
-  }
-
-  Set<Marker> _markers(List<AlertPlace> places, AppSemanticColors semantic) {
-    return {
-      for (final place in places)
-        Marker(
-          markerId: MarkerId(place.id),
-          position: LatLng(place.latitude, place.longitude),
-          // 비활성 장소는 흐리게 — 지도에서 지워버리면 "왜 안 보이지"가 된다
-          alpha: place.enabled ? 1 : 0.45,
-          icon: BitmapDescriptor.defaultMarkerWithHue(
-            _markerHue(place, semantic),
-          ),
-          // **정보 말풍선을 띄우지 않는다** (이슈 #228). SDK 말풍선은 흰 바탕
-          // 고정이라 다크 지도 위에서 혼자 튀었다. 마커를 누르면 시트의 카드가
-          // 강조되고 원이 굵어져 같은 정보(이름·방향·반경)를 이미 보여준다
-          onTap: () => _onMarkerTapped(place),
-        ),
-    };
-  }
-
-  Set<Circle> _circles(List<AlertPlace> places, AppSemanticColors semantic) {
-    return {
-      for (final place in places)
-        Circle(
-          circleId: CircleId(place.id),
-          center: LatLng(place.latitude, place.longitude),
-          radius: place.radiusMeters.toDouble(),
-          strokeWidth: _selectedPlaceId == place.id ? 3 : 2,
-          strokeColor: _directionColor(
-            place,
-            semantic,
-          ).withValues(alpha: place.enabled ? 1 : 0.4),
-          fillColor: _directionColor(
-            place,
-            semantic,
-          ).withValues(alpha: place.enabled ? 0.12 : 0.05),
-        ),
-    };
-  }
-
   /// 카드와 같은 색 규칙을 쓴다 (place_card.dart `describeDirection`)
   Color _directionColor(AlertPlace place, AppSemanticColors semantic) =>
       place.direction.colorFrom(semantic);
@@ -575,73 +297,6 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
   double _markerHue(AlertPlace place, AppSemanticColors semantic) =>
       markerHueFor(place.direction, _directionColor(place, semantic));
 
-  /// 마커를 누르면 그 장소를 지목하고 시트를 연다.
-  ///
-  /// 편집으로 바로 보내지 않는 이유는, 마커를 누르는 동작이 대개
-  /// "이게 뭐지"를 확인하려는 것이지 고치려는 게 아니기 때문이다.
-  void _onMarkerTapped(AlertPlace place) {
-    _select(place.id);
-    _map?.animateCamera(
-      CameraUpdate.newLatLng(LatLng(place.latitude, place.longitude)),
-    );
-    if (_sheet.isAttached && _sheet.size < _sheetInitial) {
-      _sheet.animateTo(
-        _sheetInitial,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    }
-  }
-
-  void _select(String? placeId) {
-    if (_selectedPlaceId == placeId) return;
-    setState(() => _selectedPlaceId = placeId);
-  }
-
-  /// 등록된 장소가 모두 한 화면에 들어오게 맞춘다.
-  ///
-  /// 첫 장소가 화면 밖에 있으면 "등록이 안 됐나" 싶어진다.
-  Future<void> _fitCamera(List<AlertPlace> places) async {
-    final map = _map;
-    if (map == null || places.isEmpty || _didFitCamera) return;
-    _didFitCamera = true;
-
-    if (places.length == 1) {
-      final place = places.first;
-      await map.animateCamera(
-        CameraUpdate.newLatLngZoom(
-          LatLng(place.latitude, place.longitude),
-          // 홈은 "어디쯤인지"를 보여주는 화면이라 한 단계 넓게 잡는다
-          zoomForRadiusWider(place.radiusMeters.toDouble()),
-        ),
-      );
-      return;
-    }
-
-    var minLat = places.first.latitude;
-    var maxLat = places.first.latitude;
-    var minLng = places.first.longitude;
-    var maxLng = places.first.longitude;
-    for (final place in places) {
-      minLat = math.min(minLat, place.latitude);
-      maxLat = math.max(maxLat, place.latitude);
-      minLng = math.min(minLng, place.longitude);
-      maxLng = math.max(maxLng, place.longitude);
-    }
-
-    try {
-      await map.animateCamera(
-        CameraUpdate.newLatLngBounds(
-          LatLngBounds(
-            southwest: LatLng(minLat, minLng),
-            northeast: LatLng(maxLat, maxLng),
-          ),
-          AppSpacing.lg,
-        ),
-      );
-    } on Object catch (error) {
-      // 지도 크기가 아직 확정되지 않으면 실패한다. 기본 위치로 둔다
-      Diagnostics.log('map', 'fit places camera failed error=$error');
-    }
-  }
+  @override
+  Widget build(BuildContext context) => _buildScreen(context);
 }
