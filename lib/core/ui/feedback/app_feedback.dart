@@ -104,6 +104,8 @@ void showSnackBarWithActionButton(
     SnackBar(
       content: Text(message),
       duration: duration,
+      // Flutter 3.38 은 버튼 있는 스낵바를 계속 남김 > duration 뒤 닫히게 함 (하단 버튼 가림 방지)
+      persist: false,
       action: SnackBarAction(label: actionLabel, onPressed: onActionPressed),
     ),
   );

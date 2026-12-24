@@ -22,18 +22,21 @@ class _WeakAlertCapsule extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // 글자가 다 들어갈 때만 보인다 — 잘려 "알..." 이 되느니 아이콘만 둔다.
-        // FREE 칩이 붙는 폰이나 긴 번역에서 폭이 모자란다
+        // 폭이 모자라면 글자 > 화살표 순서로 뺌 (좁은 폰·FREE 칩·긴 번역에서 6px 넘침 방지)
         final labelPainter = TextPainter(
           text: TextSpan(text: label, style: labelStyle),
           maxLines: 1,
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout();
-        const fixedWidth =
-            horizontalPadding * 2 + AppIconSize.control * 2 + AppSpacing.xs / 2;
+        const iconOnlyWidth =
+            horizontalPadding * 2 + AppIconSize.control + AppStroke.line * 2;
+        const iconWithChevronWidth = iconOnlyWidth + AppIconSize.control;
+        const labelGap = AppSpacing.xs / 2;
         final isLabelVisible =
-            fixedWidth + labelPainter.width <= constraints.maxWidth;
+            iconWithChevronWidth + labelGap + labelPainter.width <=
+            constraints.maxWidth;
+        final isChevronVisible = iconWithChevronWidth <= constraints.maxWidth;
         labelPainter.dispose();
 
         return Container(
@@ -58,11 +61,12 @@ class _WeakAlertCapsule extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs / 2),
                 Text(label, maxLines: 1, style: labelStyle),
               ],
-              Icon(
-                Icons.chevron_right_outlined,
-                size: AppIconSize.control,
-                color: accent,
-              ),
+              if (isChevronVisible)
+                Icon(
+                  Icons.chevron_right_outlined,
+                  size: AppIconSize.control,
+                  color: accent,
+                ),
             ],
           ),
         );
