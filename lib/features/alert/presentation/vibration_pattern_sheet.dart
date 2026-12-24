@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/diagnostics/diagnostics.dart';
 import '../../../core/domain/vibration_pattern_label.dart';
 import '../../../core/entitlement/feature_access_controller.dart';
@@ -174,7 +175,7 @@ class _VibrationPatternSheetState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return BottomSheetWithHeaderLayout(
-      headerIcon: Icons.vibration_outlined,
+      headerIcon: AppRowIcons.vibrationPattern,
       title: l10n.vibrationPatternTitle,
       description: Platform.isIOS
           ? '${l10n.vibrationPatternDescription} ${l10n.vibrationPatternIosNote}'

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/ui/foundation/alert_direction_appearance.dart';
+import '../../core/ui/foundation/app_row_icons.dart';
 import '../../core/domain/alert_direction.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/ui/components/grouped_list_row.dart';
@@ -28,13 +30,13 @@ class DevToolsSituationTab extends ConsumerWidget {
           footer: l10n.devToolsAlertSubtitle,
           children: [
             GroupedListRow.navigation(
-              icon: Icons.login,
+              icon: AlertDirection.enter.outlinedIcon,
               title: l10n.devToolsAlertArrive,
               onTap: () =>
                   _queueTestAlert(context, actions, AlertDirection.enter),
             ),
             GroupedListRow.navigation(
-              icon: Icons.logout,
+              icon: AlertDirection.exit.outlinedIcon,
               title: l10n.devToolsAlertLeave,
               onTap: () =>
                   _queueTestAlert(context, actions, AlertDirection.exit),
@@ -45,7 +47,7 @@ class DevToolsSituationTab extends ConsumerWidget {
           header: l10n.devToolsAdSection,
           children: [
             GroupedListRow.navigation(
-              icon: Icons.ad_units_outlined,
+              icon: AppRowIcons.adUnit,
               title: l10n.devToolsAdShowNow,
               onTap: () => runDevToolsAction(
                 context,
@@ -55,7 +57,7 @@ class DevToolsSituationTab extends ConsumerWidget {
               ),
             ),
             GroupedListRow.navigation(
-              icon: Icons.restart_alt,
+              icon: AppRowIcons.reset,
               title: l10n.devToolsAdReset,
               onTap: () => runDevToolsAction(context, actions.resetAdHistory),
             ),
@@ -65,13 +67,13 @@ class DevToolsSituationTab extends ConsumerWidget {
           header: l10n.devToolsReviewSection,
           children: [
             GroupedListRow.navigation(
-              icon: Icons.restart_alt,
+              icon: AppRowIcons.reset,
               title: l10n.devToolsReviewReset,
               onTap: () =>
                   runDevToolsAction(context, actions.resetReviewRecords),
             ),
             GroupedListRow.navigation(
-              icon: Icons.star_outline,
+              icon: AppRowIcons.reviewRequest,
               title: l10n.devToolsReviewRequest,
               onTap: () => runDevToolsAction(
                 context,
@@ -87,7 +89,7 @@ class DevToolsSituationTab extends ConsumerWidget {
           header: l10n.devToolsOnboardingSection,
           children: [
             GroupedListRow.navigation(
-              icon: Icons.replay,
+              icon: AppRowIcons.onboardingReplay,
               title: l10n.devToolsOnboardingReplay,
               onTap: () => _replayOnboarding(context, actions),
             ),

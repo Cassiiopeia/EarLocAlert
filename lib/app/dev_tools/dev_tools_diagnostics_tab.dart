@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/ui/foundation/app_row_icons.dart';
 import '../../core/config/ad_unit_ids.dart';
 import '../../core/config/app_build_flavor.dart';
 import '../../core/config/build_info.dart';
@@ -29,16 +30,19 @@ class DevToolsDiagnosticsTab extends ConsumerWidget {
           header: l10n.devToolsBuildSection,
           children: [
             GroupedListRow.value(
+              icon: AppRowIcons.buildFlavor,
               title: l10n.devToolsBuildFlavor,
               valueText: AppBuildFlavor.label,
               onTap: null,
             ),
             GroupedListRow.value(
+              icon: AppRowIcons.appVersion,
               title: l10n.devToolsBuildVersion,
               valueText: BuildInfo.label,
               onTap: null,
             ),
             GroupedListRow.value(
+              icon: AppRowIcons.adUnit,
               title: l10n.devToolsAdUnit,
               valueText: AdUnitIds.usingTestIds
                   ? l10n.devToolsAdUnitTest
@@ -51,12 +55,12 @@ class DevToolsDiagnosticsTab extends ConsumerWidget {
           header: l10n.devToolsWatchSection,
           children: [
             GroupedListRow.navigation(
-              icon: Icons.my_location,
+              icon: AppRowIcons.geofenceResync,
               title: l10n.devToolsGeofenceResync,
               onTap: () => runDevToolsAction(context, actions.resyncGeofences),
             ),
             GroupedListRow.navigation(
-              icon: Icons.cloud_sync_outlined,
+              icon: AppRowIcons.cloudSync,
               title: l10n.devToolsCloudSyncNow,
               onTap: () => runDevToolsAction(
                 context,
@@ -70,7 +74,7 @@ class DevToolsDiagnosticsTab extends ConsumerWidget {
         GroupedListSection(
           children: [
             GroupedListRow.navigation(
-              icon: Icons.copy_all_outlined,
+              icon: AppRowIcons.copy,
               title: l10n.devToolsCopyState,
               onTap: () => runDevToolsAction(
                 context,
@@ -79,7 +83,7 @@ class DevToolsDiagnosticsTab extends ConsumerWidget {
               ),
             ),
             GroupedListRow.navigation(
-              icon: Icons.receipt_long_outlined,
+              icon: AppRowIcons.diagnostics,
               title: l10n.devToolsOpenDiagnostics,
               onTap: () {
                 Navigator.of(context).pop();

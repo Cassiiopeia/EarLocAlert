@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/components/bottom_sheet_with_header_layout.dart';
 import '../../../core/ui/foundation/app_accent_preference.dart';
@@ -38,7 +39,7 @@ class _AccentColorSheet extends StatelessWidget {
     final l10n = context.l10n;
     final brightness = Theme.of(context).brightness;
     return BottomSheetWithHeaderLayout(
-      headerIcon: Icons.palette_outlined,
+      headerIcon: AppRowIcons.accentColor,
       title: l10n.settingsAccentTitle,
       description: l10n.accentSheetHint,
       body: RadioGroup<AppAccentPreference>(

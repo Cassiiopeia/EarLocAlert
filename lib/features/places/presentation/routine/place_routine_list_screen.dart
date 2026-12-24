@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/ui/foundation/app_row_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/ui/components/grouped_list_row.dart';
 import '../../../../core/ui/components/grouped_list_section.dart';
@@ -74,7 +75,7 @@ class PlaceRoutineListScreen extends ConsumerWidget {
                 else
                   // 설명은 루틴이 없을 때만 — 목록이 차면 자리만 차지한다 (#396)
                   EmptyStateMessage(
-                    icon: Icons.route_outlined,
+                    icon: AppRowIcons.routine,
                     title: l10n.routineEmptyTitle,
                     detail: l10n.routineDescription,
                   ),
@@ -112,7 +113,7 @@ class _RoutineRow extends StatelessWidget {
         ? l10n.routineNoPlaces
         : l10n.routinePlaceCount(memberCount);
     return GroupedListRow.withTrailing(
-      icon: Icons.route_outlined,
+      icon: AppRowIcons.routine,
       title: routine.name,
       subtitle: routine.isExclusive
           ? '$summary · ${l10n.routineExclusiveShort}'
@@ -140,7 +141,7 @@ class _ExampleRoutines extends StatelessWidget {
           l10n.routineExampleHome,
         ])
           GroupedListRow.withTrailing(
-            icon: Icons.route_outlined,
+            icon: AppRowIcons.routine,
             title: name,
             subtitle: l10n.routinePlaceCount(3),
             trailing: const Switch(value: true, onChanged: null),

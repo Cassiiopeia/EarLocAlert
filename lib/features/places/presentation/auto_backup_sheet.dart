@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/diagnostics/diagnostics.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/text/keep_all.dart';
@@ -120,14 +121,14 @@ class _AutoBackupSheetState extends ConsumerState<_AutoBackupSheet> {
                 GroupedListSection(
                   children: [
                     GroupedListRow.value(
-                      icon: Icons.folder_outlined,
+                      icon: AppRowIcons.backupFolder,
                       title: l10n.autoBackupFolderTitle,
                       valueText: folderName ?? l10n.autoBackupNoFolder,
                       onTap: _isBusy ? null : _pickFolder,
                     ),
                     if (folderName != null)
                       GroupedListRow.value(
-                        icon: Icons.schedule_outlined,
+                        icon: AppRowIcons.schedule,
                         title: l10n.autoBackupLastTitle,
                         valueText: lastAt == null
                             ? l10n.autoBackupNever

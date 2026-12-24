@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/ui/foundation/app_row_icons.dart';
 import '../../../../core/diagnostics/diagnostics.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/text/keep_all.dart';
@@ -135,7 +136,7 @@ class _PlaceRoutineEditScreenState
             GroupedListSection(
               children: [
                 GroupedListRow.toggle(
-                  icon: Icons.toggle_off_outlined,
+                  icon: AppRowIcons.routineExclusive,
                   title: l10n.routineExclusiveTitle,
                   subtitle: l10n.routineExclusiveSubtitle,
                   value: _isExclusive,
@@ -149,7 +150,7 @@ class _PlaceRoutineEditScreenState
               children: [
                 for (final place in places)
                   GroupedListRow.toggle(
-                    icon: Icons.place_outlined,
+                    icon: AppRowIcons.place,
                     title: place.name,
                     value: _selectedPlaceIds.contains(place.id),
                     onChanged: (isSelected) => setState(() {

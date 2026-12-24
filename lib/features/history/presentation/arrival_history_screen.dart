@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/domain/alert_direction.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/text/keep_all.dart';
@@ -194,7 +195,7 @@ class _SummaryCard extends StatelessWidget {
         ),
         if (topPlaceName != null)
           GroupedListRow.value(
-            icon: Icons.star_outline,
+            icon: AppRowIcons.mostVisitedPlace,
             title: l10n.historyTopPlaceTitle,
             subtitle: topPlaceName,
             valueText: l10n.historyCount(summary.topPlaceCount),

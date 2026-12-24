@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/components/bottom_sheet_with_header_layout.dart';
@@ -42,7 +43,7 @@ class _LanguageSheet extends StatelessWidget {
     final l10n = context.l10n;
     // 문구를 못 읽어도 이 시트가 "언어"임을 알아볼 수 있게 지구본 아이콘을 둔다
     return BottomSheetWithHeaderLayout(
-      headerIcon: Icons.language_outlined,
+      headerIcon: AppRowIcons.language,
       title: l10n.settingsLanguageTitle,
       description: l10n.languageSheetHint,
       body: RadioGroup<AppLanguage>(
@@ -55,7 +56,6 @@ class _LanguageSheet extends StatelessWidget {
           children: [
             RadioListTile<AppLanguage>(
               value: AppLanguage.system,
-              secondary: const Icon(Icons.language_outlined),
               title: Text(
                 l10n.languageFollowDevice,
                 style: context.appTextStyles.body,

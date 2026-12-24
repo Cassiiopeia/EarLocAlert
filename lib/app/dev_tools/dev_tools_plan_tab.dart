@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/ui/foundation/app_row_icons.dart';
 import '../../core/entitlement/feature_access_controller.dart';
 import '../../core/entitlement/pro_entitlement.dart';
 import '../../core/l10n/l10n.dart';
@@ -32,6 +33,7 @@ class DevToolsPlanTab extends ConsumerWidget {
           children: [
             for (final choice in _proOverrideChoices)
               GroupedListRow.toggle(
+                icon: _choiceIcon(choice),
                 title: _choiceLabel(l10n, choice),
                 value: controller.devOverrideSource == choice,
                 onChanged: (_) => controller.setDevOverrideSource(choice),
@@ -41,21 +43,25 @@ class DevToolsPlanTab extends ConsumerWidget {
         GroupedListSection(
           children: [
             GroupedListRow.value(
+              icon: AppRowIcons.planShown,
               title: l10n.devToolsProShown,
               valueText: _sourceLabel(l10n, access.source),
               onTap: null,
             ),
             GroupedListRow.value(
+              icon: AppRowIcons.planStored,
               title: l10n.devToolsProStored,
               valueText: _sourceLabel(l10n, controller.storedSource),
               onTap: null,
             ),
             GroupedListRow.value(
+              icon: AppRowIcons.place,
               title: l10n.devToolsPlaceLimit,
               valueText: '${access.placeLimit}',
               onTap: null,
             ),
             GroupedListRow.value(
+              icon: AppRowIcons.purchaseOrder,
               title: l10n.devToolsPurchaseOrder,
               valueText: purchaseRecord?.orderId ?? l10n.devToolsNone,
               onTap: null,
@@ -65,6 +71,12 @@ class DevToolsPlanTab extends ConsumerWidget {
       ],
     );
   }
+
+  IconData _choiceIcon(ProEntitlementSource? choice) => switch (choice) {
+    null => AppRowIcons.planActual,
+    ProEntitlementSource.none => AppRowIcons.planForcedFree,
+    ProEntitlementSource.purchase => AppRowIcons.proPlan,
+  };
 
   String _choiceLabel(AppLocalizations l10n, ProEntitlementSource? choice) =>
       switch (choice) {

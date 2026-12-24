@@ -2,6 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/locale_resolver.dart';
@@ -262,23 +263,23 @@ class SettingsScreen extends StatelessWidget {
   List<Widget> _backupRowsLockedIfFree(BuildContext context) {
     final rows = [
       GroupedListRow.navigation(
-        icon: Icons.upload_file_outlined,
+        icon: AppRowIcons.exportPlaces,
         title: context.l10n.settingsBackupExportTitle,
         onTap: onExportPlaces,
       ),
       GroupedListRow.navigation(
-        icon: Icons.file_open_outlined,
+        icon: AppRowIcons.importPlaces,
         title: context.l10n.settingsBackupImportTitle,
         onTap: onImportPlaces,
       ),
       GroupedListRow.navigation(
-        icon: Icons.cloud_sync_outlined,
+        icon: AppRowIcons.autoBackup,
         title: context.l10n.autoBackupTitle,
         subtitle: autoBackupSubtitle,
         onTap: onOpenAutoBackup,
       ),
       GroupedListRow.navigation(
-        icon: Icons.cloud_outlined,
+        icon: AppRowIcons.cloudSync,
         title: context.l10n.cloudSyncTitle,
         subtitle: cloudSyncSubtitle,
         onTap: onOpenCloudSync,
@@ -316,27 +317,27 @@ class SettingsScreen extends StatelessWidget {
               header: context.l10n.settingsSectionAlert,
               children: [
                 GroupedListRow.navigation(
-                  icon: Icons.history_outlined,
+                  icon: AppRowIcons.arrivalHistory,
                   title: context.l10n.settingsHistoryTitle,
                   onTap: onOpenArrivalHistory,
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.route_outlined,
+                  icon: AppRowIcons.routine,
                   title: context.l10n.routineTitle,
                   onTap: onOpenRoutines,
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.vibration_outlined,
+                  icon: AppRowIcons.vibrationIntensity,
                   title: context.l10n.settingsVibrationTitle,
                   onTap: onOpenVibrationSettings,
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.graphic_eq_outlined,
+                  icon: AppRowIcons.vibrationPattern,
                   title: context.l10n.settingsVibrationPatternTitle,
                   onTap: onOpenVibrationPatternSettings,
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.tune_outlined,
+                  icon: AppRowIcons.alertVolume,
                   title: context.l10n.settingsVolumeTitle,
                   onTap: onOpenVolumeSettings,
                 ),
@@ -346,7 +347,7 @@ class SettingsScreen extends StatelessWidget {
                 // 화면이 꺼진 채 진동이 오는지는 시험해야만 안다 — 막혔을 때 찾아올 자리
                 if (onOpenVibrationCheck != null)
                   GroupedListRow.navigation(
-                    icon: Icons.vibration_outlined,
+                    icon: AppRowIcons.vibrationCheck,
                     title: context.l10n.settingsVibrationCheckTitle,
                     subtitle: context.l10n.settingsVibrationCheckSubtitle,
                     onTap: onOpenVibrationCheck!,
@@ -354,7 +355,7 @@ class SettingsScreen extends StatelessWidget {
                 // 폰 알림이 워치로 가려면 워치 쪽 토글을 켜야 한다 — 사용자가 알 길이 없어 안내한다
                 if (onOpenWatchGuide != null)
                   GroupedListRow.navigation(
-                    icon: Icons.watch_outlined,
+                    icon: AppRowIcons.watch,
                     title: context.l10n.settingsWatchTitle,
                     onTap: onOpenWatchGuide!,
                   ),
@@ -379,19 +380,19 @@ class SettingsScreen extends StatelessWidget {
               header: context.l10n.settingsSectionGeneral,
               children: [
                 GroupedListRow.navigation(
-                  icon: Icons.language_outlined,
+                  icon: AppRowIcons.language,
                   title: context.l10n.settingsLanguageTitle,
                   subtitle: _languageSubtitle(context),
                   onTap: () => _openLanguage(context),
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.contrast_outlined,
+                  icon: AppRowIcons.themeMode,
                   title: context.l10n.settingsThemeTitle,
                   subtitle: themePreferenceLabel(context.l10n, themePreference),
                   onTap: () => _openTheme(context),
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.palette_outlined,
+                  icon: AppRowIcons.accentColor,
                   title: context.l10n.settingsAccentTitle,
                   subtitle: accentPreferenceLabel(
                     context.l10n,
@@ -400,7 +401,7 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => _openAccent(context),
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.help_outline,
+                  icon: AppRowIcons.coachMark,
                   title: context.l10n.settingsCoachMarkTitle,
                   onTap: onReplayCoachMarks,
                 ),
@@ -412,12 +413,12 @@ class SettingsScreen extends StatelessWidget {
               header: context.l10n.settingsSectionTroubleshoot,
               children: [
                 GroupedListRow.navigation(
-                  icon: Icons.receipt_long_outlined,
+                  icon: AppRowIcons.diagnostics,
                   title: context.l10n.settingsDiagnosticsTitle,
                   onTap: onOpenDiagnostics,
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.mail_outlined,
+                  icon: AppRowIcons.problemReport,
                   title: context.l10n.settingsReportTitle,
                   onTap: onReportProblem,
                 ),
@@ -437,23 +438,23 @@ class SettingsScreen extends StatelessWidget {
               header: context.l10n.settingsSectionAbout,
               children: [
                 GroupedListRow.navigation(
-                  icon: Icons.description_outlined,
+                  icon: AppRowIcons.terms,
                   title: context.l10n.settingsTermsTitle,
                   onTap: onOpenTerms,
                 ),
                 GroupedListRow.navigation(
-                  icon: Icons.privacy_tip_outlined,
+                  icon: AppRowIcons.privacy,
                   title: context.l10n.settingsPrivacyTitle,
                   onTap: onOpenPrivacy,
                 ),
                 if (onOpenAdPrivacy != null)
                   GroupedListRow.navigation(
-                    icon: Icons.ads_click_outlined,
+                    icon: AppRowIcons.adPrivacy,
                     title: context.l10n.settingsAdPrivacyTitle,
                     onTap: onOpenAdPrivacy!,
                   ),
                 GroupedListRow.navigation(
-                  icon: Icons.gavel_outlined,
+                  icon: AppRowIcons.licenses,
                   title: context.l10n.settingsLicensesTitle,
                   onTap: () => showLicensePage(
                     context: context,
@@ -463,7 +464,7 @@ class SettingsScreen extends StatelessWidget {
                 // 맨 끝의 읽기 전용 줄 (이슈 #179). 눌러서 업데이트를 바로 확인한다
                 // 다른 줄과 같은 아이콘색·글자 스타일을 쓴다 — 이 줄만 밝게 튀었다
                 GroupedListRow.withTrailing(
-                  icon: Icons.info_outlined,
+                  icon: AppRowIcons.appVersion,
                   title: context.l10n.settingsVersionTitle,
                   subtitle: appVersion,
                   keepSubtitleWordsTogether: false,
@@ -500,7 +501,7 @@ class _PermissionTile extends StatelessWidget {
 
     // 이미 허용된 권한도 열 수 있게 둔다 — 사용자가 끄고 싶을 수 있다
     return GroupedListRow.navigation(
-      icon: row.granted ? Icons.check_circle_outlined : Icons.error_outlined,
+      icon: row.granted ? AppRowIcons.stateOn : AppRowIcons.stateMissing,
       iconColor: row.granted ? grantedColor : null,
       title: row.title,
       subtitle: row.granted
@@ -540,7 +541,7 @@ class _LockScreenAlarmTile extends StatelessWidget {
     final on = alarm.state == LockScreenAlarmState.on;
 
     return GroupedListRow.withTrailing(
-      icon: on ? Icons.check_circle_outlined : Icons.alarm_outlined,
+      icon: on ? AppRowIcons.stateOn : AppRowIcons.lockScreenAlarm,
       iconColor: on ? onColor : null,
       title: l10n.settingsLockAlarmTitle,
       subtitle: subtitle,
