@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/text/keep_all.dart';
 import '../../../core/ui/components/bottom_sheet_with_header_layout.dart';
@@ -181,13 +182,13 @@ class _CloudSyncSheetState extends ConsumerState<_CloudSyncSheet> {
                   GroupedListSection(
                     children: [
                       GroupedListRow.value(
-                        icon: Icons.account_circle_outlined,
+                        icon: AppRowIcons.account,
                         title: l10n.cloudSyncAccountTitle,
                         valueText: account,
                         onTap: null,
                       ),
                       GroupedListRow.value(
-                        icon: Icons.schedule_outlined,
+                        icon: AppRowIcons.schedule,
                         title: l10n.cloudSyncLastTitle,
                         valueText: lastAt == null
                             ? l10n.cloudSyncNever

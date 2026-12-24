@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/entitlement/feature_access_controller.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/text/keep_all.dart';
@@ -127,7 +128,7 @@ class _ProOwnedRow extends StatelessWidget {
     return GroupedListSection(
       children: [
         GroupedListRow.withTrailing(
-          icon: Icons.workspace_premium_outlined,
+          icon: AppRowIcons.proPlan,
           iconColor: context.appColors.accent,
           title: context.l10n.proRowLifetime,
           trailing: const Row(

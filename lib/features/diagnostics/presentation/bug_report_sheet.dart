@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/config/build_info.dart';
 import '../../../core/diagnostics/debug_report.dart';
 import '../../../core/diagnostics/diagnostics.dart';
@@ -126,7 +127,7 @@ class _BugReportSheetState extends State<_BugReportSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return BottomSheetWithHeaderLayout(
-      headerIcon: Icons.mail_outlined,
+      headerIcon: AppRowIcons.problemReport,
       title: l10n.reportSheetTitle,
       description: l10n.reportSheetHint,
       body: Column(

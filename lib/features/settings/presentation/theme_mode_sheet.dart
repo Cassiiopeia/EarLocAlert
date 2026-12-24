@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/components/bottom_sheet_with_header_layout.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
@@ -44,7 +45,7 @@ class _ThemeModeSheet extends StatelessWidget {
     // 알림 화면은 따라오지 않는다는 것을 미리 말한다 — 라이트로 바꿨는데
     // 알림만 어두우면 고장으로 보인다
     return BottomSheetWithHeaderLayout(
-      headerIcon: Icons.contrast_outlined,
+      headerIcon: AppRowIcons.themeMode,
       title: l10n.settingsThemeTitle,
       description: l10n.themeSheetHint,
       body: RadioGroup<AppThemePreference>(

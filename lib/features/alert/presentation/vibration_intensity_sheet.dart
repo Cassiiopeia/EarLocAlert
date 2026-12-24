@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/diagnostics/diagnostics.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/components/bottom_sheet_with_header_layout.dart';
@@ -100,7 +101,7 @@ class _VibrationIntensitySheetState
     final selected = _selected;
 
     return BottomSheetWithHeaderLayout(
-      headerIcon: Icons.vibration_outlined,
+      headerIcon: AppRowIcons.vibrationIntensity,
       title: context.l10n.vibrationTitle,
       description: context.l10n.vibrationDescription,
       body: Column(

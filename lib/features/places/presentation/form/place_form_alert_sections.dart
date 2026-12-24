@@ -73,11 +73,11 @@ class _PlaceFormSoundSection extends StatelessWidget {
     final onPickSound = this.onPickSound;
     return GroupedListSection(
       header: l10n.placeFormSoundTitle,
-      dividerIndent: AppSpacing.sm,
       // 위 칸 제목(알림 시점·시간대)과 나란히 맞춘다
       headerIndent: 0,
       children: [
         GroupedListRow.toggle(
+          icon: AppRowIcons.alertSoundSwitch,
           title: l10n.placeFormSoundToggle,
           subtitle: l10n.placeFormSoundDescription,
           value: soundEnabled,
@@ -85,7 +85,7 @@ class _PlaceFormSoundSection extends StatelessWidget {
         ),
         if (onPickSound != null)
           GroupedListRow.navigation(
-            icon: Icons.music_note_outlined,
+            icon: AppRowIcons.alertSound,
             title: l10n.placeFormSoundLabel,
             subtitle: soundLabel,
             onTap: onPickSound,
@@ -118,7 +118,7 @@ class _PlaceFormVibrationSection extends StatelessWidget {
       headerIndent: 0,
       children: [
         GroupedListRow.navigation(
-          icon: Icons.graphic_eq_outlined,
+          icon: AppRowIcons.vibrationPattern,
           title: l10n.placeFormVibrationPatternLabel,
           subtitle: patternLabel,
           onTap: onPickPattern,

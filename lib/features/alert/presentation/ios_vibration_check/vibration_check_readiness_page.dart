@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/foundation/app_row_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/text/keep_all.dart';
 import '../../../../core/ui/components/bottom_sheet_with_header_layout.dart';
@@ -30,7 +31,7 @@ class VibrationCheckReadinessPage extends StatelessWidget {
     final hasBlockers = state.blockers.isNotEmpty;
 
     return BottomSheetWithHeaderLayout(
-      headerIcon: Icons.vibration_outlined,
+      headerIcon: AppRowIcons.vibrationCheck,
       title: l10n.vibrationCheckTitle,
       description: l10n.vibrationCheckDescription,
       body: Column(

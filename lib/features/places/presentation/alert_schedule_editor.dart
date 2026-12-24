@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/domain/alert_schedule.dart';
 import '../../../core/ui/foundation/app_spacing.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
@@ -101,7 +102,7 @@ class _ScheduleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GroupedListRow.withTrailing(
-      icon: Icons.schedule_outlined,
+      icon: AppRowIcons.schedule,
       title: describeSchedule(context.l10n, schedule),
       trailing: IconButton(
         icon: const Icon(Icons.close_outlined),

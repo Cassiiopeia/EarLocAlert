@@ -13,7 +13,7 @@ enum _GroupedListRowTrailing { navigation, toggle, value, custom }
 class GroupedListRow extends StatelessWidget {
   /// 누르면 다음 화면·시트로 간다 — 오른쪽 화살표
   const GroupedListRow.navigation({
-    this.icon,
+    required this.icon,
     this.iconColor,
     required this.title,
     this.keepTitleWordsTogether = false,
@@ -30,7 +30,7 @@ class GroupedListRow extends StatelessWidget {
 
   /// 켜고 끈다 — 줄 어디를 눌러도 스위치가 바뀐다
   const GroupedListRow.toggle({
-    this.icon,
+    required this.icon,
     this.iconColor,
     required this.title,
     this.keepTitleWordsTogether = false,
@@ -49,7 +49,7 @@ class GroupedListRow extends StatelessWidget {
 
   /// 오른쪽에 지금 값을 보인다 (앱 버전 등)
   const GroupedListRow.value({
-    this.icon,
+    required this.icon,
     this.iconColor,
     required this.title,
     this.keepTitleWordsTogether = false,
@@ -66,7 +66,7 @@ class GroupedListRow extends StatelessWidget {
 
   /// 오른쪽에 버튼 등 직접 만든 것을 둔다 (업데이트 확인 버튼 등)
   const GroupedListRow.withTrailing({
-    this.icon,
+    required this.icon,
     this.iconColor,
     required this.title,
     this.keepTitleWordsTogether = false,
@@ -82,7 +82,8 @@ class GroupedListRow extends StatelessWidget {
        onToggleChanged = null,
        valueText = null;
 
-  final IconData? icon;
+  /// 모든 줄에 필수 > 한 화면에 아이콘 없는 줄이 섞이지 않음. 이름 원본은 `AppRowIcons`
+  final IconData icon;
 
   /// 아이콘 색. 비우면 보조색 — 권한 허용처럼 상태를 색으로도 보일 때만 준다
   final Color? iconColor;
@@ -107,9 +108,7 @@ class GroupedListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final leading = icon == null
-        ? null
-        : Icon(icon, color: iconColor ?? colors.textSecondary);
+    final leading = Icon(icon, color: iconColor ?? colors.textSecondary);
     final titleText = Text(
       keepTitleWordsTogether ? context.keepAllText(title) : title,
       style: context.appTextStyles.body,

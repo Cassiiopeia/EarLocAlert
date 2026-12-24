@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/foundation/app_row_icons.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/components/bottom_sheet_with_header_layout.dart';
 import '../../../core/text/keep_all.dart';
@@ -50,7 +51,7 @@ class WatchGuideSheet extends StatelessWidget {
     };
 
     return BottomSheetWithHeaderLayout(
-      headerIcon: Icons.watch_outlined,
+      headerIcon: AppRowIcons.watch,
       title: l10n.settingsWatchTitle,
       description: l10n.watchGuideIntro,
       body: Column(
