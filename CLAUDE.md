@@ -10,6 +10,7 @@
 | 새 코드를 어디 둘지 | `docs/02-ARCHITECTURE.md` |
 | 지오펜스 판정·알림 로직 | `docs/03-DOMAIN.md` |
 | 코드 스타일·Riverpod·테스트 | `docs/04-CONVENTIONS.md` |
+| 모든 프로젝트 공통 코딩 기준 (이 레포 문서와 다르면 레포 문서가 우선) | `docs/architecture/CONVENTIONS.md` |
 | 백그라운드·권한·오디오 | `docs/05-PLATFORM.md` |
 | 화면을 만들 때 | `docs/06-UX.md` |
 | 광고를 건드릴 때 | `docs/07-MONETIZATION.md` |
