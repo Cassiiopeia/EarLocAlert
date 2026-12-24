@@ -100,7 +100,10 @@ class OnboardingChecklistView extends StatelessWidget {
                 _SceneCaption(text: _sceneCaption(l10n, nextKind)),
                 const SizedBox(height: AppSpacing.sm),
                 for (final kind in _requiredKinds)
-                  _rowFor(context, kind, nextKind),
+                  _KeepVisibleWhenNext(
+                    isNext: kind == nextKind,
+                    child: _rowFor(context, kind, nextKind),
+                  ),
                 if (isAndroid) _OptionalSection(rows: _optionalRows(context)),
                 const SizedBox(height: AppSpacing.sm),
                 // 항상 위치를 꺼리는 진짜 이유(추적)에 사실로 답함 (docs/06-UX.md 원칙 3)
@@ -253,7 +256,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.onboardingChecklistTitle,
+                context.keepAllText(l10n.onboardingChecklistTitle),
                 style: context.appTextStyles.screenTitle,
               ),
               const SizedBox(height: AppSpacing.xs),

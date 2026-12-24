@@ -81,7 +81,7 @@ class OnboardingPermissionRow extends StatelessWidget {
                   spacing: AppSpacing.xs / 2,
                   children: [
                     Text(
-                      title,
+                      context.keepAllText(title),
                       style: context.appTextStyles.body.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

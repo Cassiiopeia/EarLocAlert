@@ -84,7 +84,7 @@ class _OnboardingReadyViewState extends State<OnboardingReadyView>
             child: Column(
               children: [
                 Text(
-                  l10n.onboardingReadyTitle,
+                  context.keepAllText(l10n.onboardingReadyTitle),
                   textAlign: TextAlign.center,
                   style: context.appTextStyles.screenTitle,
                 ),
