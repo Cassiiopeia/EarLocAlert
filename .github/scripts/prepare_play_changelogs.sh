@@ -10,8 +10,8 @@
 #     **그 자동 노트에는 커밋 메시지 그대로의 내부 문구(문서 항목, 이슈 번호,
 #     "구현 보고서를 남긴다")가 섞여 스토어 사용자에게 보인다** (2026-09-29 Play
 #     Console 실측, 1.18.3~1.18.5). 그래서 직접 쓴 파일이 있으면 그것이 우선한다.
-#   - 다른 언어(release-notes/ 아래 폴더)도 언어별 파일이 있으면 그것을, 없으면 한국어
-#     노트를 그대로 올린다. 빈 화면보다 낫다.
+#   - 다른 언어(release-notes/ 아래 폴더)는 언어별 파일이 있을 때만 쓴다. 없으면
+#     store_notes.py 가 번역 또는 그 언어의 일반 문장으로 채운다 (#474).
 #   - 언어별 파일 위치: release-notes/<언어>/<버전>.txt
 #     (예: release-notes/ko-KR/1.19.0.txt, release-notes/en-US/1.19.0.txt)
 #
@@ -64,7 +64,7 @@ for LANG_PATH in "$WORKSPACE"/release-notes/*/; do
     bash "$WORKSPACE/.github/scripts/truncate_release_notes.sh" "$TARGET" 480 char
     echo "✅ $LANG_DIR 릴리스 노트: 언어별 파일 사용"
   else
-    cp "$KO_NOTES" "$TARGET"
-    echo "ℹ️ $LANG_DIR 릴리스 노트: 언어별 파일이 없어 한국어 노트를 대신 사용"
+    # 비워 둠: 뒤의 store_notes.py 가 번역 또는 그 언어의 일반 문장으로 채움 (한국어 복사 금지, #474)
+    echo "ℹ️ $LANG_DIR 릴리스 노트: 언어별 파일 없음 — store_notes.py 가 채움"
   fi
 done

@@ -101,7 +101,7 @@ env:
   #   ""(빈 문자열)이면 → 덮어쓰지 않고 CHANGELOG.json · release-notes/<언어>/<버전>.txt 로 만든다.
   # Play 는 트랙마다 노트를 따로 두지 않고 업로드 때 함께 올린다 — 내부·비공개·프로덕션 모두 이 문구다.
   # iOS(PROJECT-FLUTTER-IOS-TESTFLIGHT.yaml)에도 같은 이름의 설정이 있다. 두 곳을 함께 바꾼다.
-  STORE_WHATS_NEW_OVERRIDE: "We've improved how alerts work and fixed several bugs so the app runs more reliably."
+  STORE_WHATS_NEW_OVERRIDE: ""
 
 jobs:
   # 도착 알림 e2e 게이트 (#428): push 배포만. 실패하면 아래 prepare-build 가 건너뛰어져 스토어 업로드가 멈춘다.
@@ -195,7 +195,7 @@ jobs:
             python3 ./.github/scripts/changelog_manager.py generate-md
 
             # changelog_manager.py export로 릴리즈 노트 추출
-            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt
+            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store
 
             if [ -s final_release_notes.txt ]; then
               echo "✅ 릴리즈 노트 추출 성공!"
@@ -207,12 +207,12 @@ jobs:
             else
               echo "❌ 릴리즈 노트 추출 실패"
               echo "RELEASE_NOTES_FOUND=false" >> $GITHUB_ENV
-              echo "v$VERSION 업데이트" > final_release_notes.txt
+              echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
             fi
           else
             echo "⚠️ CHANGELOG.json 파일이 없습니다. 기본 릴리즈 노트를 사용합니다."
             echo "RELEASE_NOTES_FOUND=false" >> $GITHUB_ENV
-            echo "v$VERSION 업데이트" > final_release_notes.txt
+            echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
           fi
 
       # 릴리즈 노트를 아티팩트로 업로드
@@ -763,7 +763,7 @@ jobs:
             cp "$GITHUB_WORKSPACE/final_release_notes.txt" "$CHANGELOG_DIR/${VERSION_CODE}.txt"
             echo "✅ Changelog 준비 완료 (버전 코드: $VERSION_CODE)"
           else
-            echo "v$VERSION_NAME 업데이트" > "$CHANGELOG_DIR/${VERSION_CODE}.txt"
+            echo "버그를 수정하고 안정성을 개선했습니다." > "$CHANGELOG_DIR/${VERSION_CODE}.txt"
             echo "⚠️ 기본 Changelog 생성 (버전 코드: $VERSION_CODE)"
           fi
 
