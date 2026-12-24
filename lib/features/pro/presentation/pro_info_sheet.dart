@@ -15,6 +15,7 @@ import 'plan_badge_chip.dart';
 import 'pro_benefit_list.dart';
 import 'pro_purchase_record_controller.dart';
 import 'pro_restore_action.dart';
+import '../../../core/ui/components/app_panel_decoration.dart';
 
 /// 이용권 정보 시트 열기 (#294) — 설정의 "평생 이용권 · PRO" 줄을 누르면
 Future<void> showProInfoSheet(BuildContext context) {
@@ -69,11 +70,7 @@ class _ProInfoSheetState extends ConsumerState<_ProInfoSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.small),
-              border: Border.all(color: colors.separator),
-            ),
+            decoration: appPanelDecoration(context),
             child: Column(
               children: [
                 for (final (index, (label, value)) in rows.indexed) ...[
@@ -169,7 +166,7 @@ class _InfoValue extends StatelessWidget {
   }
 }
 
-/// 상태 알약 (사용 중: 민트)
+/// 상태 배지 (사용 중)
 class _InfoTag extends StatelessWidget {
   const _InfoTag({required this.label});
 
@@ -178,11 +175,13 @@ class _InfoTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final color = colors.accent;
+    final color = colors.textPrimary;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+      decoration: appPanelDecoration(
+        context,
+        color: colors.elevated,
+        radius: AppRadius.tag,
+        isControl: true,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

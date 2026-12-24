@@ -14,13 +14,14 @@ import '../../../core/ui/foundation/app_semantic_colors.dart';
 import '../../../core/ui/foundation/app_spacing.dart';
 import '../../../core/ui/foundation/map_style.dart';
 import '../../../core/text/keep_all.dart';
-import '../../../core/ui/components/floating_circle_button.dart';
+import '../../../core/ui/components/floating_control_button.dart';
 import '../domain/current_location_service.dart';
 import '../domain/place_search.dart';
 import '../domain/place_validator.dart';
 import 'current_location_message.dart';
 import '../../../core/ui/components/section_title_with_trailing_value.dart';
 import '../../../core/ui/components/loading_indicator.dart';
+import '../../../core/ui/components/app_panel_decoration.dart';
 
 // 화면 조각은 파일을 나눴다 (#285 — 지도·상태는 이 파일, 지도 위 오버레이와 패널은 picker/)
 part 'picker/place_picker_search_overlay.dart';
@@ -425,7 +426,7 @@ class _PlaceMapPickerScreenState extends State<PlaceMapPickerScreen> {
                     right: AppSpacing.sm - AppSpacing.xs,
                     bottom: AppSpacing.sm - AppSpacing.xs,
                   ),
-                  child: FloatingCircleButton(
+                  child: FloatingControlButton(
                     icon: Icons.my_location_outlined,
                     onPressed: _moveToCurrentLocation,
                     semanticLabel: context.l10n.placeMyLocation,

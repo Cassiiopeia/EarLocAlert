@@ -52,9 +52,11 @@ class _ActionButtonState extends State<_ActionButton>
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final background = widget.isHighlighted ? colors.accent : colors.elevated;
+    final background = widget.isHighlighted
+        ? colors.textPrimary
+        : colors.elevated;
     final foreground = widget.isHighlighted
-        ? colors.onAccent
+        ? colors.background
         : colors.textPrimary;
     return AnimatedBuilder(
       animation: _pulse,
@@ -64,7 +66,7 @@ class _ActionButtonState extends State<_ActionButton>
           boxShadow: [
             if (widget.isHighlighted)
               BoxShadow(
-                color: colors.accent.withValues(
+                color: colors.textPrimary.withValues(
                   alpha: 0.45 * (1 - _pulse.value),
                 ),
                 spreadRadius: _pulseSpread * _pulse.value,

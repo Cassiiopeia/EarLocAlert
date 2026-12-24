@@ -28,6 +28,18 @@ abstract final class AppIconSize {
   static const double hero = 56;
 }
 
+/// 선 굵기 토큰
+abstract final class AppStroke {
+  /// 판·줄·조작부를 나누는 선
+  static const double line = 1;
+}
+
+/// 목록 줄 높이 토큰 (#491)
+abstract final class AppRowSize {
+  /// 설정·목록 한 줄의 최소 높이. 부제가 있으면 내용만큼 늘어남
+  static const double minHeight = 48;
+}
+
 /// 지도 위에 떠 있는 조작 요소의 크기 (docs/06-UX.md)
 abstract final class AppControlSize {
   /// 보조 요소의 보이는 높이 — 상단 알약·설정·검색창·내 위치가 모두
@@ -44,8 +56,17 @@ abstract final class AppControlSize {
 
 /// 모서리 토큰 (docs/06-UX.md)
 abstract final class AppRadius {
-  static const double small = 16;
-  static const double card = 24;
+  /// 줄·입력·작은 조작부
+  static const double small = 10;
+
+  /// 판·카드·지도 위 조작부
+  static const double card = 12;
+
+  /// 하단 시트·팝업 윗모서리
+  static const double sheet = 16;
+
+  /// 배지(태그)
+  static const double tag = 6;
 
   /// pill 버튼용
   static const double pill = 999;

@@ -17,13 +17,8 @@ import 'place_list_controller.dart';
 
 /// 장소 한 건 (docs/06-UX.md)
 ///
-/// 활성 상태를 **명도와 채도**로 표현한다 — 활성은 밝은 층(bgElevated)에
-/// 유색 아이콘, 비활성은 낮은 층에서 회색으로 가라앉는다 (이슈 #88).
-///
-/// 흰색 반전을 쓰지 않는 이유: 이 앱에서 활성은 예외가 아니라 **기본
-/// 상태**다. 등록한 장소는 대부분 켜져 있는데, 예외 표현(반전)을 기본
-/// 상태에 쓰면 다크 화면 하단이 통째로 하얗게 뜬다. 상태는 토글이 이미
-/// 말해주므로 배경 반전 없이도 구분된다.
+/// 한 판 위의 줄. 꺼진 장소는 글자가 회색으로 가라앉고, 켜짐은 토글이 말함
+/// (이슈 #88 · #491)
 ///
 /// 지도 홈의 시트와 목록 양쪽에서 쓴다.
 class PlaceCard extends StatelessWidget {
@@ -43,8 +38,7 @@ class PlaceCard extends StatelessWidget {
 
   /// 지도에서 마커를 눌러 지목된 상태.
   ///
-  /// 활성/비활성(배경 명도)과 **다른 축이라 테두리로 표현한다.** 배경까지
-  /// 바꾸면 "켜져 있음"과 "지금 보고 있음"을 구분할 수 없다.
+  /// 활성/비활성(글자 명도)과 **다른 축이라 바탕 층과 테두리로 표현한다.**
   final bool selected;
 
   @override
@@ -52,15 +46,13 @@ class PlaceCard extends StatelessWidget {
     final semantic = Theme.of(context).extension<AppSemanticColors>()!;
     final enabled = place.enabled;
 
-    final background = enabled
-        ? context.appColors.elevated
-        : context.appColors.surface;
     final foreground = enabled
         ? context.appColors.textPrimary
         : context.appColors.textSecondary;
     final secondary = context.appColors.textSecondary;
 
-    final (directionIcon, directionLabel, directionColor) = describeDirection(
+    // 목록 아이콘은 회색. 방향은 모양과 문구로, 방향 색은 지도 원에만 (#491)
+    final (directionIcon, directionLabel, _) = describeDirection(
       place.direction,
       semantic,
       context.l10n,
@@ -72,27 +64,23 @@ class PlaceCard extends StatelessWidget {
     final card = AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: selected ? Border.all(color: directionColor, width: 2) : null,
-      ),
+      // 삭제 판이 비치지 않게 줄 바탕은 불투명
+      color: selected ? context.appColors.elevated : context.appColors.surface,
+      foregroundDecoration: selected
+          ? BoxDecoration(border: Border.all(color: context.appColors.outline))
+          : null,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.card),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
             child: Row(
               children: [
-                // 꺼진 장소는 아이콘도 가라앉는다 — 색만 남으면
-                // "울리는 장소"로 오독된다
                 Icon(
                   directionIcon,
-                  color: enabled
-                      ? directionColor
-                      : context.appColors.textSecondary,
+                  size: AppIconSize.control,
+                  color: context.appColors.textSecondary,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
@@ -266,8 +254,7 @@ class _SwipeToDeleteState extends State<_SwipeToDelete> {
 /// 처음에는 은은하다가 확정 거리에 가까워질수록 진해지고 아이콘이 커진다 —
 /// "여기까지 밀면 지워진다"가 손끝에서 읽힌다.
 ///
-/// **카드의 자식으로 카드와 함께 움직인다.** 카드 오른쪽 끝에서 카드 반지름만큼
-/// 안쪽(=카드 뒤)부터 시작해, 카드의 둥근 모서리 뒤까지 빨간색이 이어진다.
+/// **줄의 자식으로 줄과 함께 움직인다.** 줄 오른쪽 끝에서부터 빨간색이 이어진다.
 ///
 /// **레이아웃은 밀기와 무관하게 고정이고 그리기만 바뀐다.** [Dismissible] 은
 /// 드래그 중에 자기 크기를 읽는데, 그 사이 자식의 레이아웃이 바뀌면 "레이아웃이
@@ -336,17 +323,15 @@ class _DeletePanel extends StatelessWidget {
 double deleteSwipeIntensity(double progress) =>
     (progress / _SwipeToDeleteState._threshold).clamp(0.0, 1.0);
 
-/// 삭제 판이 그려지는 영역. [size] 는 밀기 전 줄(=카드)의 크기다.
+/// 삭제 판이 그려지는 영역. [size] 는 밀기 전 줄의 크기
 ///
-/// 왼쪽은 카드 반지름만큼 카드 뒤로 들어가고(둥근 모서리 틈을 메운다),
-/// 오른쪽은 밀기 전 줄의 오른쪽 끝을 지나 [progress] × 폭만큼 더 나간다 —
-/// 카드는 그만큼 왼쪽에 있으므로 화면에서는 줄의 오른쪽 끝에 맞는다.
-/// 밀지 않았으면 비어 있다 — 있으면 카드 모서리 틈으로 붉은 기가 비친다.
+/// 줄 오른쪽 끝에서 [progress] × 폭만큼. 줄은 그만큼 왼쪽에 있으므로 화면에서는
+/// 원래 줄의 오른쪽 끝에 맞음. 밀지 않았으면 비어 있음
 @visibleForTesting
 Rect? deletePanelRect(Size size, double progress) {
   if (progress <= 0) return null;
   return Rect.fromLTRB(
-    size.width - AppRadius.card,
+    size.width,
     0,
     size.width + progress * size.width,
     size.height,
@@ -366,8 +351,8 @@ class _DeletePanelPainter extends CustomPainter {
     final rect = deletePanelRect(size, progress.value);
     if (rect == null) return;
     final t = deleteSwipeIntensity(progress.value);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.card)),
+    canvas.drawRect(
+      rect,
       Paint()..color = color.withValues(alpha: 0.14 + 0.5 * t),
     );
   }

@@ -1,6 +1,6 @@
 part of '../place_map_home_screen.dart';
 
-// 상단 감시 상태 알약
+// 상단 감시 상태 막대
 
 /// 고장: 켜진 장소가 있는데 감시가 안 돈다 (확인 전에는 고장이 아님)
 bool isStatusBrokenOf({
@@ -189,12 +189,18 @@ class _StatusBar extends StatelessWidget {
   ) {
     return Material(
       color: context.appColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        side: BorderSide(
+          color: context.appColors.outline,
+          width: AppStroke.line,
+        ),
+      ),
       child: InkWell(
         // 누르면 지금 상태를 물방울로 보여준다 (이슈 #306). 고장일 때는 물방울 안 버튼이
         // 해결 경로(권한 화면)다 — 장소가 없어 대기 중인 사용자를 온보딩에 보내면 안 된다
         onTap: onStatusTap,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         // 높이는 설정 버튼·내 위치 버튼과 같은 40 — 지도 위에 떠 있는
         // 조작 요소는 한 높이로 선다 (docs/06-UX.md)
         child: SizedBox(

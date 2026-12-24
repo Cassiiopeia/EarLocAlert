@@ -155,7 +155,7 @@ class _LocationPreviewState extends State<_LocationPreview> {
               IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    border: Border.all(color: context.appColors.elevated),
+                    border: Border.all(color: context.appColors.outline),
                     borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                 ),

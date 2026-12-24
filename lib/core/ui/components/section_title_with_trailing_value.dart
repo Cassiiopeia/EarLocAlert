@@ -25,7 +25,9 @@ class SectionTitleWithTrailingValue extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(child: Text(text, style: context.appTextStyles.caption)),
+          Flexible(
+            child: Text(text, style: context.appTextStyles.sectionLabel),
+          ),
           if (value != null)
             Text(
               value,

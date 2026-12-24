@@ -15,6 +15,7 @@ import '../domain/permission_snapshot.dart';
 import 'onboarding/onboarding_checklist_view.dart';
 import 'onboarding/onboarding_ready_view.dart';
 import 'permission_controller.dart';
+import '../../../core/ui/components/app_panel_decoration.dart';
 
 /// 권한 온보딩 화면 (docs/06-UX.md, #376): 한 화면 체크리스트 > 준비 완료 > 첫 장소
 ///
@@ -206,10 +207,7 @@ class _VibrationTestCard extends StatelessWidget {
     final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
+      decoration: appPanelDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -218,7 +216,7 @@ class _VibrationTestCard extends StatelessWidget {
               Icon(
                 Icons.vibration_outlined,
                 size: AppIconSize.inline,
-                color: context.appColors.accent,
+                color: context.appColors.textSecondary,
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(

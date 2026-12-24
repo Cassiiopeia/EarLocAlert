@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/config/app_build_flavor.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/ui/components/bottom_sheet_with_header_layout.dart';
-import '../../core/ui/components/floating_circle_button.dart';
+import '../../core/ui/components/floating_control_button.dart';
 import '../../core/ui/foundation/app_color_palette.dart';
 import '../../core/ui/foundation/app_spacing.dart';
 import '../../features/alert/presentation/alert_controller_provider.dart';
@@ -123,7 +123,7 @@ class _DevToolsOverlayState extends ConsumerState<DevToolsOverlay> {
             ((top + details.delta.dy - minTop) / (maxTop - minTop)).clamp(0, 1),
           );
         }),
-        child: FloatingCircleButton(
+        child: FloatingControlButton(
           icon: Icons.build_outlined,
           semanticLabel: context.l10n.devToolsOpen,
           background: context.appColors.warning,

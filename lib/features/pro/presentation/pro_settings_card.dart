@@ -14,6 +14,7 @@ import 'plan_badge_chip.dart';
 import 'pro_info_sheet.dart';
 import 'pro_offer_sheet.dart';
 import 'pro_price_provider.dart';
+import '../../../core/ui/components/app_panel_decoration.dart';
 
 /// 설정 맨 위 등급 영역 (#294): 무료 > 큰 유도 카드, 프로 > 한 줄. 결제가 없는 플랫폼은 숨김
 class ProSettingsCard extends ConsumerWidget {
@@ -48,7 +49,6 @@ class _FreeUpgradeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final colors = context.appColors;
     final price = ref.watch(proPriceProvider).valueOrNull;
     void openOffer() =>
         showProOfferSheet(context, entry: ProOfferEntry.settingsCard);
@@ -59,19 +59,7 @@ class _FreeUpgradeCard extends ConsumerWidget {
         onTap: openOffer,
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            // 민트를 살짝 섞은 면 > 다른 묶음 카드와 구분
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.lerp(colors.surface, colors.accent, 0.18)!,
-                colors.surface,
-              ],
-            ),
-            border: Border.all(color: colors.accent.withValues(alpha: 0.35)),
-          ),
+          decoration: appPanelDecoration(context),
           padding: const EdgeInsets.all(AppSpacing.sm),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,9 +88,6 @@ class _FreeUpgradeCard extends ConsumerWidget {
               FilledButton(
                 onPressed: openOffer,
                 style: FilledButton.styleFrom(
-                  backgroundColor: colors.accent,
-                  foregroundColor: colors.onAccent,
-                  shape: const StadiumBorder(),
                   textStyle: context.appTextStyles.body.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -129,7 +114,6 @@ class _ProOwnedRow extends StatelessWidget {
       children: [
         GroupedListRow.withTrailing(
           icon: AppRowIcons.proPlan,
-          iconColor: context.appColors.accent,
           title: context.l10n.proRowLifetime,
           trailing: const Row(
             mainAxisSize: MainAxisSize.min,

@@ -179,7 +179,7 @@ class _CoachMarkOverlayState extends State<_CoachMarkOverlay>
                     painter: _SpotlightPainter(
                       hole: rect,
                       scrim: colors.scrim,
-                      ring: colors.accent,
+                      ring: colors.textPrimary,
                       pulse: _pulseController.value,
                     ),
                   ),
@@ -226,7 +226,7 @@ class _CoachMarkOverlayState extends State<_CoachMarkOverlay>
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: colors.separator),
+        border: Border.all(color: colors.outline),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -260,8 +260,6 @@ class _CoachMarkOverlayState extends State<_CoachMarkOverlay>
               FilledButton(
                 onPressed: _advance,
                 style: FilledButton.styleFrom(
-                  backgroundColor: colors.accent,
-                  foregroundColor: colors.onAccent,
                   minimumSize: _actionButtonMinimumSize,
                 ),
                 child: Text(_isLast ? l10n.coachMarkDone : l10n.coachMarkNext),

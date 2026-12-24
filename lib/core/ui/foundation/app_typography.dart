@@ -58,6 +58,13 @@ abstract final class AppTypography {
     height: 1.4,
   );
 
+  /// 묶음 머리글: 작고 굵게. 회색은 `context.appTextStyles.sectionLabel` 이 입힘
+  static const TextStyle sectionLabel = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    height: 1.4,
+  );
+
   /// 고정폭 기록·상태 원문 (진단 화면, 이슈 #290). Android monospace, iOS Menlo
   static const TextStyle code = TextStyle(
     fontFamily: 'monospace',

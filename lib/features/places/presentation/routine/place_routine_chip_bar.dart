@@ -161,7 +161,7 @@ class _RoutineChipRow extends StatelessWidget {
   }
 }
 
-/// 추가 칩: 민트 테두리 (채운 루틴 칩과 구분). [label] 이 없으면 ＋ 만
+/// 추가 칩: 회색 글자 (채운 루틴 칩과 구분). [label] 이 없으면 ＋ 만
 class _AddRoutineChip extends StatelessWidget {
   const _AddRoutineChip({required this.onPressed, this.label, this.tooltip});
 
@@ -175,17 +175,14 @@ class _AddRoutineChip extends StatelessWidget {
     final plusIcon = Icon(
       Icons.add_outlined,
       size: AppIconSize.inline,
-      color: colors.accent,
+      color: colors.textSecondary,
     );
     final chipLabel = label;
     return ActionChip(
       tooltip: tooltip,
       avatar: chipLabel == null ? null : plusIcon,
       label: chipLabel ?? plusIcon,
-      labelStyle: TextStyle(color: colors.accent),
-      // 시트 바탕색 = 비어 보이는 칩
-      backgroundColor: colors.background,
-      side: BorderSide(color: colors.accent),
+      labelStyle: TextStyle(color: colors.textSecondary),
       onPressed: onPressed,
     );
   }

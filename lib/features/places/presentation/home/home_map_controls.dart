@@ -46,7 +46,7 @@ class _MapControls extends StatelessWidget {
     );
 
     // 보조(내 위치 48)가 위, 주(장소 추가 56)가 아래 — 엄지에 가장 가까운
-    // 자리를 주 동작이 쓴다. 둘 다 원이고 **세로 중심을 맞춘다**
+    // 자리를 주 동작이 쓴다. **세로 중심을 맞춘다**
     // (디자인 리뷰 #155 — 예전엔 크기·모양이 다르고 오른쪽 끝에 붙어 어긋나
     // 보였다).
     //
@@ -68,20 +68,18 @@ class _MapControls extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              FloatingCircleButton(
+              FloatingControlButton(
                 icon: Icons.my_location_outlined,
                 onPressed: onMyLocation,
                 semanticLabel: context.l10n.placeMyLocation,
                 slop: const EdgeInsets.fromLTRB(_slop, _slop, _slop, gapHalf),
               ),
-              FloatingCircleButton(
+              FloatingControlButton(
                 key: addButtonKey,
                 icon: Icons.add_outlined,
                 onPressed: onAddPlace,
                 semanticLabel: context.l10n.placeHomeAddPlace,
-                size: AppControlSize.primary,
-                background: context.appColors.accent,
-                foreground: context.appColors.onAccent,
+                isPrimary: true,
                 slop: const EdgeInsets.fromLTRB(_slop, gapHalf, _slop, _slop),
               ),
             ],

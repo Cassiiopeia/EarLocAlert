@@ -77,9 +77,7 @@ class _AlertVolumeSheetState extends ConsumerState<_AlertVolumeSheet> {
           ? null
           : Text(
               '${(volume * 100).round()}%',
-              style: context.appTextStyles.headline.copyWith(
-                color: context.appColors.accent,
-              ),
+              style: context.appTextStyles.headline,
               maxLines: 1,
             ),
       description: context.l10n.volumeDescription,

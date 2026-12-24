@@ -121,7 +121,7 @@ class _NativeStripAdSlotState extends ConsumerState<NativeStripAdSlot> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: context.appColors.surface,
-        border: Border(top: BorderSide(color: context.appColors.elevated)),
+        border: Border(top: BorderSide(color: context.appColors.separator)),
       ),
       child: SafeArea(
         top: false,
