@@ -1274,6 +1274,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get proRestoreDone => '已恢复购买';
 
   @override
+  String get proRestoreChecking => '仍在确认中，请稍后再试';
+
+  @override
   String get proChipFree => 'FREE';
 
   @override

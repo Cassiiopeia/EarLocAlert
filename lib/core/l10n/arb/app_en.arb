@@ -479,6 +479,7 @@
   "proPurchaseFailed": "The payment could not be completed",
   "proRestoreNone": "No purchase to restore",
   "proRestoreDone": "Purchase restored",
+  "proRestoreChecking": "Still checking your purchase. Please try again in a moment",
   "proChipFree": "FREE",
   "proChipPro": "PRO",
   "proInfoTitle": "Pass details",

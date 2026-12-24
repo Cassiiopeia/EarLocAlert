@@ -1341,6 +1341,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proRestoreDone => 'Purchase restored';
 
   @override
+  String get proRestoreChecking =>
+      'Still checking your purchase. Please try again in a moment';
+
+  @override
   String get proChipFree => 'FREE';
 
   @override

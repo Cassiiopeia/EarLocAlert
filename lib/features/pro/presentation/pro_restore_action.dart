@@ -29,6 +29,7 @@ Future<void> restoreProPurchase(BuildContext context, WidgetRef ref) async {
   context.showToast(switch (isOwned) {
     true => l10n.proRestoreDone,
     false => l10n.proRestoreNone,
+    null when service.isOwnershipQueryUnfinished => l10n.proRestoreChecking,
     null => l10n.proProductUnavailable,
   });
 }

@@ -479,6 +479,7 @@
   "proPurchaseFailed": "支払いを完了できませんでした",
   "proRestoreNone": "復元できる購入はありません",
   "proRestoreDone": "購入を復元しました",
+  "proRestoreChecking": "まだ確認中です。しばらくしてからもう一度お試しください",
   "proChipFree": "FREE",
   "proChipPro": "PRO",
   "proInfoTitle": "パス情報",

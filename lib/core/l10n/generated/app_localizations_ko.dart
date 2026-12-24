@@ -1287,6 +1287,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get proRestoreDone => '구매를 복원했어요';
 
   @override
+  String get proRestoreChecking => '아직 확인 중이에요. 잠시 뒤 다시 눌러 주세요';
+
+  @override
   String get proChipFree => 'FREE';
 
   @override

@@ -66,6 +66,8 @@ dependencies:
   in_app_purchase: ^3.2.3
   in_app_purchase_android: ^0.5.0
   in_app_purchase_platform_interface: ^1.4.0
+  # iOS 복원 결과를 묶음 1개(없으면 빈 묶음)로 받는 0.4.11+1 이상 필요: 보유 판정이 이 동작에 기댐 (#498)
+  in_app_purchase_storekit: ^0.4.13
   # 스토어 공식 인앱 후기 창 — Play In-App Review · SKStoreReviewController (#296)
   in_app_review: ^2.0.12
   # 구글 드라이브 동기화 (#330) — 앱 전용 폴더(drive.appdata) 하나만, 네이티브 채널 없이 두 OS 같은 코드
