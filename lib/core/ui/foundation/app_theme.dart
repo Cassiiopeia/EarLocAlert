@@ -15,7 +15,7 @@ import 'app_typography.dart';
 abstract final class AppTheme {
   /// 앱 글꼴. 테마 한 곳에서만 정한다 — 스타일을 통째로 덮어쓰는 테마
   /// (스낵바 등)는 이 값을 직접 받아야 글꼴이 빠지지 않는다
-  static const _fontFamily = 'Pretendard';
+  static const _fontFamily = AppTypography.fontFamily;
 
   /// [accent] 는 강조 색 (#329). 알림 화면은 인자 없이 불러 늘 민트
   static ThemeData dark({
@@ -228,10 +228,26 @@ abstract final class AppTheme {
         backgroundColor: p.surface,
         selectedColor: p.elevated,
         checkmarkColor: p.textPrimary,
-        labelStyle: TextStyle(color: p.textPrimary),
+        labelStyle: TextStyle(fontFamily: _fontFamily, color: p.textPrimary),
         side: controlLine,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.small),
+        ),
+      ),
+      // 화면에 떠 있는 버튼: 그림자 없이 1px 선 둥근 사각 (#491)
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: p.surface,
+        foregroundColor: p.textPrimary,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        extendedTextStyle: AppTypography.body.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: controlLine,
         ),
       ),
       switchTheme: SwitchThemeData(
