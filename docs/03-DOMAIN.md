@@ -32,15 +32,15 @@
 | `placeId` | `String` | **값 참조.** `AlertPlace` 객체를 들고 있지 않는다 |
 | `type` | `GeofenceEventType` | `entered` / `exited` |
 | `occurredAt` | `DateTime` (UTC) | |
-| `latitude` / `longitude` | `double` | 판정 시점의 실제 위치 |
-| `accuracyMeters` | `double` | 판정 시점의 GPS 정확도 |
+| `latitude` / `longitude` | `double` | 판정 시점의 실제 위치. **저장하지 않음** (읽으면 0, #524) |
+| `accuracyMeters` | `double` | 판정 시점의 GPS 정확도. 저장하지 않음 |
 | `notified` | `bool` | 실제로 알림을 띄웠는지 |
 
 F7(이력 조회)은 Phase 2 지만 **이 테이블은 MVP 부터 기록한다.**
 
 이유는 기능이 아니라 디버깅이다. "어제 회사 도착했는데 안 울렸다"는 문제가 들어왔을 때, 기록이 없으면 조사할 방법이 전혀 없다. **판정이 안 된 것인지, 판정은 됐는데 알림이 실패한 것인지** 구분할 수 있어야 한다. `notified` 필드가 그 구분이다.
 
-`accuracyMeters` 를 함께 남기는 이유도 같다. 오작동 대부분은 GPS 정확도가 나쁠 때 발생한다.
+판정에 쓴 좌표와 정확도는 진단 로그의 판정 줄에 남는다. 오작동 대부분은 GPS 정확도가 나쁠 때 발생한다. 이력 표에는 남기지 않는다 (#524).
 
 ### AlertSession — 지금 울리고 있는 알림
 
@@ -186,7 +186,7 @@ flowchart TD
 | 데이터 | 저장 위치 | 이유 |
 |---|---|---|
 | `AlertPlace` | Drift | 조회·수정이 잦고 관계가 생길 여지가 있다 |
-| `GeofenceEvent` | Drift | 시간순 조회·기간 삭제가 필요하다 |
+| `GeofenceEvent` | Drift, 별도 파일 `history/events.sqlite` | 시간순 조회·기간 삭제가 필요하다. 백업에서 뺌 (#524) |
 | 지오펜스 현재 상태 | Drift | **재부팅 후에도 살아 있어야 한다** |
 | 앱 설정 (진동 강도, 간격, 알림음 크기) | SharedPreferences | 단일 값들이다 |
 | 사용자 알림음 메타데이터 | Drift | 목록·삭제가 필요하다 (이슈 #121) |
@@ -200,4 +200,4 @@ flowchart TD
 
 `GeofenceEvent` 는 무한히 쌓인다. **90일 넘은 기록은 삭제한다.**
 
-기기 저장소를 계속 잠식하면 안 되고, 90일 전 진입 기록이 필요한 사용자는 없다. 삭제 시점은 앱 시작 시 1회.
+기기 저장소를 계속 잠식하면 안 되고, 90일 전 진입 기록이 필요한 사용자는 없다. 삭제 시점: 앱 시작, 감시 엔진 시작과 6시간마다(Android), 지오펜스 콜백(iOS). 감시가 돌지 않고 앱도 열지 않으면 다음 실행까지 남는다.

@@ -42,7 +42,7 @@ object DiagnosticLog {
     private const val ARCHIVE_NAME = "diagnostic.1.log.gz"
 
     /** Dart `FileDiagnosticLogger.defaultMaxBytes` 와 같은 값 */
-    private const val MAX_BYTES = 2L * 1024 * 1024
+    private const val MAX_BYTES = 512L * 1024
 
     /**
      * 회전 후 남길 비율 — Dart `_keepRatioAfterRotate` 와 같은 값 (이슈 #110).

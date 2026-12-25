@@ -1,12 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
-
 import '../../core/diagnostics/diagnostics.dart';
 import '../../features/geofence/domain/geofence_event.dart';
 import '../../features/geofence/domain/geofence_event_repository.dart';
 
-/// 감시 엔진용 이벤트 기록: 쓰기 실패 시 메모리에 두고 다음 기록 때 다시 씀 (#425)
+/// 알림 경로용 이벤트 기록: 쓰기 실패 시 메모리에 두고 다음 기록 때 다시 씀 (#425)
 ///
 /// 이벤트는 이력일 뿐이라 기록 실패가 도착 알림을 막으면 안 됨.
 ///
@@ -45,8 +43,7 @@ class DeferredWriteGeofenceEventRepository implements GeofenceEventRepository {
     return Future<void>.value();
   }
 
-  /// 뒤에서 돌던 쓰기가 끝날 때까지 기다린다 (테스트용)
-  @visibleForTesting
+  /// 뒤에서 돌던 쓰기가 끝날 때까지 기다린다 (연결을 닫기 전, 테스트)
   Future<void> drain() => _flushing ?? Future<void>.value();
 
   /// 쌓인 이벤트를 순서대로 쓴다. 실패하면 남겨 두고 멈춤 > 다음 기록 때 다시 시작

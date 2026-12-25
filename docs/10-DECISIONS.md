@@ -2267,7 +2267,7 @@ Play 자동 업데이트(029)만으로는 사용자가 새 버전을 받는 시�
 - 진단 기록에 위치 좌표가 있음. 장소 목록·음원·설정은 사용자가 옮기길 바라므로 그대로 백업
 - Android: [백업 규칙](https://developer.android.com/identity/data/autobackup)에서 `filesDir` 의 진단 파일 6개를 cloud-backup·device-transfer·Android 11 이하 모두 제외. 파일이 늘면 두 XML 에 같이 추가 (와일드카드 없음)
 - iOS: [`isExcludedFromBackup`](https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup) 표시. 파일 작업에 풀릴 수 있어 실행·백그라운드 진입·회전 때 다시 표시. Apple 은 이 표시를 보장이 아닌 안내로 설명
-- 발생 기록(DB `geofence_events`)의 좌표는 장소와 같은 파일이라 그대로 백업됨
+- 발생 기록(DB `geofence_events`)의 좌표는 장소와 같은 파일이라 그대로 백업됨 (108 에서 좌표 저장을 멈추고 파일을 나눔)
 
 ## 106. 거친 진입 좌표는 한 번 더 확인하고 판정한다 (#516)
 
@@ -2287,3 +2287,14 @@ Play 자동 업데이트(029)만으로는 사용자가 새 버전을 받는 시�
 - 블루투스가 여러 개 붙어 있으면 전부 이어폰이어야 소리 (어디로 나갈지 앱이 고르지 못함)
 - 기기는 이름으로 기억. Android 에는 권한 없이 쓸 고정 식별자가 없어 이름이 같은 기기 둘은 답을 함께 씀
 - 이름은 `headphones/` 에만 저장, 백업에서 제외, 진단 기록에 남기지 않음
+
+## 108. 처리방침에 앱 동작을 맞춘다 (#524)
+
+- 도착·출발 이력에 좌표를 저장하지 않음. 열은 두고 0 (스키마 버전 그대로). 판정 좌표는 처리방침에 적힌 진단 로그에만 남음
+- 이력은 장소와 다른 파일 `{지원 폴더}/history/events.sqlite`. `history/` 만 OS 백업·기기 옮기기에서 제외, 장소 목록은 계속 옮겨짐
+- 옛 행은 첫 실행 때 좌표 없이 옮기고 옛 파일에서 지움 (secure_delete, VACUUM). 끝나면 `history/moved` 표시, 그 전에 끊기면 처음부터 다시
+- 옛 행은 새 파일이 디스크에 내려간 뒤(`synchronous=FULL`)에 지움. WAL 비우기가 busy 면 표시하지 않고 다음에 다시
+- 알림 경로는 알림이 먼저, 이력 쓰기는 뒤(iOS 도 미루는 저장소)
+- 새 폰으로 옮기면 도착 기록은 비어서 시작함
+- 90일 삭제는 앱 시작 말고도 감시 중 6시간마다(Android), 지오펜스 콜백(iOS)에서 함
+- 진단 로그 합계 2MB: 출처 파일당 512KB. 보관 기간이 그만큼 짧아짐. iOS 에서 쓰는 곳이 없는 `diagnostic.log` 는 지움

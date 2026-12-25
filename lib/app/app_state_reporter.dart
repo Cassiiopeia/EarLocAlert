@@ -161,9 +161,7 @@ class AppStateReporter {
       for (final event in events)
         'at=${event.occurredAt.toUtc().toIso8601String()} '
             'type=${event.type.name} place="${placeNameById[event.placeId] ?? '?'}" '
-            'place_id=${event.placeId} lat=${event.latitude} '
-            'lng=${event.longitude} accuracy=${event.accuracyMeters.round()}m '
-            'notified=${event.notified}',
+            'place_id=${event.placeId} notified=${event.notified}',
     ];
   }
 

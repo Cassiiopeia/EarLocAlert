@@ -13,8 +13,8 @@ import Foundation
 /// **어떤 호출도 예외를 던지지 않는다** — 로깅이 감시를 죽이면 안 된다.
 enum NativeDiagnosticLog {
   private static let fileName = "diagnostic.ios.log"
-  /// Dart `FileDiagnosticLogger.defaultMaxBytes` 의 절반 — 네이티브는 줄 수가 적다
-  private static let maxBytes: UInt64 = 1024 * 1024
+  /// Dart `FileDiagnosticLogger.defaultMaxBytes` 와 같은 값 (#524)
+  private static let maxBytes: UInt64 = 512 * 1024
   /// 회전 후 남길 비율 — 상한까지만 자르면 다음 줄에 또 넘는다 (Dart 와 같은 이유)
   private static let keepRatio = 0.7
 
@@ -69,6 +69,10 @@ enum NativeDiagnosticLog {
     // 블루투스 기기 이름 폴더 (Dart `BluetoothDeviceRegistry`). 폴더 표시는 안의 파일까지
     var devices = dir.appendingPathComponent("headphones", isDirectory: true)
     try? devices.setResourceValues(values)
+    // 도착·출발 이력 폴더 (#524). 폴더 표시는 안의 파일까지 적용
+    var history = dir.appendingPathComponent("history", isDirectory: true)
+    try? FileManager.default.createDirectory(at: history, withIntermediateDirectories: true)
+    try? history.setResourceValues(values)
   }
 
   /// path_provider 의 `getApplicationSupportDirectory()` 와 같은 곳 — 한쪽을 바꾸면 반대쪽도 바꾼다

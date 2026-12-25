@@ -20,9 +20,10 @@ class DriftGeofenceEventRepository implements GeofenceEventRepository {
             placeId: Value(event.placeId),
             type: Value(event.type.index),
             occurredAt: Value(event.occurredAt.toUtc()),
-            latitude: Value(event.latitude),
-            longitude: Value(event.longitude),
-            accuracyMeters: Value(event.accuracyMeters),
+            // 좌표는 남기지 않음 (#524, 처리방침 "별도 저장하지 않음"). 열은 유지하고 0
+            latitude: const Value(0),
+            longitude: const Value(0),
+            accuracyMeters: const Value(0),
             notified: Value(event.notified),
           ),
         );

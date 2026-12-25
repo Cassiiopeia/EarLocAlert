@@ -12,8 +12,10 @@ import '../../features/geofence/domain/geofence_event.dart';
 import '../../features/places/data/place_repository_provider.dart';
 import '../../features/places/data/snapshot_writing_place_repository.dart';
 import '../../features/places/data/drift_place_repository.dart';
+import '../geofence_history_maintenance.dart';
 import 'background_alert_notifier.dart';
 import 'decision_repositories.dart';
+import 'deferred_write_geofence_event_repository.dart';
 import 'geofence_background_processor.dart';
 import 'pending_alert_store.dart';
 import 'region_event_relay.dart';
@@ -61,9 +63,28 @@ Future<void> geofenceBackgroundCallback(
   } on Object catch (error) {
     Diagnostics.log('geofence', 'ios callback failed error=$error');
   } finally {
+    // 앱을 열지 않아도 이력이 정리되게 함 (#524). 남은 알림이 없을 때만
+    await _LocalContext.drainEvents();
+    if (_handler.pending == 0) await _maintainHistory();
     // 큐가 비었으면 연결을 닫는다 — 엔진이 파괴되면 isolate 와 함께 연결이 새고,
     // 앱 isolate 의 연결과 오래 겹칠 이유도 없다. 다음 콜백이 다시 연다
     await _LocalContext.closeIfIdle();
+  }
+}
+
+/// 판정용 연결과 따로 열고 닫음: 다른 콜백이 판정 중인 연결을 건드리지 않음
+Future<void> _maintainHistory() async {
+  final places = AppDatabase(connectionLabel: 'callback_maintenance');
+  final history = AppDatabase.history(
+    connectionLabel: 'callback_maintenance_history',
+  );
+  try {
+    await maintainGeofenceHistory(places: places, history: history);
+  } on Object catch (error) {
+    Diagnostics.log('history', 'callback maintenance failed error=$error');
+  } finally {
+    await history.close();
+    await places.close();
   }
 }
 
@@ -91,16 +112,27 @@ final _handler = RegionCallbackHandler(
 abstract final class _LocalContext {
   static AppDatabase? _db;
   static GeofenceBackgroundProcessor? _processor;
+  static AppDatabase? _history;
+  static DeferredWriteGeofenceEventRepository? _events;
+
+  static Future<void> drainEvents() async => _events?.drain();
 
   static Future<GeofenceBackgroundProcessor> processor() async {
     final existing = _processor;
     if (existing != null) return existing;
 
     final db = AppDatabase(connectionLabel: 'geofence_callback');
+    final history = AppDatabase.history(
+      connectionLabel: 'geofence_callback_history',
+    );
     // 이 isolate 는 앱 부트스트랩을 거치지 않았다 — 플러그인을 직접
     // 초기화해야 알림 발행이 된다
     final plugin = FlutterLocalNotificationsPlugin();
     await ensureNotificationsInitialized(plugin);
+    // 알림이 먼저, 이력 쓰기는 뒤 (#524): 이력 파일이 잠겨 있어도 알림은 바로 나감
+    final events = DeferredWriteGeofenceEventRepository(
+      DriftGeofenceEventRepository(history),
+    );
     final created = GeofenceBackgroundProcessor(
       // 판정은 DB 가 아니라 알람 스냅샷·상태 파일을 읽는다 (#430)
       places: buildDecisionPlaceRepository(
@@ -109,7 +141,7 @@ abstract final class _LocalContext {
       states: buildDecisionStateRepository(
         legacyStates: DriftGeofenceStateRepository(db),
       ),
-      events: DriftGeofenceEventRepository(db),
+      events: events,
       evaluator: const GeofenceEvaluator(),
       markRung: SnapshotWritingPlaceRepository(
         DriftPlaceRepository(db),
@@ -123,18 +155,27 @@ abstract final class _LocalContext {
       clock: DateTime.now,
     );
     _db = db;
+    _history = history;
+    _events = events;
     _processor = created;
     return created;
   }
 
   static Future<void> closeIfIdle() async {
     final db = _db;
-    if (db == null) return;
+    final history = _history;
+    if (db == null || history == null) return;
     // 다른 콜백이 아직 이 연결로 판정 중이면 닫지 않는다 — 마지막 콜백이 닫는다
     if (_handler.pending > 0) return;
+    await drainEvents();
+    // 쓰기를 기다리는 사이 새 콜백이 왔거나 다른 콜백이 이미 닫음
+    if (_handler.pending > 0 || _db != db) return;
     _db = null;
+    _history = null;
+    _events = null;
     _processor = null;
     try {
+      await history.close();
       await db.close();
     } on Object catch (error) {
       Diagnostics.log('geofence', 'callback db close failed error=$error');

@@ -15,3 +15,11 @@ AppDatabase appDatabase(Ref ref) {
   ref.onDispose(db.close);
   return db;
 }
+
+/// 도착·출발 이력 데이터베이스 (#524): 백업에서 빠지는 별도 파일
+@Riverpod(keepAlive: true)
+AppDatabase historyDatabase(Ref ref) {
+  final db = AppDatabase.history();
+  ref.onDispose(db.close);
+  return db;
+}
