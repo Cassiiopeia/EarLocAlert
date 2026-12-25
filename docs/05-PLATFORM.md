@@ -50,6 +50,7 @@
 | `FOREGROUND_SERVICE` | 설치 시 | |
 | `FOREGROUND_SERVICE_LOCATION` | 설치 시 | API 34+ 필수 |
 | `RECEIVE_BOOT_COMPLETED` | 설치 시 | 재부팅 복구 (A-10) |
+| `WAKE_LOCK` | 설치 시 | 거친 진입 좌표 확인 대기 (#516) |
 | `USE_FULL_SCREEN_INTENT` | 설치 시 + **API 34+ 설정 화면** | 아래 참조 |
 | `SYSTEM_ALERT_WINDOW` | **설정 화면** | 신뢰성 권한, 아래 참조 (#74) |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | 런타임 다이얼로그 | 신뢰성 권한, 아래 참조 (#74) |

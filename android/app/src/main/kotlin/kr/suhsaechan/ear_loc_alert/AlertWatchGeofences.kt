@@ -1,7 +1,9 @@
 package kr.suhsaechan.ear_loc_alert
 
+import android.content.Context
 import android.content.Intent
 import android.location.Location
+import android.os.PowerManager
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_ACCURACY
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_ENTERED
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_GEOFENCES
@@ -123,33 +125,42 @@ internal fun AlertWatchService.handleGeofenceEvent(intent: Intent) {
     }
 
     // 장소별 전이 순번 (위치 확인 대기 중 새 전이가 왔는지 구분)
-    val sequenceByPlaceId = placeIds.associateWith { placeId ->
-        ((transitionSequenceByPlaceId[placeId] ?: 0) + 1).also { transitionSequenceByPlaceId[placeId] = it }
-    }
+    val sequenceByPlaceId = transitionSequence.advance(placeIds)
 
-    fun evaluatePlaces(confirmedFix: Location?) {
+    fun evaluatePlaces(confirmedFix: Location?, onPlaceFinished: () -> Unit = {}) {
         for (placeId in placeIds) {
             // 늦은 진입은 버림: 이탈 뒤에 진입을 판정하면 떠난 장소가 울리고 상태가 '안'으로 남음 (#516)
-            if (transitionSequenceByPlaceId[placeId] != sequenceByPlaceId[placeId]) {
+            if (!transitionSequence.isLatest(placeId, sequenceByPlaceId[placeId])) {
                 DiagnosticLog.write(
                     this,
                     "geofence",
                     "late enter dropped place=${placeId.take(8)} reason=newer_transition",
                 )
+                onPlaceFinished()
                 continue
             }
             releaseSettledByTransition(placeId, entered)
             engine.evaluateOsTransition(
-                placeId, entered, latitude, longitude, accuracyMeters, confirmedFix, ::handleDecision,
-            )
+                placeId, entered, latitude, longitude, accuracyMeters, confirmedFix,
+            ) { decision ->
+                handleDecision(decision)
+                onPlaceFinished()
+            }
         }
     }
 
     // 거친 진입 좌표: 정확한 위치를 짧게 한 번 더 확인하고 판정 (#516). 못 받아도 판정은 함
     if (entered && accuracyMeters != null && isCoarseForAny(placeIds, accuracyMeters)) {
+        // 화면이 꺼진 절전 중에도 대기가 늘어지지 않게 CPU 유지: 전 장소 판정 뒤 해제
+        val wakeLock = acquireCoarseConfirmWakeLock()
+        var remainingPlaceCount = placeIds.size
         locationProvider.fetch(durationMs = COARSE_CONFIRM_TIMEOUT_MS, maxAgeMs = COARSE_CONFIRM_MAX_AGE_MS) { fix ->
             DiagnosticLog.write(this, "geofence", "coarse enter confirm acc=$accuracyMeters fix_acc=${fix?.accuracy}")
-            evaluatePlaces(fix)
+            evaluatePlaces(fix) {
+                remainingPlaceCount -= 1
+                // 상한이 지나 이미 풀린 잠금은 다시 풀지 않음
+                if (remainingPlaceCount == 0 && wakeLock.isHeld) wakeLock.release()
+            }
         }
     } else {
         evaluatePlaces(null)
@@ -164,6 +175,18 @@ private fun AlertWatchService.isCoarseForAny(placeIds: List<String>, accuracyMet
     }
 
 // 정확한 위치 확인 상한 시간, 이미 받아 둔 위치를 쓰는 허용 나이
+/** 판정이 끝나지 않는 경로(엔진 종료, 대기열 버림)는 상한에서 자동 해제 */
+private fun AlertWatchService.acquireCoarseConfirmWakeLock(): PowerManager.WakeLock =
+    (getSystemService(Context.POWER_SERVICE) as PowerManager)
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, COARSE_CONFIRM_WAKE_LOCK_TAG)
+        .apply {
+            setReferenceCounted(false)
+            acquire(COARSE_CONFIRM_WAKE_LOCK_TIMEOUT_MS)
+        }
+
+private const val COARSE_CONFIRM_WAKE_LOCK_TAG = "EarLocAlert:coarseEnterConfirm"
+// 확인 상한 8초 + 콜백 여유 1초 + 판정 (12초)
+private const val COARSE_CONFIRM_WAKE_LOCK_TIMEOUT_MS = 12_000L
 private const val COARSE_CONFIRM_TIMEOUT_MS = 8_000L
 private const val COARSE_CONFIRM_MAX_AGE_MS = 5_000L
 

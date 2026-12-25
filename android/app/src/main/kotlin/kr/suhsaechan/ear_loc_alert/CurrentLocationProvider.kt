@@ -41,17 +41,11 @@ class CurrentLocationProvider(private val context: Context) {
         onResult: (Location?) -> Unit,
     ) {
         // Play 서비스가 끝내 답하지 않아도 호출부가 이어지도록 상한 뒤 null 전달 (#516)
-        var isDelivered = false
-        val deliverOnce = { location: Location? ->
-            if (!isDelivered) {
-                isDelivered = true
-                onResult(location)
-            }
-        }
+        val delivery = SingleDelivery(onResult)
         Handler(Looper.getMainLooper()).postDelayed({
-            if (!isDelivered) {
+            if (!delivery.isDelivered) {
                 DiagnosticLog.write(context, "location", "current location lookup gave no callback")
-                deliverOnce(null)
+                delivery.deliver(null)
             }
         }, durationMs + CALLBACK_GRACE_MS)
 
@@ -68,19 +62,19 @@ class CurrentLocationProvider(private val context: Context) {
                 .addOnSuccessListener { location ->
                     if (location == null) {
                         DiagnosticLog.write(context, "location", "current location lookup returned nothing")
-                        deliverOnce(null)
+                        delivery.deliver(null)
                     } else {
-                        deliverOnce(location)
+                        delivery.deliver(location)
                     }
                 }
                 .addOnFailureListener { error ->
                     DiagnosticLog.write(context, "location", "current location lookup failed $error")
-                    deliverOnce(null)
+                    delivery.deliver(null)
                 }
         } catch (error: SecurityException) {
             // 위치 권한이 없다 — 화면이 이유를 안내한다
             DiagnosticLog.write(context, "location", "location permission missing, lookup unavailable")
-            deliverOnce(null)
+            delivery.deliver(null)
         }
     }
 
