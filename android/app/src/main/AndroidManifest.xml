@@ -25,6 +25,9 @@
     <!-- 알림 — API 33+ 런타임 요청 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- 거친 진입 좌표를 확인하는 동안만 CPU 유지, 상한 12초 (#516) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- 진동 (F3.1) -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
