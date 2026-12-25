@@ -774,7 +774,7 @@
   "proValueDefaultAccent": "ミント",
   "proValueColorCount": "{count}色",
   "btDeviceQuestionTitle": "この機器はあなたのイヤホンですか？",
-  "btDeviceQuestionBody": "イヤホンとして登録したBluetooth機器でのみ通知音を鳴らします。スピーカーの場合は振動のみです。",
+  "btDeviceQuestionBody": "イヤホンなら通知音を鳴らし、スピーカーなら振動のみです。",
   "btDeviceEarphone": "イヤホンです",
   "btDeviceSpeaker": "スピーカーです",
   "btDeviceSilentUnknown": "イヤホンか分からないため、音を鳴らしませんでした",

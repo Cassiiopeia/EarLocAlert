@@ -2244,7 +2244,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get btDeviceQuestionBody =>
-      'Alert sound plays only on Bluetooth devices you mark as earphones. Speakers get vibration only.';
+      'Earphones play the alert sound; speakers only vibrate.';
 
   @override
   String get btDeviceEarphone => 'My earphone';

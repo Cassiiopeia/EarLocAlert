@@ -774,7 +774,7 @@
   "proValueDefaultAccent": "Mint",
   "proValueColorCount": "{count} colors",
   "btDeviceQuestionTitle": "Is this your earphone?",
-  "btDeviceQuestionBody": "Alert sound plays only on Bluetooth devices you mark as earphones. Speakers get vibration only.",
+  "btDeviceQuestionBody": "Earphones play the alert sound; speakers only vibrate.",
   "btDeviceEarphone": "My earphone",
   "btDeviceSpeaker": "A speaker",
   "btDeviceSilentUnknown": "No sound: we don’t know if this is an earphone",

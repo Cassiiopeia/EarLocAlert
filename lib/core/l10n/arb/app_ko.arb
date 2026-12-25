@@ -1184,7 +1184,7 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "btDeviceQuestionTitle": "이 기기는 내 이어폰인가요?",
-  "btDeviceQuestionBody": "이어폰으로 등록한 블루투스 기기에서만 알림음을 내요. 스피커라면 진동만 울려요.",
+  "btDeviceQuestionBody": "이어폰이면 알림음을 내고, 스피커면 진동만 울려요.",
   "btDeviceEarphone": "이어폰이에요",
   "btDeviceSpeaker": "스피커예요",
   "btDeviceSilentUnknown": "이어폰인지 몰라 소리를 내지 않았어요",

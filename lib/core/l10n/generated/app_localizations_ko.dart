@@ -2152,8 +2152,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get btDeviceQuestionTitle => '이 기기는 내 이어폰인가요?';
 
   @override
-  String get btDeviceQuestionBody =>
-      '이어폰으로 등록한 블루투스 기기에서만 알림음을 내요. 스피커라면 진동만 울려요.';
+  String get btDeviceQuestionBody => '이어폰이면 알림음을 내고, 스피커면 진동만 울려요.';
 
   @override
   String get btDeviceEarphone => '이어폰이에요';

@@ -2130,7 +2130,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get btDeviceQuestionTitle => '这是你的耳机吗？';
 
   @override
-  String get btDeviceQuestionBody => '只有登记为耳机的蓝牙设备才会播放提示音。音箱只会振动。';
+  String get btDeviceQuestionBody => '耳机会播放提示音，音箱只会振动。';
 
   @override
   String get btDeviceEarphone => '是我的耳机';

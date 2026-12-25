@@ -4077,7 +4077,7 @@ abstract class AppLocalizations {
   /// No description provided for @btDeviceQuestionBody.
   ///
   /// In ko, this message translates to:
-  /// **'이어폰으로 등록한 블루투스 기기에서만 알림음을 내요. 스피커라면 진동만 울려요.'**
+  /// **'이어폰이면 알림음을 내고, 스피커면 진동만 울려요.'**
   String get btDeviceQuestionBody;
 
   /// No description provided for @btDeviceEarphone.

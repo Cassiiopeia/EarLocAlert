@@ -2148,8 +2148,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get btDeviceQuestionTitle => 'この機器はあなたのイヤホンですか？';
 
   @override
-  String get btDeviceQuestionBody =>
-      'イヤホンとして登録したBluetooth機器でのみ通知音を鳴らします。スピーカーの場合は振動のみです。';
+  String get btDeviceQuestionBody => 'イヤホンなら通知音を鳴らし、スピーカーなら振動のみです。';
 
   @override
   String get btDeviceEarphone => 'イヤホンです';
