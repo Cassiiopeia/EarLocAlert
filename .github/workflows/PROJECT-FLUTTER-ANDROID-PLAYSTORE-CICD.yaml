@@ -1,27 +1,31 @@
-# project-auto-wizard:managed-workflow
 # ===================================================================
-# Flutter Android Play Store 배포 워크플로우
+# Flutter Android Play Store internal testing deploy workflow
 # ===================================================================
 #
-# main 브랜치 푸시 시 Android AAB를 빌드하고 내부 테스트에 올린 뒤,
-# DEPLOY_MODE 에 따라 프로덕션으로 승급합니다 (이슈 #201). 기본은 store_only — 내부 테스트까지만 올리고
-# 프로덕션 심사는 수동 실행에서 store_submit 을 골랐을 때만 넣는다.
-# 이전에는 비공개 테스트(alpha)까지만 올렸습니다 (이슈 #139).
+# On a push to main, builds the Android AAB and
+# deploys it to Play Store internal testing automatically.
 #
 # ===================================================================
-# 🔑 필수 GitHub Secrets
+# 🔑 Required GitHub Secrets
 # ===================================================================
-# ENV_FILE 또는 ENV: .env 파일 내용 (둘 중 하나, ENV_FILE 우선)
-# RELEASE_KEYSTORE_BASE64: 서명용 keystore (base64)
-# RELEASE_KEYSTORE_PASSWORD: keystore 비밀번호
+# ENV_FILE or ENV: contents of the .env file (either; ENV_FILE first)
+# RELEASE_KEYSTORE_BASE64: signing keystore (base64)
+# RELEASE_KEYSTORE_PASSWORD: keystore password
 # RELEASE_KEY_ALIAS: key alias
-# RELEASE_KEY_PASSWORD: key 비밀번호
+# RELEASE_KEY_PASSWORD: key password
 # GOOGLE_SERVICES_JSON: Firebase google-services.json
-# GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64: Play Console 서비스 계정 (base64)
+# GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64: Play Console service account (base64)
+# ===================================================================
+# 🚦 Release gate (optional)
+# ===================================================================
+# Set metadata.template.options.release_gate.workflow in version.yml to a reusable workflow of this repo
+# (on: workflow_call). The installer writes it in at the `# @release-gate` line under jobs:, and a failed gate
+# stops the build and the upload. Emergency bypass: repository variable RELEASE_GATE_BYPASS_REASON
+# (the gate is skipped and the reason goes to the run summary). Without the key that line stays a comment.
 # ===================================================================
 
 name: PROJECT-FLUTTER-ANDROID-PLAYSTORE-INTERNAL-CICD
-# 수동 실행은 고른 모드를 실행 이름에 남긴다 — push 배포가 "최근에 프로덕션을 제출했는지" 이 이름으로 판단한다 (projectops#816).
+# A manual run records the chosen mode in the run name — push deploys use this name to tell "whether production was submitted recently" (#816).
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('PLAYSTORE deploy_mode={0} closed_testing={1}', inputs.deploy_mode, inputs.promote_to_closed_testing) || github.event.head_commit.message }}
 
 on:
@@ -29,106 +33,224 @@ on:
     branches: ["main"]
   workflow_dispatch:
     inputs:
+      # default = no choice made here: store-deploy.json, then repo variable ANDROID_DEPLOY_MODE, then store_only (an automatic release wakes this workflow with no inputs, and GitHub fills each input's default)
       deploy_mode:
-        description: "배포 모드 (store_only=internal까지 / store_prepare=production draft / store_submit=심사 자동등록)"
+        description: "Deploy mode: default = store-deploy.json, then repo variable ANDROID_DEPLOY_MODE, then store_only / store_only = up to internal / store_prepare = production draft / store_submit = submit for review automatically"
         required: false
-        default: "store_only"
+        default: "default"
         type: choice
         options:
+          - default
           - store_only
           - store_prepare
           - store_submit
-      promote_to_closed_testing:
-        description: "비공개 테스트(alpha) 트랙에도 올린다 — 개인 계정 프로덕션 액세스 조건(테스터 12명·14일)에 필요"
+      # Changes the release mode for this run only. default = store-deploy.json, then repo variable STORE_RELEASE_MODE, then auto
+      store_release_mode:
+        description: "Release after review (store_submit only): auto = goes live when approved / manual = production stays a draft and a person starts the rollout in Play Console. default = store-deploy.json android.release_after_approval, then repo variable STORE_RELEASE_MODE, then auto"
         required: false
-        default: true
-        type: boolean
+        default: "default"
+        type: choice
+        options:
+          - default
+          - auto
+          - manual
+      # default = manual runs also follow store-deploy.json → repo variable → default (#1005)
+      promote_to_closed_testing:
+        description: "Also upload to the closed testing (alpha) track, needed for production access on personal accounts (12 testers, 14 days). default = store-deploy.json, then repo variable ANDROID_PROMOTE_TO_CLOSED_TESTING, then true"
+        required: false
+        default: "default"
+        type: choice
+        options:
+          - default
+          - "true"
+          - "false"
       promote_to_open_testing:
-        description: "공개 테스트(beta) 트랙에도 올린다"
+        description: "Also upload to the open testing (beta) track. default = store-deploy.json, then repo variable ANDROID_PROMOTE_TO_OPEN_TESTING, then false"
+        required: false
+        default: "default"
+        type: choice
+        options:
+          - default
+          - "true"
+          - "false"
+      # Turns off in-review protection (review-guard) for this run only — promotion restarts the production review in progress (#1005)
+      force_promote_during_review:
+        description: "Promote to closed/open testing even if a manual production submission (store_submit) ran recently. This restarts a production review in progress"
         required: false
         default: false
         type: boolean
+      # Android supports only hold: Play replaces the previous review with the new release by itself (#1644)
+      store_review:
+        description: "Production review, this run only: default = release PR label, then version.yml store.review_policy / hold = do not go past internal testing in this run (store_prepare and store_submit become store_only)"
+        required: false
+        default: "default"
+        type: choice
+        options:
+          - default
+          - auto
+          - hold
+      force_upload_during_review:
+        description: "Upload even while wait_for_review holds Play uploads. This restarts a production review in progress"
+        required: false
+        default: false
+        type: boolean
+      whats_new_override:
+        description: "Use this as the Play release notes for this run only (empty = follow the env STORE_WHATS_NEW_OVERRIDE rule)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
-  # GITHUB_TOKEN 으로는 읽기만 한다. 최근 수동 프로덕션 제출을 찾는 데 actions: read 가 필요하다 (projectops#816).
+  # GITHUB_TOKEN only reads. Declaring it keeps this workflow from gaining more permissions than needed
+  # even if the repo default later changes to write (#595).
   contents: read
-  pull-requests: read  # release PR body (store notes)
+  # Find recent manual production submissions (store_deploy_config.py review-guard, #816)
   actions: read
+  # Read the labels of the merged release PR (per-release store review choice, #1644)
+  pull-requests: read
 
-# 같은 배포가 겹쳐 돌면 뒤 실행이 기다린다. 진행 중인 배포는 취소하지 않는다 (이슈 #167)
+# 같은 배포가 겹치면 뒤 실행이 대기. 진행 중인 배포는 취소하지 않음 (#167)
 concurrency:
   group: playstore-deploy
   cancel-in-progress: false
 
 # ============================================
-# 🔧 프로젝트별 설정 (아래 값들을 수정하세요)
+# 🔧 Per-project settings (edit the values below)
 # ============================================
 env:
-  # 프로젝트 이름
+  # Project name
   APP_ARTIFACT_NAME: "EarLocAlert"
-  # Flutter/Java 버전
+  # Flutter/Java versions
+  # Repo variables FLUTTER_VERSION/JAVA_VERSION take precedence over the values below (kept across template updates, #758)
   FLUTTER_VERSION: "3.38.9"
   JAVA_VERSION: "17"
   PROJECT_TYPE: "flutter"
-  # Flutter 루트 경로(레포 루트 기준). 단일레포면 ".", 모노레포면 "app" 등.
-  # 통합 시점에 integrator의 flutter-root resolver가 project_paths.flutter 값으로 1회 치환.
-  #
-  # **이 변수를 FLUTTER_ROOT 로 되돌리지 않는다.** subosito/flutter-action 이
-  # 같은 이름으로 Flutter SDK 설치 경로(/opt/hostedtoolcache/...)를 $GITHUB_ENV
-  # 에 내보내 값을 덮어쓴다. 그러면 산출물 경로가 SDK 안을 가리켜, 빌드는
-  # 성공하는데 업로드가 비고 다음 잡이 죽는다 (마법사 이슈 #50).
-  FLUTTER_PROJECT_DIR: "."
-  # 배포 모드 (store_only | store_prepare | store_submit) — 이슈 #201
-  # 우선순위: 수동 실행 입력 > 레포 변수 ANDROID_DEPLOY_MODE(있을 때만) > 아래 기본값.
-  # 기본값을 코드에 둔다 — 레포 변수는 git 이력이 남지 않고 포크하면 따라오지 않는다.
-  # **기본은 store_only 다.** store_submit 을 기본으로 두었더니 main 푸시마다 프로덕션 심사가
-  # 새로 들어가 진행 중이던 검토가 취소됐다 — 10/07~08 이틀간 10번 제출돼 9번 취소됐고 한 번도
-  # 검토를 끝내지 못했다. 심사는 검토 중인 것이 없을 때 수동 실행에서 store_submit 으로 넣는다.
-  # ⚠️ 프로덕션 최초 출시 1회는 Play Console 에서 수동으로 해야 승급이 동작한다.
-  # ⚠️ push(자동 배포)는 프로덕션 단계를 타지 않는다 (projectops#816). 위 값이 store_prepare·store_submit 이어도
-  #    push 에서는 store_only 로 낮춘다 — 아래 Resolve store deploy config 단계. 프로덕션은 수동 실행(deploy_mode)으로 올린다.
-  DEPLOY_MODE: ${{ github.event.inputs.deploy_mode || vars.ANDROID_DEPLOY_MODE || 'store_only' }}
-  # 트랙 승급 스위치 — DEPLOY_MODE 와 독립이다. 비공개 테스트(alpha)는 push 마다 자동으로 올린다.
-  # 수동 프로덕션 제출 뒤 48시간은 Guard 단계가 push 의 승급을 건너뛴다.
-  PROMOTE_TO_CLOSED_TESTING: ${{ github.event.inputs.promote_to_closed_testing || vars.ANDROID_PROMOTE_TO_CLOSED_TESTING || 'true' }}
-  PROMOTE_TO_OPEN_TESTING: ${{ github.event.inputs.promote_to_open_testing || vars.ANDROID_PROMOTE_TO_OPEN_TESTING || 'false' }}
+  # Flutter root path (relative to repo root). "." for a single repo, "app" etc. for a monorepo.
+  # At integration, the integrator's flutter-root resolver substitutes it once with project_paths.flutter.
+  # FLUTTER_ROOT is the official Flutter SDK path variable and would clash — hence APP_ROOT
+  APP_ROOT: "."
+  # ⚠️ push (automatic deploy) skips production stages (#816). Even if the value below is store_prepare/store_submit,
+  #    push drops it to store_only — Google Play merges new changes arriving during review into that review and reviews again,
+  #    so submitting on every deploy means review never ends (measured). Production goes up via a manual run (deploy_mode) in Actions.
+  #    To do it automatically on every push, set "android": {"auto_submit_on_push": true} in .github/config/store-deploy.json.
+  # Deploy mode — how far into Play production stages a main deploy goes
+  #   store_only    : up to the internal testing upload (default)
+  #   store_prepare : + uploads to production as a draft (a person presses 'Start rollout' in Play Console)
+  #   store_submit  : + submits for production review automatically
+  # Read in order: .github/config/store-deploy.json (code, kept in git) → repo variable ANDROID_DEPLOY_MODE (#767).
+  # The expression below is the value when the file is missing; with the file, the Resolve store deploy config step overrides it.
+  # Change repo variables in Settings → Secrets and variables → Actions → Variables.
+  # Why a repo variable and not code: in an emergency, automatic submission must be switchable off at once without a deploy (set store_only).
+  # Leave it empty (store_only) while you have no production access — production stages would fail every time.
+  # A value chosen in a manual run (workflow_dispatch) wins; default means no choice. Intermediate tracks are handled by the PROMOTE_* switches below.
+  DEPLOY_MODE: ${{ (github.event.inputs.deploy_mode != 'default' && github.event.inputs.deploy_mode) || vars.ANDROID_DEPLOY_MODE || 'store_only' }}
+  # Override for the store 'What's new' text — the 'Release notes' field in Play Console.
+  #   With a value → that text is used every time regardless of version.
+  #   ""(empty string) → no override; the matching version entry from CHANGELOG.json is used.
+  # Reviewers see this field as well as users. If you do not want to detail changes, use a fixed one-line text.
+  # Release notes are set once on upload to internal testing and carry over when promoted to closed testing/production.
+  # So this value applies to every track (internal, closed, open, production).
+  # Giving a value to the manual run input whats_new_override makes that text win for that run only.
+  # iOS (PROJECT-FLUTTER-IOS-TESTFLIGHT.yaml) has a setting with the same name. Change both together.
+  STORE_WHATS_NEW_OVERRIDE: ""
+  # Track promotion switches — independent of DEPLOY_MODE (#618).
+  # Since 2023-11-13, closed testing is the condition for personal accounts to get production access,
+  # so running only internal testing never meets that condition.
+  # Closed testing is on by default (#816) — testers get the latest build on every push. To turn it off, set the repo variable
+  # ANDROID_PROMOTE_TO_CLOSED_TESTING=false or store-deploy.json "promote_closed_testing": false.
+  # After a manual production submission, push promotions are skipped for review_cooldown_hours (default 48) — the review-guard step below.
+  # If the manual run input is default it falls through to the repo variable (push has an empty input, same path) (#1005).
+  # Manual runs also skip promotion during review — force it with the force_promote_during_review input.
+  # Once you have production access, closed promotion is unnecessary, so turning it off is recommended (every promotion is a review submission).
+  PROMOTE_TO_CLOSED_TESTING: ${{ (github.event.inputs.promote_to_closed_testing != 'default' && github.event.inputs.promote_to_closed_testing) || vars.ANDROID_PROMOTE_TO_CLOSED_TESTING || 'true' }}
+  PROMOTE_TO_OPEN_TESTING: ${{ (github.event.inputs.promote_to_open_testing != 'default' && github.event.inputs.promote_to_open_testing) || vars.ANDROID_PROMOTE_TO_OPEN_TESTING || 'false' }}
+  # Track names can be renamed in the console, so they are values (hard-coding them makes uploads silently fail).
   CLOSED_TESTING_TRACK: ${{ vars.ANDROID_CLOSED_TESTING_TRACK || 'alpha' }}
   OPEN_TESTING_TRACK: ${{ vars.ANDROID_OPEN_TESTING_TRACK || 'beta' }}
-
-  # ============================================
-  # 📝 Play '출시 노트' 문구 덮어쓰기
-  # ============================================
-  #   값이 있으면 → 버전과 상관없이 매번 이 문구를 모든 언어(ko-KR + release-notes/ 아래 언어 폴더)에 넣는다.
-  #   ""(빈 문자열)이면 → 덮어쓰지 않고 CHANGELOG.json · release-notes/<언어>/<버전>.txt 로 만든다.
-  # Play 는 트랙마다 노트를 따로 두지 않고 업로드 때 함께 올린다 — 내부·비공개·프로덕션 모두 이 문구다.
-  # iOS(PROJECT-FLUTTER-IOS-TESTFLIGHT.yaml)에도 같은 이름의 설정이 있다. 두 곳을 함께 바꾼다.
-  STORE_WHATS_NEW_OVERRIDE: ""
+  # Production rollout fraction (above 0, up to 1.0). 1.0 = full release as soon as review passes (irreversible), 0.1 = 10% staged rollout.
+  # Raising the fraction after a staged rollout is not automated — a person raises it in Play Console Production > Release management,
+  # and halts the rollout on the same screen if something goes wrong. Change it with the repo variable ANDROID_PRODUCTION_ROLLOUT.
+  PRODUCTION_ROLLOUT: ${{ vars.ANDROID_PRODUCTION_ROLLOUT || '1.0' }}
+  # Release mode — who releases after review passes in store_submit.
+  # Priority: manual run input > store-deploy.json android.release_after_approval (the resolve step) > repo variable > auto
+  #   auto   : production promoted as completed → released as soon as review passes (default, current behavior)
+  #   manual : production promoted as draft → a person presses 'Start rollout' in the console (the Play API has no "review only, hold" state)
+  # The repo variable STORE_RELEASE_MODE is shared with iOS (PROJECT-FLUTTER-IOS-TESTFLIGHT.yaml).
+  STORE_RELEASE_MODE: ${{ (github.event.inputs.store_release_mode != 'default' && github.event.inputs.store_release_mode) || vars.STORE_RELEASE_MODE || 'auto' }}
 
 jobs:
-  # 도착 알림 e2e 게이트 (#428): push 배포만. 실패하면 아래 prepare-build 가 건너뛰어져 스토어 업로드가 멈춘다.
-  # 수동 실행도 그 커밋을 다시 시험한다 (통과 여부를 모르는 커밋 차단, #448). 긴급 우회는 레포 변수 E2E_GATE_BYPASS_REASON.
-  arrival-e2e-gate:
-    name: 도착 알림 e2e 게이트
+  # Release gate (version.yml metadata.template.options.release_gate.workflow). Written by the projectops installer:
+  # change version.yml, not these jobs. A failed gate stops the release below. Emergency bypass: set the repository
+  # variable RELEASE_GATE_BYPASS_REASON; the reason goes to the run summary. Delete it once the release is out.
+  release-gate:
+    name: Release gate
+    if: ${{ vars.RELEASE_GATE_BYPASS_REASON == '' }}
     uses: ./.github/workflows/PROJECT-FLUTTER-ARRIVAL-E2E-GATE.yaml
     secrets: inherit
 
-  prepare-build:
-    name: 환경 설정 및 준비
+  release-gate-bypass:
+    name: Release gate bypassed
+    if: ${{ vars.RELEASE_GATE_BYPASS_REASON != '' }}
     runs-on: ubuntu-latest
-    needs: arrival-e2e-gate
+    steps:
+      - name: Record the bypass reason
+        env:
+          BYPASS_REASON: ${{ vars.RELEASE_GATE_BYPASS_REASON }}
+        run: |
+          echo "::warning title=Release gate bypassed::$BYPASS_REASON"
+          {
+            echo "### Release gate bypassed"
+            echo ""
+            echo "- Gate: \`./.github/workflows/PROJECT-FLUTTER-ARRIVAL-E2E-GATE.yaml\` did not run"
+            echo "- Reason: $BYPASS_REASON"
+            echo "- Set by the repository variable RELEASE_GATE_BYPASS_REASON. Delete it once the release is out."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  prepare-build:
+    needs: [release-gate, release-gate-bypass]
+    name: Prepare environment
+    runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ${{ env.FLUTTER_PROJECT_DIR }}
-    # CHANGELOG 워크플로우가 성공한 경우에만 실행
-    if: ${{ !cancelled() && (needs.arrival-e2e-gate.result == 'success' || needs.arrival-e2e-gate.result == 'skipped') && (github.event.workflow_run.conclusion == 'success' || github.event_name != 'workflow_run') }}
+        working-directory: ${{ env.APP_ROOT }}
+    # Run only when the CHANGELOG workflow succeeded
+    if: ${{ !cancelled() && (needs.release-gate.result == 'success' || needs.release-gate-bypass.result == 'success') && (github.event.workflow_run.conclusion == 'success' || github.event_name != 'workflow_run') }}
 
     outputs:
       version: ${{ steps.current_version.outputs.version }}
       version_code: ${{ steps.current_version.outputs.version_code }}
       project_type: ${{ steps.current_version.outputs.project_type }}
+      play_upload: ${{ steps.play_gate.outputs.proceed }}
       commit_sha: ${{ steps.commit.outputs.commit_sha }}
 
     steps:
+      # Preflight (#666)
+      # Right after a fresh install, missing deploy Secrets are normal. Left alone, the build runs to the end and then
+      # fails at signing or upload with an error whose cause is hard to see, so report what is missing before the build.
+      # With every Secret present this step passes unchanged and later behavior does not change.
+      - name: Preflight check of deploy secrets
+        working-directory: ${{ github.workspace }}   # before checkout APP_ROOT may not exist yet
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
+        run: |
+          fail=0
+          for name in GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=Deploy preflight::Secret ${name} is missing. It is the Google Play service account JSON (base64). Create it with the .github/util/flutter/playstore-wizard guide and add it under Settings > Secrets and variables > Actions."
+              fail=1
+            fi
+          done
+          # A typo in the release mode stops before the build — silently going auto would cause an unwanted automatic release (#1125)
+          case "$STORE_RELEASE_MODE" in
+            auto|manual) ;;
+            *)
+              echo "::error title=Deploy preflight::STORE_RELEASE_MODE='${STORE_RELEASE_MODE}' is not valid. Use auto or manual (repo variable STORE_RELEASE_MODE or the store_release_mode input)."
+              fail=1
+              ;;
+          esac
+          [ "$fail" = "0" ] || exit 1
+          echo "✅ Preflight check passed"
+
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
@@ -138,13 +260,44 @@ jobs:
       - name: Pull latest changes
         run: git pull origin main
 
-      # 게이트가 시험한 커밋과 같은 코드인지 확인하고 SHA 고정
-      - name: HEAD SHA 고정
+      # 게이트가 시험한 커밋과 같은 코드인지 확인하고 SHA 고정 (#448)
+      - name: Pin HEAD SHA
         id: commit
         working-directory: ${{ github.workspace }}
         run: |
           bash .github/scripts/verify_tested_commit.sh "$GITHUB_SHA"
           echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Preflight (#666) — check in advance that the Fastfile the deploy job copies exists in the repo
+      # Does nothing unless store-deploy.json sets android.wait_for_review. Waiting skips the build and the upload.
+      - name: Play review gate
+        id: play_gate
+        working-directory: ${{ github.workspace }}   # .github/scripts and .github/config are relative to the repo root
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
+          FORCE_UPLOAD_DURING_REVIEW: ${{ github.event.inputs.force_upload_during_review }}
+        run: python3 .github/scripts/play_review_gate.py check --app-root "$APP_ROOT"
+
+      - name: Preflight check of Fastfile.playstore
+        env:
+          INPUT_STORE_RELEASE_MODE: ${{ github.event.inputs.store_release_mode }}
+        run: |
+          if [ ! -f android/fastlane/Fastfile.playstore ]; then
+            echo "::error title=Deploy preflight::android/fastlane/Fastfile.playstore is missing. Run .github/util/flutter/playstore-wizard to create it, then commit it."
+            exit 1
+          fi
+          # The config file can pick the mode too (run input > file > repo variable): resolve it before the check below
+          if [ -f "$GITHUB_WORKSPACE/.github/scripts/store_deploy_config.py" ]; then
+            resolved="$(mktemp)"
+            (cd "$GITHUB_WORKSPACE" && GITHUB_ENV="$resolved" python3 .github/scripts/store_deploy_config.py resolve --platform android)
+            from_file="$(sed -n 's/^STORE_RELEASE_MODE=//p' "$resolved" | tail -1)"
+            STORE_RELEASE_MODE="${from_file:-$STORE_RELEASE_MODE}"
+          fi
+          # With manual, an old Fastfile that ignores the value releases as soon as review passes (irreversible) — stop instead of warning (#1125)
+          if [ "$STORE_RELEASE_MODE" = "manual" ] && ! grep -q "STORE_RELEASE_MODE" android/fastlane/Fastfile.playstore; then
+            echo "::error title=Deploy preflight::Release mode is manual, but android/fastlane/Fastfile.playstore never reads STORE_RELEASE_MODE, so production would still go live when approved. Regenerate it with .github/util/flutter/playstore-wizard, or set the release mode back to auto."
+            exit 1
+          fi
 
       - name: Create .env file
         env:
@@ -153,101 +306,110 @@ jobs:
           printf '%s\n' "$ENV_CONTENT" > .env
           echo ".env file created"
 
-      # 준비 잡은 버전과 릴리스 노트만 읽는다 — Flutter 설치·pub get·build_runner 는
-      # 결과를 어디서도 쓰지 않아 뺐다(빌드 잡이 자기 몫을 다시 만든다). 이슈 #167
-      # version_manager.py를 사용하여 현재 버전 정보 가져오기
-      - name: 현재 버전 정보 가져오기
-        id: current_version
-        working-directory: ${{ github.workspace }}   # version_manager.py가 레포 루트 version.yml을 읽어야 함
+      # 준비 잡은 버전과 릴리스 노트만 읽음: Flutter 설치·pub get 없음 (#167)
+
+      # Make the version script executable
+      - name: Make version scripts executable
+        working-directory: ${{ github.workspace }}   # repo-root assets (.github/scripts) are relative to the repo root, not APP_ROOT
         run: |
-          # VERSION 가져오기 (x.y.z 형식)
-          VERSION=$(python3 .github/scripts/version_manager.py get | tail -n 1)
+          chmod +x ./.github/scripts/version_manager.sh
+          chmod +x ./.github/scripts/changelog_manager.py
 
-          # VERSION_CODE 가져오기 (version.yml에서 관리되는 단순 증가 번호)
-          VERSION_CODE=$(python3 .github/scripts/version_manager.py get-code | tail -n 1)
+      # Get the current version info with version_manager.sh
+      - name: Read current version
+        id: current_version
+        working-directory: ${{ github.workspace }}   # version_manager.sh must read the repo-root version.yml
+        run: |
+          # Get VERSION (x.y.z format)
+          VERSION=$(./.github/scripts/version_manager.sh get | tail -n 1)
 
-          # 결과 출력
+          # Get VERSION_CODE (a simple increasing number managed in version.yml)
+          VERSION_CODE=$(./.github/scripts/version_manager.sh get-code)
+
+          # Print the result
           echo "✅ VERSION: $VERSION"
           echo "✅ VERSION_CODE: $VERSION_CODE"
-          echo "🔧 프로젝트 타입: ${{ env.PROJECT_TYPE }}"
+          echo "🔧 Project type: ${{ env.PROJECT_TYPE }}"
 
-          # GitHub outputs 설정
+          # Set GitHub outputs
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
           echo "project_type=${{ env.PROJECT_TYPE }}" >> $GITHUB_OUTPUT
 
-          # 환경변수로도 설정 (스크립트에서 사용)
+          # Also set as env vars (used by scripts)
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_ENV
           echo "TODAY=$(date '+%Y-%m-%d')" >> $GITHUB_ENV
           echo "TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')" >> $GITHUB_ENV
           echo "PROJECT_TYPE=${{ env.PROJECT_TYPE }}" >> $GITHUB_ENV
 
-      # 최종 배포 모드 확정 (설정 파일이 올릴 수 있음): 심사 실행은 빌드 전에 새 소식이 있어야 함
+      # Extract release notes from CHANGELOG.json - uses changelog_manager.py
+      # The final deploy mode (the config file can raise it): a review run needs release notes before the build
       - name: Resolve store deploy config
         working-directory: ${{ github.workspace }}
         env:
           INPUT_DEPLOY_MODE: ${{ github.event.inputs.deploy_mode }}
         run: python3 .github/scripts/store_deploy_config.py resolve --platform android
 
-      # CHANGELOG.json에서 릴리즈 노트 추출 - changelog_manager.py 사용
-      - name: 릴리즈 노트 생성
+      - name: Generate release notes
         id: release_notes
-        working-directory: ${{ github.workspace }}   # CHANGELOG.json·changelog_manager.py·final_release_notes.txt(upload 짝)는 레포 루트 기준
+        working-directory: ${{ github.workspace }}   # CHANGELOG.json, changelog_manager.py, final_release_notes.txt (upload pair) are relative to the repo root
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_WHATS_NEW_OVERRIDE: ${{ github.event.inputs.whats_new_override }}
         run: |
           VERSION="${{ steps.current_version.outputs.version }}"
 
-          # 새 소식 순서: 이번 버전 CHANGELOG 항목 > 배포 PR 릴리스 노트. 둘 다 없는 심사 실행은 여기서 실패
+          # Source order: CHANGELOG entry of this version > release PR notes. A review run with neither stops here
           python3 ./.github/scripts/changelog_manager.py release-pr-body --output "$RUNNER_TEMP/release_pr_body.md"
           if [ -f "CHANGELOG.json" ]; then
             python3 ./.github/scripts/changelog_manager.py generate-md
           fi
-          python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform play \
+          python3 ./.github/scripts/changelog_manager.py export --version "$VERSION" --output final_release_notes.txt --store --platform play \
             --summary-file "$RUNNER_TEMP/release_pr_body.md" --require-user-notes
 
-          # 비어 있으면 기본 문구 (store_only·고정 문구 실행)
           if [ -s final_release_notes.txt ]; then
+            echo "✅ Release notes extracted"
+            echo "----------------------------------------"
             cat final_release_notes.txt
+            echo "----------------------------------------"
             echo "RELEASE_NOTES_FOUND=true" >> $GITHUB_ENV
           else
-            echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
+            echo "⚠️ No release notes for this version. Using the default text."
             echo "RELEASE_NOTES_FOUND=false" >> $GITHUB_ENV
+            # This text goes into the ko-KR store release notes, so it follows the store language, not the repo language (#769)
+            echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
           fi
 
-      # 릴리즈 노트를 아티팩트로 업로드
+      # Upload release notes as an artifact
       - name: Upload release notes
         uses: actions/upload-artifact@v7
         with:
           name: release-notes
           path: final_release_notes.txt
           retention-days: 1
-          if-no-files-found: error
 
-      # 프로젝트 파일들을 아티팩트로 업로드
-      # .env는 보안상 아티팩트에 포함하지 않고, 각 job에서 secrets로 재생성
+      # Upload project files as an artifact
+      # .env is not in the artifact for security; each job recreates it from secrets
       - name: Upload project files
         uses: actions/upload-artifact@v7
         with:
           name: project-files
+          # Artifact actions ignore defaults and always use the repo root, so the APP_ROOT prefix is needed
           path: |
-            pubspec.yaml
-            lib/
-            assets/
+            ${{ env.APP_ROOT }}/pubspec.yaml
+            ${{ env.APP_ROOT }}/lib/
+            ${{ env.APP_ROOT }}/assets/
           retention-days: 1
-          if-no-files-found: error
 
   build-android:
-    name: Android AAB 빌드
+    name: Build Android AAB
     runs-on: ubuntu-latest
     needs: prepare-build
-    # 수동 실행은 게이트 job 이 건너뜀 > 조건이 없으면 뒤 job 까지 같이 건너뜀 (#428)
-    if: ${{ !cancelled() && needs.prepare-build.result == 'success' }}
+    if: ${{ !cancelled() && needs.prepare-build.result == 'success' && (needs.prepare-build.outputs.play_upload != 'false') }}
     defaults:
       run:
-        working-directory: ${{ env.FLUTTER_PROJECT_DIR }}
+        working-directory: ${{ env.APP_ROOT }}
 
     steps:
       - name: Checkout repository
@@ -256,71 +418,80 @@ jobs:
           ref: ${{ needs.prepare-build.outputs.commit_sha }}
           fetch-depth: 0
 
-      # 프로젝트 파일들 다운로드
+      # Download project files
       - name: Download project files
         uses: actions/download-artifact@v8
         with:
           name: project-files
           path: .
 
-      # .env 파일 생성 (보안을 위해 아티팩트가 아닌 시크릿에서 생성)
+      # Create the .env file (from secrets, not the artifact, for security)
       - name: Create .env file
         env:
           ENV_CONTENT: ${{ secrets.ENV_FILE || secrets.ENV }}
         run: |
           printf '%s\n' "$ENV_CONTENT" > .env
-          echo "✅ .env 파일 생성됨 (크기: $(wc -c < .env) bytes)"
+          echo "✅ .env file created (size: $(wc -c < .env) bytes)"
 
       # Non-secret values (.github/config/public.env) are the source; a different value in the secret fails here.
       - name: Merge public app settings
         run: |
           python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" merge ".env" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
 
-      # 빌드 프로파일 (release) — 개발자 도구 플래그가 섞이면 여기서 빌드 중단 (#359)
-      # Play 내부·비공개·정식이 같은 AAB 라 이 빌드에는 개발 기능이 들어가면 안 됨
-      - name: 빌드 프로파일 검증 (release)
+      # Build profile — runtime (.env) and compile time (dart-define) decided in one place (#603)
+      #
+      # A release build must never ship with dev keys on. This step cleans .env and
+      # confirms both layers are off — if either leaks, it stops the build.
+      #
+      # Repos without the config (.github/config/build-profile.json) are left untouched.
+      - name: Apply build profile (release)
+        id: build_profile
         run: |
-          python3 .github/scripts/apply_build_profile.py \
+          python3 "${{ github.workspace }}/.github/scripts/apply_build_profile.py" \
             release .env \
-            --config .github/config/build-profile.json
+            --config "${{ github.workspace }}/.github/config/build-profile.json"
 
       # A store build never starts with an address that does not open.
       - name: Check app addresses
         run: |
           python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" check-urls ".env" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
 
-      # Release Keystore 설정
+      # Set up the release keystore
       - name: Setup Release Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
           mkdir -p android/app/keystore
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > android/app/keystore/key.jks
-          echo "✅ Release Keystore 생성 완료"
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/keystore/key.jks
+          echo "✅ Release keystore created"
           ls -la android/app/keystore/
 
-      # key.properties 생성 (Release 서명 정보)
+      # Create key.properties (release signing info)
       - name: Create key.properties
+        env:
+          STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           cat > android/key.properties << EOF
           storeFile=app/keystore/key.jks
-          storePassword=${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          keyAlias=${{ secrets.RELEASE_KEY_ALIAS }}
-          keyPassword=${{ secrets.RELEASE_KEY_PASSWORD }}
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
           EOF
-          echo "✅ key.properties 생성 완료"
-          cat android/key.properties
+          # File holding signing passwords — never print its contents (#785)
+          echo "✅ key.properties created"
 
-      # Google-services.json 생성
+      # Written only when the Secret exists — otherwise the committed file stays, and if needed but missing the cause goes to ::error (#785)
       - name: Create Google-services.json
-        run: |
-          cat << 'EOF' > android/app/google-services.json
-          ${{ secrets.GOOGLE_SERVICES_JSON }}
-          EOF
-          echo "✅ Google-services.json 생성 완료"
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/firebase_config_files.py" restore --platform android --app-root .
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version: ${{ vars.FLUTTER_VERSION || env.FLUTTER_VERSION }}
           cache: true
 
       - name: Cache Flutter dependencies
@@ -330,12 +501,12 @@ jobs:
           key: ${{ runner.os }}-flutter-pub-${{ hashFiles('**/pubspec.lock') }}
           restore-keys: ${{ runner.os }}-flutter-pub-
 
-      # 여기서 하던 pub get·build_runner 는 아래 빌드 단계가 clean 뒤에 다시 하므로 뺐다. 이슈 #167
+      # pub get·build_runner 는 아래 빌드 단계가 clean 뒤에 실행 (#167)
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: "temurin"
-          java-version: ${{ env.JAVA_VERSION }}
+          java-version: ${{ vars.JAVA_VERSION || env.JAVA_VERSION }}
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v6
@@ -347,59 +518,57 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      # Android build.gradle.kts 수정 (release 서명 설정)
+      # Edit Android build.gradle.kts (release signing config)
       - name: Configure Android build for release
         run: |
-          # build.gradle.kts에 release 서명 설정이 없으면 추가
+          # Add the release signing config to build.gradle.kts if missing
           if ! grep -q "signingConfigs" android/app/build.gradle.kts; then
-            echo "⚠️ build.gradle.kts에 서명 설정 추가 필요"
-            # 서명 설정은 이미 되어있다고 가정 (수동으로 미리 설정해야 함)
+            echo "⚠️ build.gradle.kts needs a signing config"
+            # Assumes signing is already configured (must be set up by hand beforehand)
           fi
-          echo "✅ Android 빌드 설정 확인 완료"
+          echo "✅ Android build settings checked"
 
-      # pubspec.yaml은 x.y.z 형식 그대로 유지
-      # Flutter build 명령어의 --build-name, --build-number 플래그가 pubspec.yaml을 오버라이드함
+      # pubspec.yaml keeps the x.y.z format
+      # The --build-name and --build-number flags of flutter build override pubspec.yaml
 
-      # Flutter build appbundle (AAB 생성)
+      # Flutter build appbundle (creates the AAB)
       - name: Build Android App Bundle (AAB)
         run: |
           VERSION_NAME="${{ needs.prepare-build.outputs.version }}"
           VERSION_CODE="${{ needs.prepare-build.outputs.version_code }}"
 
           echo "=========================================="
-          echo "🚀 AAB 빌드 시작"
+          echo "🚀 Starting the AAB build"
           echo "=========================================="
-          echo "🎯 빌드 버전: $VERSION_NAME"
-          echo "🎯 빌드 코드: $VERSION_CODE"
+          echo "🎯 Build version: $VERSION_NAME"
+          echo "🎯 Build code: $VERSION_CODE"
 
-          # 입력 검증
+          # Validate input
           if [ -z "$VERSION_NAME" ] || [ -z "$VERSION_CODE" ]; then
-            echo "❌ VERSION_NAME 또는 VERSION_CODE가 비어있습니다!"
+            echo "❌ VERSION_NAME or VERSION_CODE is empty!"
             exit 1
           fi
           
-          # Flutter 환경 정보 출력
-          echo "🔍 Flutter 환경 정보:"
+          # Print Flutter environment info
+          echo "🔍 Flutter environment:"
           flutter --version
           flutter doctor -v | head -20
           
-          # 빌드 디렉토리 정리
-          echo "🧹 이전 빌드 결과물 정리..."
+          # Clean the build directory
+          echo "🧹 Cleaning previous build outputs..."
           rm -rf build/app/outputs/bundle/release/
           mkdir -p build/app/outputs/bundle/release/
           
-          # Flutter clean 및 pub get
-          echo "🔄 Flutter clean 및 의존성 재설치..."
+          # Flutter clean and pub get
+          echo "🔄 Running flutter clean and reinstalling dependencies..."
           flutter clean
           flutter pub get
-          if grep -q "build_runner" pubspec.yaml; then
-            dart run build_runner build --delete-conflicting-outputs
-          fi
+          dart run build_runner build --delete-conflicting-outputs
 
-          # local.properties에 버전 정보 추가 (Flutter 플래그가 무시되는 문제 해결)
-          echo "🔧 local.properties에 버전 정보 설정..."
+          # Add version info to local.properties (works around Flutter flags being ignored)
+          echo "🔧 Writing version info to local.properties..."
 
-          # 기존 local.properties가 있으면 버전 정보 제거
+          # Remove version info from an existing local.properties
           if [ -f "android/local.properties" ]; then
             grep -v "flutter.versionName\|flutter.versionCode" android/local.properties > android/local.properties.tmp || true
             mv android/local.properties.tmp android/local.properties
@@ -407,199 +576,201 @@ jobs:
             touch android/local.properties
           fi
 
-          # 버전 정보 추가
+          # Add version info
           echo "flutter.versionName=$VERSION_NAME" >> android/local.properties
           echo "flutter.versionCode=$VERSION_CODE" >> android/local.properties
 
-          echo "✅ local.properties 업데이트 완료"
-          echo "📋 버전 정보: VERSION_NAME=$VERSION_NAME, VERSION_CODE=$VERSION_CODE"
+          echo "✅ local.properties updated"
+          echo "📋 Version info: VERSION_NAME=$VERSION_NAME, VERSION_CODE=$VERSION_CODE"
 
-          # Gradle 성능 최적화 설정
+          # Gradle performance settings
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dorg.gradle.workers.max=4"
           export JAVA_OPTS="-Xmx4g"
-          echo "✅ Gradle 최적화 설정 완료"
+          echo "✅ Gradle optimization settings applied"
 
-          # Flutter build 명령어에 버전 정보 전달
-          # --build-name과 --build-number 플래그가 pubspec.yaml의 version을 오버라이드함
-          # pubspec.yaml은 x.y.z 형식 유지, VERSION_CODE는 version.yml에서 자동 관리
-          echo "🔨 Flutter build 실행..."
-          echo "📋 명령어: flutter build appbundle --release --build-name=$VERSION_NAME --build-number=$VERSION_CODE --verbose"
-          echo "⏱️ 빌드 시작 시간: $(date '+%Y-%m-%d %H:%M:%S')"
+          # Pass version info to flutter build
+          # The --build-name and --build-number flags override version in pubspec.yaml
+          # pubspec.yaml keeps x.y.z; VERSION_CODE is managed automatically in version.yml
+          echo "🔨 Running flutter build..."
+          echo "📋 Command: flutter build appbundle --release --build-name=$VERSION_NAME --build-number=$VERSION_CODE --verbose"
+          echo "⏱️ Build start time: $(date '+%Y-%m-%d %H:%M:%S')"
 
+          BUILD_FLAGS="${{ steps.build_profile.outputs.build_flags }}"
+          # shellcheck disable=SC2086  # flags must split on spaces
           flutter build appbundle \
             --release \
             --build-name="$VERSION_NAME" \
             --build-number="$VERSION_CODE" \
-            --verbose
+            --verbose $BUILD_FLAGS
           
           BUILD_EXIT_CODE=$?
           
           if [ $BUILD_EXIT_CODE -ne 0 ]; then
-            echo "❌ Flutter build 실패! Exit code: $BUILD_EXIT_CODE"
-            echo "🔍 빌드 디렉토리 상태:"
-            find build/ -name "*.aab" -o -name "*.apk" 2>/dev/null || echo "AAB/APK 파일을 찾을 수 없습니다"
+            echo "❌ flutter build failed! Exit code: $BUILD_EXIT_CODE"
+            echo "🔍 Build directory state:"
+            find build/ -name "*.aab" -o -name "*.apk" 2>/dev/null || echo "No AAB/APK file found"
             exit 1
           fi
           
-          echo "✅ Flutter build 성공!"
+          echo "✅ flutter build succeeded!"
           
-          # 빌드 결과 확인
-          echo "🔍 빌드 결과 확인:"
+          # Check the build output
+          echo "🔍 Checking build output:"
           ls -lah build/app/outputs/bundle/release/
           
-          # AAB 파일 존재 확인
+          # Check that the AAB file exists
           AAB_FILE="build/app/outputs/bundle/release/app-release.aab"
           if [ ! -f "$AAB_FILE" ]; then
-            echo "❌ AAB 파일이 생성되지 않았습니다!"
-            echo "🔍 전체 빌드 디렉토리 내용:"
-            find build/ -type f -name "*.aab" -o -name "*.apk" 2>/dev/null || echo "AAB/APK 파일을 찾을 수 없습니다"
-            echo "🔍 outputs 디렉토리 구조:"
-            find build/app/outputs/ -type f 2>/dev/null || echo "outputs 디렉토리가 없습니다"
+            echo "❌ The AAB file was not created!"
+            echo "🔍 Full build directory contents:"
+            find build/ -type f -name "*.aab" -o -name "*.apk" 2>/dev/null || echo "No AAB/APK file found"
+            echo "🔍 outputs directory tree:"
+            find build/app/outputs/ -type f 2>/dev/null || echo "No outputs directory"
             exit 1
           fi
           
-          echo "✅ AAB 파일 생성 확인"
-          echo "📱 AAB 파일 크기: $(du -h "$AAB_FILE" | cut -f1)"
-          echo "📋 AAB 파일 정보: $(ls -lah "$AAB_FILE")"
+          echo "✅ AAB file created"
+          echo "📱 AAB file size: $(du -h "$AAB_FILE" | cut -f1)"
+          echo "📋 AAB file info: $(ls -lah "$AAB_FILE")"
           
-          # bundletool 다운로드 및 설치
-          echo "📦 bundletool 다운로드 중..."
+          # Download and install bundletool
+          echo "📦 Downloading bundletool..."
           BUNDLETOOL_VERSION="1.15.6"
           BUNDLETOOL_URL="https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
           
-          echo "📋 다운로드 URL: $BUNDLETOOL_URL"
+          echo "📋 Download URL: $BUNDLETOOL_URL"
           wget -q "$BUNDLETOOL_URL" -O bundletool.jar
           
           if [ ! -f "bundletool.jar" ]; then
-            echo "❌ bundletool 다운로드 실패"
-            echo "🔄 대체 URL로 재시도..."
+            echo "❌ bundletool download failed"
+            echo "🔄 Retrying with the fallback URL..."
             wget -q "https://github.com/google/bundletool/releases/latest/download/bundletool-all-1.15.6.jar" -O bundletool.jar
             
             if [ ! -f "bundletool.jar" ]; then
-              echo "❌ bundletool 다운로드 완전 실패"
+              echo "❌ bundletool download failed on every URL"
               exit 1
             fi
           fi
           
-          echo "✅ bundletool 다운로드 완료"
-          echo "📋 bundletool 파일 크기: $(du -h bundletool.jar | cut -f1)"
+          echo "✅ bundletool downloaded"
+          echo "📋 bundletool file size: $(du -h bundletool.jar | cut -f1)"
           
-          # Java 환경 확인
-          echo "🔍 Java 환경 확인:"
+          # Check the Java environment
+          echo "🔍 Java environment:"
           java -version
           
-          # AAB 파일 내부의 실제 버전 정보 확인
-          # Flutter CLI 플래그로 전달한 VERSION_CODE가 제대로 적용되었는지 검증
+          # Check the actual version info inside the AAB
+          # Verify the VERSION_CODE passed via Flutter CLI flags was applied
           echo "=========================================="
-          echo "🔍 AAB 파일 내부 버전 정보 검증"
+          echo "🔍 Verifying the version inside the AAB file"
           echo "=========================================="
 
-          # AndroidManifest.xml에서 버전 정보 추출
-          echo "📋 AAB에서 실제 버전 정보 추출 중..."
-          echo "📋 실행할 명령어: java -jar bundletool.jar dump manifest --bundle='$AAB_FILE'"
+          # Extract version info from AndroidManifest.xml
+          echo "📋 Extracting the actual version from the AAB..."
+          echo "📋 Command to run: java -jar bundletool.jar dump manifest --bundle='$AAB_FILE'"
           
           MANIFEST_OUTPUT=$(java -jar bundletool.jar dump manifest --bundle="$AAB_FILE" 2>&1)
           MANIFEST_EXIT_CODE=$?
           
-          echo "📋 bundletool 실행 결과 (Exit code: $MANIFEST_EXIT_CODE):"
+          echo "📋 bundletool output (exit code: $MANIFEST_EXIT_CODE):"
           echo "$MANIFEST_OUTPUT"
           
           if [ $MANIFEST_EXIT_CODE -eq 0 ]; then
-            echo "✅ Manifest 추출 성공"
+            echo "✅ Manifest extracted"
             
-            # 실제 버전 코드와 버전 이름 추출
+            # Extract the actual version code and version name
             ACTUAL_VERSION_CODE=$(echo "$MANIFEST_OUTPUT" | grep -o 'android:versionCode="[0-9]*"' | grep -o '[0-9]*' | head -1)
             ACTUAL_VERSION_NAME=$(echo "$MANIFEST_OUTPUT" | grep -o 'android:versionName="[^"]*"' | sed 's/android:versionName="//;s/"//' | head -1)
             
-            echo "🎯 버전 정보 비교:"
-            echo "  예상 VERSION_CODE: '$VERSION_CODE'"
-            echo "  실제 VERSION_CODE: '$ACTUAL_VERSION_CODE'"
-            echo "  예상 VERSION_NAME: '$VERSION_NAME'"
-            echo "  실제 VERSION_NAME: '$ACTUAL_VERSION_NAME'"
+            echo "🎯 Version comparison:"
+            echo "  Expected VERSION_CODE: '$VERSION_CODE'"
+            echo "  Actual VERSION_CODE: '$ACTUAL_VERSION_CODE'"
+            echo "  Expected VERSION_NAME: '$VERSION_NAME'"
+            echo "  Actual VERSION_NAME: '$ACTUAL_VERSION_NAME'"
             
-            # VERSION_CODE 검증 - version.yml에서 관리되는 단순 증가 번호
+            # Verify VERSION_CODE - a simple increasing number managed in version.yml
             if [ -z "$ACTUAL_VERSION_CODE" ]; then
-              echo "❌ 치명적 오류: AAB에서 VERSION_CODE를 추출할 수 없습니다!"
-              echo "🔍 전체 Manifest 내용:"
+              echo "❌ Fatal: could not extract VERSION_CODE from the AAB!"
+              echo "🔍 Full manifest:"
               echo "$MANIFEST_OUTPUT"
               exit 1
             elif [ "$ACTUAL_VERSION_CODE" != "$VERSION_CODE" ]; then
-              echo "❌ 치명적 오류: AAB의 VERSION_CODE가 예상과 다릅니다!"
-              echo "   이는 Google Play에서 '이미 사용된 버전 코드' 오류를 발생시킵니다."
+              echo "❌ Fatal: the AAB VERSION_CODE does not match the expected value!"
+              echo "   Google Play rejects this with a 'version code already used' error."
               echo ""
-              echo "🔍 디버깅 정보:"
-              echo "   version.yml의 VERSION_CODE: $VERSION_CODE"
-              echo "   AAB 파일 내부의 VERSION_CODE: $ACTUAL_VERSION_CODE"
+              echo "🔍 Debug info:"
+              echo "   VERSION_CODE in version.yml: $VERSION_CODE"
+              echo "   VERSION_CODE inside the AAB: $ACTUAL_VERSION_CODE"
               echo ""
-              echo "   Flutter build 명령어에 전달된 플래그:"
+              echo "   Flags passed to flutter build:"
               echo "   --build-name='$VERSION_NAME'"
               echo "   --build-number='$VERSION_CODE'"
               echo ""
-              echo "   전체 Manifest 내용:"
+              echo "   Full manifest:"
               echo "$MANIFEST_OUTPUT" | grep -E "versionCode|versionName|package"
               exit 1
             else
-              echo "✅ VERSION_CODE 검증 성공: $ACTUAL_VERSION_CODE"
+              echo "✅ VERSION_CODE verified: $ACTUAL_VERSION_CODE"
             fi
             
-            # 버전 이름도 확인 (경고만)
+            # Check the version name too (warning only)
             if [ -z "$ACTUAL_VERSION_NAME" ]; then
-              echo "⚠️ 경고: AAB에서 VERSION_NAME을 추출할 수 없습니다"
+              echo "⚠️ Warning: could not extract VERSION_NAME from the AAB"
             elif [ "$ACTUAL_VERSION_NAME" != "$VERSION_NAME" ]; then
-              echo "⚠️ 경고: VERSION_NAME이 예상과 다릅니다 (치명적이지 않음)"
-              echo "   예상: '$VERSION_NAME', 실제: '$ACTUAL_VERSION_NAME'"
+              echo "⚠️ Warning: VERSION_NAME does not match the expected value (not fatal)"
+              echo "   Expected: '$VERSION_NAME', actual: '$ACTUAL_VERSION_NAME'"
             else
-              echo "✅ VERSION_NAME 검증 성공: $ACTUAL_VERSION_NAME"
+              echo "✅ VERSION_NAME verified: $ACTUAL_VERSION_NAME"
             fi
             
           else
-            echo "❌ bundletool로 Manifest 추출 실패"
-            echo "🔄 대체 방법으로 검증 시도..."
+            echo "❌ bundletool could not extract the manifest"
+            echo "🔄 Trying a fallback check..."
             
-            # unzip으로 직접 확인 시도
-            echo "📋 unzip을 사용한 직접 추출 시도..."
+            # Try checking directly with unzip
+            echo "📋 Trying direct extraction with unzip..."
             UNZIP_OUTPUT=$(unzip -p "$AAB_FILE" base/manifest/AndroidManifest.xml 2>/dev/null | strings | grep -E "versionCode|versionName")
             
             if [ -n "$UNZIP_OUTPUT" ]; then
-              echo "✅ unzip으로 버전 정보 추출 성공:"
+              echo "✅ Version extracted with unzip:"
               echo "$UNZIP_OUTPUT"
             else
-              echo "❌ unzip을 사용한 직접 추출도 실패"
-              echo "⚠️ AAB 검증을 건너뛰고 계속 진행합니다."
+              echo "❌ Direct extraction with unzip also failed"
+              echo "⚠️ Skipping AAB verification and continuing."
             fi
           fi
           
           echo "=========================================="
-          echo "✅ AAB 빌드 및 검증 완료"
-          echo "🎯 최종 AAB: $AAB_FILE"
-          echo "📱 파일 크기: $(du -h "$AAB_FILE" | cut -f1)"
+          echo "✅ AAB built and verified"
+          echo "🎯 Final AAB: $AAB_FILE"
+          echo "📱 File size: $(du -h "$AAB_FILE" | cut -f1)"
           echo "=========================================="
 
       # Same addresses inside the app, and every commit of the released issues is in this build.
       - name: Check the built app before submission
         run: |
-          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" verify-artifact "build/app/outputs/bundle/release/app-release.aab" ".env" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
+          APP=$(ls build/app/outputs/bundle/release/app-release.aab | head -n 1)
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" verify-artifact "$APP" ".env" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
           python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" check-issues --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
 
-      # AAB 파일을 아티팩트로 업로드
+      # Upload the AAB as an artifact
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v7
         with:
           name: android-aab
-          path: ${{ env.FLUTTER_PROJECT_DIR }}/build/app/outputs/bundle/release/app-release.aab
+          # Artifact actions ignore defaults and always use the repo root, so the APP_ROOT prefix is needed
+          path: ${{ env.APP_ROOT }}/build/app/outputs/bundle/release/app-release.aab
           retention-days: 1
-          if-no-files-found: error
 
   deploy-playstore:
-    name: Play Store 배포
-    # ubuntu-latest(26.04) 에는 Ruby 3.4.1 빌드가 없음 (#404)
+    if: ${{ !cancelled() && needs.prepare-build.result == 'success' && needs.build-android.result == 'success' }}
+    name: Deploy to Play Store internal testing
+    # ubuntu-latest(26.04) 의 Ruby 빌드 누락 회피 (#404)
     runs-on: ubuntu-24.04
     needs: [prepare-build, build-android]
-    # 수동 실행은 게이트 job 이 건너뜀 > 조건이 없으면 뒤 job 까지 같이 건너뜀 (#428)
-    if: ${{ !cancelled() && needs.prepare-build.result == 'success' && needs.build-android.result == 'success' }}
     defaults:
       run:
-        working-directory: ${{ env.FLUTTER_PROJECT_DIR }}
+        working-directory: ${{ env.APP_ROOT }}
 
     steps:
       - name: Checkout repository
@@ -608,127 +779,202 @@ jobs:
           ref: ${{ needs.prepare-build.outputs.commit_sha }}
           fetch-depth: 0
 
-      # Service Account JSON 설정
+      # Set up the Service Account JSON
       - name: Setup Google Play Service Account
+        env:
+          SERVICE_ACCOUNT_BASE64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
         run: |
           mkdir -p ~/.config/gcloud
-          echo "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}" | base64 --decode > ~/.config/gcloud/service-account.json
-          echo "✅ Service Account JSON 설정 완료"
+          echo "$SERVICE_ACCOUNT_BASE64" | base64 --decode > ~/.config/gcloud/service-account.json
+          echo "✅ Service account JSON set up"
 
-      # AAB 파일 다운로드
+      # Download the AAB
       - name: Download AAB artifact
         uses: actions/download-artifact@v8
         with:
           name: android-aab
-          path: ${{ env.FLUTTER_PROJECT_DIR }}/build/app/outputs/bundle/release/
+          # ⚠️ When the upload path is a single file, upload-artifact uses that file's directory as root
+          #    and flattens the path (artifact content = just app-release.aab).
+          #    So extracting at the repo root would not restore the original location;
+          #    name the same directory as the build job to put it back in place.
+          path: ${{ env.APP_ROOT }}/build/app/outputs/bundle/release/
 
-      # 업로드 전 실행 확인: 릴리스 빌드가 켜지자마자 죽으면 여기서 중단 (스토어에 올라가지 않음)
-      # 끄기: version.yml metadata.template.options.android_smoke_test: false
+      # Starts the release build on an emulator: a crash on launch stops here, before anything reaches the store.
+      # Off switch: version.yml metadata.template.options.android_smoke_test: false
       - name: Smoke test the release build
-        working-directory: ${{ github.workspace }}
-        run: python3 .github/scripts/android_smoke.py --aab "$FLUTTER_PROJECT_DIR/build/app/outputs/bundle/release/app-release.aab"
+        working-directory: ${{ github.workspace }}   # version.yml and .github/scripts are relative to the repo root
+        run: python3 .github/scripts/android_smoke.py --aab "$APP_ROOT/build/app/outputs/bundle/release/app-release.aab"
 
-      # 릴리즈 노트 다운로드
+      # Download release notes
       - name: Download release notes
         uses: actions/download-artifact@v8
         with:
           name: release-notes
           path: .
 
-      # Ruby 및 Fastlane 설치
+      # Install Ruby and Fastlane
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1
         with:
-          ruby-version: "3.4"  # 3.4.1 은 ubuntu-26.04 빌드가 없음 (projectops#1317)
+          ruby-version: "3.4"  # newest 3.4.x for the runner image; 3.4.1 has no ubuntu-26.04 build
 
       - name: Install Fastlane
-        working-directory: ${{ env.FLUTTER_PROJECT_DIR }}/android
+        working-directory: ${{ env.APP_ROOT }}/android
         run: |
-          # multi_json: google-apis transitive 의존성이 선언 누락한 upstream 버그 회피 (gemspec 미선언 → Gem::LoadError)
+          # multi_json: works around an upstream bug where a google-apis transitive dependency is undeclared (missing in gemspec → Gem::LoadError)
           printf 'source "https://rubygems.org"\ngem "fastlane"\ngem "multi_json"\n' > Gemfile
           bundle install
-          echo "✅ Fastlane 설치 완료 (Bundler)"
+          echo "✅ Fastlane installed (Bundler)"
           bundle exec fastlane --version
 
-      # 배포 설정을 코드(.github/config/store-deploy.json)에서 읽고 push 에서는 심사 단계를 낮춘다 (projectops#816).
+      # Read deploy settings from code (.github/config/store-deploy.json) (#767).
+      # Priority: manual run input > config file > repo variable ANDROID_DEPLOY_MODE > store_only.
+      # Without the file it does nothing, keeping existing behavior. A mistyped value fails here.
       - name: Resolve store deploy config
+        working-directory: ${{ github.workspace }}   # .github/scripts and .github/config are relative to the repo root, not APP_ROOT (#1288)
         env:
           INPUT_DEPLOY_MODE: ${{ github.event.inputs.deploy_mode }}
+          # Only a manual run choosing true/false wins over the file (default and push let the file win, #1005)
+          INPUT_PROMOTE_TO_CLOSED_TESTING: ${{ github.event.inputs.promote_to_closed_testing }}
+          INPUT_PROMOTE_TO_OPEN_TESTING: ${{ github.event.inputs.promote_to_open_testing }}
+          INPUT_STORE_RELEASE_MODE: ${{ github.event.inputs.store_release_mode }}
         run: python3 .github/scripts/store_deploy_config.py resolve --platform android
 
-      # 수동으로 올린 프로덕션 심사가 도는 동안 push 의 비공개·공개 승급이 그 심사를 다시 시작시키지 않게 한다.
-      # 확인에 실패하면 경고만 남기고 설정대로 진행한다 — 배포를 막지 않는다.
+      # Store review policy (#1644): only hold matters on Android (it lowers store_prepare/store_submit to store_only for this run).
+      # run input > store-review label on the merged release PR > version.yml store.review_policy > auto
+      - name: Resolve store review policy
+        working-directory: ${{ github.workspace }}
+        env:
+          INPUT_STORE_REVIEW: ${{ github.event.inputs.store_review }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/store_review.py resolve --platform android
+
+      # Keep closed/open promotions from restarting a manually submitted production review in progress (#816).
+      # Applies to manual runs too — only runs with force_promote_during_review on skip it (#1005).
+      # If the check fails, only warn and proceed as configured — never block the deploy.
       - name: Guard production review in progress
+        working-directory: ${{ github.workspace }}   # .github/scripts and .github/config are relative to the repo root, not APP_ROOT (#1288)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE_PROMOTE_DURING_REVIEW: ${{ github.event.inputs.force_promote_during_review }}
         run: python3 .github/scripts/store_deploy_config.py review-guard
 
-      # Fastfile 복사 (Play Store 배포용)
-      # android/fastlane/Fastfile.playstore를 사용하여 일관성 유지
+      # Record this run's release mode in the summary — so the run list alone shows what kind of release it was (#1125)
+      - name: Summarize store release mode
+        run: |
+          case "$DEPLOY_MODE" in
+            store_submit|appstore_submit)
+              if [ "$STORE_RELEASE_MODE" = "manual" ]; then
+                effect="Promotes production as a draft: start the rollout in Play Console (that also sends it for review)."
+              else
+                effect="Sends production for review; it goes live when approved (rollout ${PRODUCTION_ROLLOUT})."
+              fi ;;
+            *) effect="No effect on this run: deploy mode is ${DEPLOY_MODE}, and only store_submit uses the release mode." ;;
+          esac
+          {
+            echo "### Store release mode: \`${STORE_RELEASE_MODE}\`"
+            echo ""
+            echo "- Deploy mode: \`${DEPLOY_MODE}\`"
+            echo "- ${effect}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "🚦 Store release mode: ${STORE_RELEASE_MODE} / deploy mode: ${DEPLOY_MODE} — ${effect}"
+
+      # Copy the Fastfile (for Play Store deploy)
+      # Uses android/fastlane/Fastfile.playstore for consistency
       - name: Copy Fastfile for Play Store
         run: |
           mkdir -p android/fastlane
           cp android/fastlane/Fastfile.playstore android/fastlane/Fastfile
-          echo "✅ Fastfile 복사 완료 (Fastfile.playstore → Fastfile)"
-          echo "📋 Fastfile 내용:"
+          echo "✅ Fastfile copied (Fastfile.playstore → Fastfile)"
+
+          # store-deploy.json can set the release mode to manual after the preflight in prepare-build ran,
+          # so check again here: a Fastfile that never reads it would still release production when approved.
+          if [ "$STORE_RELEASE_MODE" = "manual" ] && ! grep -q "STORE_RELEASE_MODE" android/fastlane/Fastfile.playstore; then
+            echo "::error title=Fastfile does not read STORE_RELEASE_MODE::Release mode is manual, but android/fastlane/Fastfile.playstore never reads STORE_RELEASE_MODE, so production would still go live when approved. Regenerate it with .github/util/flutter/playstore-wizard, or set the release mode back to auto."
+            exit 1
+          fi
+
+          # If the Fastfile does not read a value the workflow passes, the setting is silently ignored (#766).
+          # This really happened with a hand-edited Fastfile, so when a non-default value is passed
+          # but the Fastfile lacks that name, warn about it. Not blocking.
+          for pair in "DEPLOY_MODE:store_only" "PROMOTE_TO_CLOSED_TESTING:true" "PROMOTE_TO_OPEN_TESTING:false" "PRODUCTION_ROLLOUT:1.0"; do
+            name="${pair%%:*}"; default="${pair#*:}"
+            eval "value=\"\${$name:-}\""
+            if [ -n "$value" ] && [ "$value" != "$default" ] && ! grep -q "$name" android/fastlane/Fastfile.playstore; then
+              echo "::warning title=Fastfile does not read $name::The workflow passes $name=$value, but android/fastlane/Fastfile.playstore never mentions this name, so the value is ignored. If you edited the Fastfile yourself, make it read the value."
+            fi
+          done
+          echo "📋 Fastfile contents:"
           cat android/fastlane/Fastfile
 
-      # Play Store에 업로드
-      - name: Upload to Play Store
+      # Asked again: a review can start while the build runs
+      - name: Play review gate before the upload
+        id: play_gate
+        working-directory: ${{ github.workspace }}   # .github/scripts and .github/config are relative to the repo root
         env:
-          DEPLOY_MODE: ${{ env.DEPLOY_MODE }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
+          FORCE_UPLOAD_DURING_REVIEW: ${{ github.event.inputs.force_upload_during_review }}
+        run: python3 .github/scripts/play_review_gate.py check --app-root "$APP_ROOT"
+
+      # Upload to the Play Store
+      - name: Upload to Play Store Internal Testing
+        if: steps.play_gate.outputs.proceed != 'false'
+        env:
           PROMOTE_TO_CLOSED_TESTING: ${{ env.PROMOTE_TO_CLOSED_TESTING }}
           PROMOTE_TO_OPEN_TESTING: ${{ env.PROMOTE_TO_OPEN_TESTING }}
           CLOSED_TESTING_TRACK: ${{ env.CLOSED_TESTING_TRACK }}
           OPEN_TESTING_TRACK: ${{ env.OPEN_TESTING_TRACK }}
+          STORE_WHATS_NEW_OVERRIDE: ${{ env.STORE_WHATS_NEW_OVERRIDE }}
+          # Manual run inputs come in via step env to prevent shell injection
+          INPUT_WHATS_NEW_OVERRIDE: ${{ github.event.inputs.whats_new_override }}
         run: |
           echo "=========================================="
-          echo "🚀 Play Store 배포 시작"
+          echo "🚀 Starting the Play Store deploy"
           echo "=========================================="
-          echo "🕐 배포 시작 시간: $(date '+%Y-%m-%d %H:%M:%S')"
+          echo "🕐 Deploy start time: $(date '+%Y-%m-%d %H:%M:%S')"
           echo "🔍 GitHub Run Number: ${{ github.run_number }}"
           echo "🔍 GitHub SHA: ${{ github.sha }}"
           
-          # 환경 변수 초기화 및 검증
+          # Initialize and validate env vars
           VERSION_CODE="${{ needs.prepare-build.outputs.version_code }}"
           VERSION_NAME="${{ needs.prepare-build.outputs.version }}"
           
-          echo "📋 배포 대상 버전 정보:"
+          echo "📋 Version to deploy:"
           echo "  VERSION_NAME: '$VERSION_NAME'"
           echo "  VERSION_CODE: '$VERSION_CODE'"
           
-          # 입력 검증
+          # Validate input
           if [ -z "$VERSION_NAME" ] || [ -z "$VERSION_CODE" ]; then
-            echo "❌ 치명적 오류: VERSION_NAME 또는 VERSION_CODE가 비어있습니다!"
+            echo "❌ Fatal: VERSION_NAME or VERSION_CODE is empty!"
             echo "VERSION_NAME: '$VERSION_NAME'"
             echo "VERSION_CODE: '$VERSION_CODE'"
-            echo "이는 prepare-build 작업에서 출력이 제대로 전달되지 않았음을 의미합니다."
+            echo "This means the prepare-build job outputs were not passed through."
             exit 1
           fi
           
-          # AAB 파일 절대 경로 찾기
+          # Find the absolute AAB path
           AAB_PATH=$(realpath build/app/outputs/bundle/release/app-release.aab)
-          echo "📦 AAB 파일 경로: $AAB_PATH"
+          echo "📦 AAB file path: $AAB_PATH"
 
           if [ ! -f "$AAB_PATH" ]; then
-            echo "❌ AAB 파일을 찾을 수 없습니다!"
-            echo "🔍 빌드 디렉토리 내용:"
-            ls -la build/app/outputs/bundle/release/ || echo "디렉토리가 존재하지 않습니다"
-            echo "🔍 전체 빌드 디렉토리 구조:"
-            find build/ -name "*.aab" -o -name "*.apk" 2>/dev/null || echo "AAB/APK 파일을 찾을 수 없습니다"
+            echo "❌ AAB file not found!"
+            echo "🔍 Build directory contents:"
+            ls -la build/app/outputs/bundle/release/ || echo "Directory does not exist"
+            echo "🔍 Full build directory tree:"
+            find build/ -name "*.aab" -o -name "*.apk" 2>/dev/null || echo "No AAB/APK file found"
             exit 1
           fi
           
-          echo "✅ AAB 파일 존재 확인"
-          echo "📋 AAB 파일 정보: $(ls -lah "$AAB_PATH")"
-          echo "📱 AAB 파일 크기: $(du -h "$AAB_PATH" | cut -f1)"
+          echo "✅ AAB file exists"
+          echo "📋 AAB file info: $(ls -lah "$AAB_PATH")"
+          echo "📱 AAB file size: $(du -h "$AAB_PATH" | cut -f1)"
           
-          # 배포 전 AAB 버전 검증
+          # Verify the AAB version before deploying
           echo "=========================================="
-          echo "🔍 AAB 버전 검증 중..."
+          echo "🔍 Verifying the AAB version..."
           echo "=========================================="
           
-          # bundletool 다운로드
+          # Download bundletool
           if [ ! -f "bundletool.jar" ]; then
             wget -q "https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar" -O bundletool.jar
           fi
@@ -740,106 +986,115 @@ jobs:
               FINAL_VERSION_CODE=$(echo "$MANIFEST_OUTPUT" | grep -o 'android:versionCode="[0-9]*"' | grep -o '[0-9]*' | head -1)
               FINAL_VERSION_NAME=$(echo "$MANIFEST_OUTPUT" | grep -o 'android:versionName="[^"]*"' | sed 's/android:versionName="//;s/"//' | head -1)
               
-              echo "📋 AAB 버전: $FINAL_VERSION_NAME (코드: $FINAL_VERSION_CODE)"
+              echo "📋 AAB version: $FINAL_VERSION_NAME (code: $FINAL_VERSION_CODE)"
               
-              # VERSION_CODE 검증
+              # Verify VERSION_CODE
               if [ "$FINAL_VERSION_CODE" != "$VERSION_CODE" ]; then
-                echo "❌ 오류: AAB 버전 코드가 예상과 다릅니다! (예상: $VERSION_CODE, 실제: $FINAL_VERSION_CODE)"
+                echo "❌ Error: the AAB version code does not match! (expected: $VERSION_CODE, actual: $FINAL_VERSION_CODE)"
                 exit 1
               fi
               
-              echo "✅ 버전 검증 성공"
+              echo "✅ Version verified"
             else
-              echo "⚠️ 버전 검증 실패, 배포 계속 진행"
+              echo "⚠️ Version check failed, continuing the deploy"
             fi
           fi
 
-          # Release notes 준비
+          # Prepare release notes
           CHANGELOG_DIR="android/fastlane/metadata/android/ko-KR/changelogs"
           mkdir -p "$CHANGELOG_DIR"
 
-          # 덮어쓰기 문구 사용 여부 (공백만 있는 값은 없는 것으로 본다)
+          # >>> whats-new — decides where the release notes come from. A test (test_store_whats_new.py) runs only this block.
+          # Priority: manual run input → env STORE_WHATS_NEW_OVERRIDE → CHANGELOG. A whitespace-only value counts as missing.
+          WHATS_NEW_OVERRIDE="$INPUT_WHATS_NEW_OVERRIDE"
+          if [ -z "$(printf '%s' "$WHATS_NEW_OVERRIDE" | tr -d '[:space:]')" ]; then
+            WHATS_NEW_OVERRIDE="$STORE_WHATS_NEW_OVERRIDE"
+          fi
+          if [ -n "$(printf '%s' "$WHATS_NEW_OVERRIDE" | tr -d '[:space:]')" ]; then
+            printf '%s\n' "$WHATS_NEW_OVERRIDE" > "$GITHUB_WORKSPACE/final_release_notes.txt"
+            echo "📝 Release notes source: STORE_WHATS_NEW_OVERRIDE override"
+          else
+            echo "📝 Release notes source: CHANGELOG"
+          fi
+          # <<< whats-new
+
+          # 고정 문구 여부 (공백만 있는 값은 없는 것으로 봄)
           IS_WHATS_NEW_OVERRIDDEN=false
-          if [ -n "$(printf '%s' "$STORE_WHATS_NEW_OVERRIDE" | tr -d '[:space:]')" ]; then
+          if [ -n "$(printf '%s' "$WHATS_NEW_OVERRIDE" | tr -d '[:space:]')" ]; then
             IS_WHATS_NEW_OVERRIDDEN=true
           fi
 
+          if [ -f "$GITHUB_WORKSPACE/final_release_notes.txt" ]; then
+            # Google Play 한도(500자)에 맞춰 절단 (마진 두어 480자). 경로는 레포 루트 기준 절대경로
+            bash "$GITHUB_WORKSPACE/.github/scripts/truncate_release_notes.sh" "$GITHUB_WORKSPACE/final_release_notes.txt" 480 char
+            cp "$GITHUB_WORKSPACE/final_release_notes.txt" "$CHANGELOG_DIR/${VERSION_CODE}.txt"
+            echo "✅ Changelog ready (version code: $VERSION_CODE)"
+          else
+            echo "버그를 수정하고 안정성을 개선했습니다." > "$CHANGELOG_DIR/${VERSION_CODE}.txt"
+            echo "⚠️ Created the default changelog (version code: $VERSION_CODE)"
+          fi
+
+          # 고정 문구: release-notes/ 아래 언어 폴더 전부 같은 문구
           if [ "$IS_WHATS_NEW_OVERRIDDEN" = "true" ]; then
-            # 고정 문구: ko-KR + release-notes/ 아래 언어 폴더 전부 같은 문구 (언어별·CHANGELOG 노트 무시)
-            printf '%s\n' "$STORE_WHATS_NEW_OVERRIDE" > "$CHANGELOG_DIR/${VERSION_CODE}.txt"
             for LANG_PATH in "$GITHUB_WORKSPACE"/release-notes/*/; do
               [ -d "$LANG_PATH" ] || continue
               LANG_DIR="$(basename "$LANG_PATH")"
+              [ "$LANG_DIR" = "ko-KR" ] && continue
               mkdir -p "android/fastlane/metadata/android/$LANG_DIR/changelogs"
-              printf '%s\n' "$STORE_WHATS_NEW_OVERRIDE" > "android/fastlane/metadata/android/$LANG_DIR/changelogs/${VERSION_CODE}.txt"
+              cp "$CHANGELOG_DIR/${VERSION_CODE}.txt" "android/fastlane/metadata/android/$LANG_DIR/changelogs/${VERSION_CODE}.txt"
             done
-            echo "✅ Changelog 준비 완료 — STORE_WHATS_NEW_OVERRIDE 덮어쓰기 (버전 코드: $VERSION_CODE)"
-          elif [ -f "$GITHUB_WORKSPACE/final_release_notes.txt" ]; then
-            # Google Play release notes 한도(500 글자)에 맞춰 절단 (마진 두어 480자)
-            # final_release_notes.txt·truncate 스크립트는 레포 루트 기준 — working-directory가 FLUTTER_PROJECT_DIR이므로 절대경로 사용
-            bash "$GITHUB_WORKSPACE/.github/scripts/truncate_release_notes.sh" "$GITHUB_WORKSPACE/final_release_notes.txt" 480 char
-            cp "$GITHUB_WORKSPACE/final_release_notes.txt" "$CHANGELOG_DIR/${VERSION_CODE}.txt"
-            echo "✅ Changelog 준비 완료 (버전 코드: $VERSION_CODE)"
-          else
-            echo "버그를 수정하고 안정성을 개선했습니다." > "$CHANGELOG_DIR/${VERSION_CODE}.txt"
-            echo "⚠️ 기본 Changelog 생성 (버전 코드: $VERSION_CODE)"
-          fi
-
-          # 다른 언어 릴리스 노트 (이슈 #167) — 로직은 스크립트에 있다(템플릿 갱신에 덮이지 않게)
-          # 고정 문구일 때는 건너뛴다 — 언어별 파일이 덮어쓰지 않게
-          if [ "$IS_WHATS_NEW_OVERRIDDEN" != "true" ] && [ -x "$GITHUB_WORKSPACE/.github/scripts/prepare_play_changelogs.sh" ]; then
+          # 직접 쓴 언어별 노트 적용 (#167). 로직은 스크립트에 둠 (템플릿 갱신에 안 덮이게)
+          elif [ -x "$GITHUB_WORKSPACE/.github/scripts/prepare_play_changelogs.sh" ]; then
             bash "$GITHUB_WORKSPACE/.github/scripts/prepare_play_changelogs.sh" "$GITHUB_WORKSPACE" "$VERSION_NAME" "$VERSION_CODE"
           fi
 
-          # 언어별 릴리스 노트 (projectops#829) — version.yml 에 store_locales 가 있을 때만 동작한다.
-          # 위 이슈 #167 스크립트 뒤에 두어, store_locales 를 켠 레포는 이 결과가 이기게 한다.
-          # 번역이 없는 언어는 기본 언어 문구로 채운다 (빈 채로 두지 않는다).
+          # 언어별 릴리스 노트 (version.yml store_locales). 위 스크립트 뒤에 두어 이 결과가 우선
+          # 번역이 없는 언어는 기본 문구로 채움
           python3 "$GITHUB_WORKSPACE/.github/scripts/store_notes.py" write --platform play \
             --workspace "$GITHUB_WORKSPACE" --app-root "$PWD" --version "$VERSION_NAME" --version-code "$VERSION_CODE" \
-            --default-file "$CHANGELOG_DIR/${VERSION_CODE}.txt" --override "$STORE_WHATS_NEW_OVERRIDE" || echo "⚠️ 언어별 릴리스 노트 준비 실패 — 기본 changelog 로 진행"
+            --default-file "$CHANGELOG_DIR/${VERSION_CODE}.txt" --override "$WHATS_NEW_OVERRIDE" || echo "⚠️ Could not prepare per-language release notes, continuing with the default changelog"
           
-          # Service Account JSON 파일 확인
+          # Check the Service Account JSON file
           GOOGLE_PLAY_JSON_KEY="$HOME/.config/gcloud/service-account.json"
           if [ ! -f "$GOOGLE_PLAY_JSON_KEY" ]; then
-            echo "❌ Service Account JSON 파일을 찾을 수 없습니다"
+            echo "❌ Service account JSON file not found"
             exit 1
           fi
           
-          # 환경변수 설정
+          # Set env vars
           export AAB_PATH="$AAB_PATH"
           export GOOGLE_PLAY_JSON_KEY="$GOOGLE_PLAY_JSON_KEY"
           export VERSION_NAME="$VERSION_NAME"
           export VERSION_CODE="$VERSION_CODE"
           
-          # 배포 실행
+          # Deploy
           echo "=========================================="
-          echo "🚀 Play Store 배포 실행"
-          echo "🎯 버전: $VERSION_NAME (코드: $VERSION_CODE)"
+          echo "🚀 Running the Play Store deploy"
+          echo "🎯 Version: $VERSION_NAME (code: $VERSION_CODE)"
           echo "=========================================="
           
-          # 스토어 등록정보(제목·짧은 설명·설명) 원본 > fastlane 메타 폴더 (#369). 글자 수 초과면 배포 중단
+          # 스토어 등록정보(제목·설명) 원본 > fastlane 메타 폴더 (#369). 글자 수 초과면 배포 중단
           python3 -I "$GITHUB_WORKSPACE/tool/store_listing/stage_store_listing.py" android \
             "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/android/fastlane/metadata/android"
 
           cd android
           bundle exec fastlane deploy_internal
 
-      # 성공 알림
+      # Success notice
       - name: Notify Play Store Upload Success
-        if: success()
+        if: success() && steps.play_gate.outputs.proceed != 'false'
         run: |
-          echo "✅ Play Store 배포 성공! (모드: ${{ env.DEPLOY_MODE }})"
-          echo "버전: ${{ needs.prepare-build.outputs.version }} (${{ needs.prepare-build.outputs.version_code }})"
-          echo "커밋: ${{ github.sha }}"
+          echo "✅ Deployed to Play Store internal testing!"
+          echo "Version: ${{ needs.prepare-build.outputs.version }} (${{ needs.prepare-build.outputs.version_code }})"
+          echo "Commit: ${{ github.sha }}"
           echo ""
-          echo "📱 store_submit 이면 프로덕션 심사가 자동 등록됩니다 (이슈 #201)"
-          echo "   Google 심사를 통과하면 전체 사용자에게 출시됩니다."
-          echo "   store_prepare 면 Console 에서 '출시 시작' 을 눌러야 합니다."
-          echo ""
-          echo "   확인: Play Console → 테스트 및 출시 → 프로덕션"
+          echo "📱 How testers get it:"
+          echo "1. Play Console → Test and release → Internal testing"
+          echo "2. Share the test link with testers"
+          # The Play Console URL differs per project, so it needs separate setup
 
       - name: Notify on Failure
         if: failure()
         run: |
-          echo "❌ Play Store 배포 실패!"
-          echo "로그를 확인해주세요."
+          echo "❌ Play Store deploy failed!"
+          echo "Check the logs."
