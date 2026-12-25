@@ -60,14 +60,6 @@ class AlertWatchService : Service() {
         const val ACTION_DISMISS_ALERT = "kr.suhsaechan.ear_loc_alert.DISMISS_ALERT"
 
         /**
-         * 알림의 "끄기" 버튼용 요청 코드 (이슈 #130).
-         *
-         * 앱 실행용(0)과 달라야 한다 — 같으면 PendingIntent 가 서로 덮어써
-         * 버튼을 눌러도 앱만 열린다.
-         */
-        private const val REQ_STOP_ALERT = 1
-
-        /**
          * 지금 알림이 울리고 있는가 (이슈 #130).
          *
          * **앱 프로세스가 죽었다 살아나도 이 서비스는 살아 있다.** 그때
@@ -116,34 +108,9 @@ class AlertWatchService : Service() {
         const val WATCH_CHANNEL_ID = "ear_loc_alert_watch"
         private const val WATCH_NOTIFICATION_ID = 3001
 
-        // 판정 연속 실패 안내 알림 (#429): 감시 채널(무음)에 올림
-        private const val DECISION_FAILURE_NOTIFICATION_ID = 3002
-        private const val REQUEST_CODE_RESTART_WATCH = 2
-
         // 알림을 눌러 앱을 열 때 "다시 켜기"를 바로 실행하라는 표시 (MainActivity 가 읽음)
         const val EXTRA_LAUNCH_ACTION = "launch_action"
         const val LAUNCH_ACTION_RESTART_WATCH = "restart_watch"
-
-        /**
-         * 도착·출발 알림 채널 (이슈 #102)
-         *
-         * **왜 새 채널인가** — Dart `BackgroundAlertNotifier` 의
-         * `ear_loc_alert_geofence` 는 채널 진동이 켜져 있다. 앱 프로세스가
-         * 없는 iOS·구 경로에서는 그것 말고 진동 수단이 없기 때문이다.
-         * 여기서는 서비스가 직접 반복 진동을 걸므로 채널 진동이 겹치면
-         * 패턴이 어긋난다. 채널 설정은 최초 생성 시 고정되어 나중에 못
-         * 바꾸므로, 공유하지 않고 나눈다.
-         */
-        private const val ARRIVAL_CHANNEL_ID = "ear_loc_alert_arrival"
-
-        /**
-         * **Dart `BackgroundAlertNotifier.notificationId` 와 같은 값이다.**
-         *
-         * 앱이 승격하거나 정리할 때 이 id 로 취소한다 (`app.dart`
-         * `_cancelBackgroundNotification`). 한쪽만 바꾸면 지워지지 않는
-         * 알림이 남는다.
-         */
-        private const val ARRIVAL_NOTIFICATION_ID = 2001
 
         /**
          * 진동을 무한정 돌리지 않는 안전판.
@@ -163,31 +130,28 @@ class AlertWatchService : Service() {
          * 그동안 위치 스트림을 돌리면 배터리를 크게 먹는다. 상한에 닿으면
          * 정밀 감시를 끄고 실제 반경 지오펜스 폴백에 맡긴다.
          */
-        private const val PRECISE_TIMEOUT_MS = 30 * 60 * 1000L
+        internal const val PRECISE_TIMEOUT_MS = 30 * 60 * 1000L
 
         /**
          * 알림 시간대가 열리기 이만큼 전부터 중간 단계 감시를 켠다 (이슈 #260).
          * 시간대 밖에서는 켜지 않는 것이 배터리 보호의 핵심이다.
          */
-        private const val MID_SCHEDULE_MARGIN_MIN = PreciseWatchPolicy.SCHEDULE_MARGIN_MINUTES
+        internal const val MID_SCHEDULE_MARGIN_MIN = PreciseWatchPolicy.SCHEDULE_MARGIN_MINUTES
 
         /** 시간대·바깥 원·근접 원 조건을 다시 확인하는 주기. 위치를 받지 않는 메모리 판단이다 */
-        private const val TIER_GUARD_INTERVAL_MS = 5 * 60 * 1000L
+        internal const val TIER_GUARD_INTERVAL_MS = 5 * 60 * 1000L
 
         /** 주기 점검 사유 토큰 — 이 사유로는 "보류" 로그를 남기지 않음 (근접 원 안 하루 288줄 방지) */
-        private const val GUARD_TICK_REASON = "guard_tick"
+        internal const val GUARD_TICK_REASON = "guard_tick"
 
         /** 화면 켜짐마다 위치를 조회하지 않게 막는 최소 간격 */
-        private const val SCREEN_CHECK_THROTTLE_MS = 30_000L
+        internal const val SCREEN_CHECK_THROTTLE_MS = 30_000L
 
         /**
          * 중간 단계 측정이 근접 원 이 거리(m) 안쪽까지 오면 정밀 감시로 올린다.
          * 측정 간격(약 60초, 시속 60km 에서 1km)과 정확도 오차를 흡수하는 여유다.
          */
-        private const val PRECISE_START_MARGIN_M = 1_000f
-
-        /** 대기 0.4초 · 진동 0.8초 반복 — 주머니 속에서도 놓치기 어렵게 */
-        private val VIBRATION_PATTERN = longArrayOf(400, 800)
+        internal const val PRECISE_START_MARGIN_M = 1_000f
 
         /**
          * 마지막으로 등록한 place id.
@@ -196,13 +160,13 @@ class AlertWatchService : Service() {
          * 서비스 인스턴스에 바인딩하지 않고 값만 읽는 용도다.
          */
         @Volatile
-        private var lastRegisteredIds: List<String> = emptyList()
+        internal var lastRegisteredIds: List<String> = emptyList()
 
         fun registeredPlaceIds(): List<String> = lastRegisteredIds
     }
 
-    private val handler = Handler(Looper.getMainLooper())
-    private var alerting = false
+    internal val handler = Handler(Looper.getMainLooper())
+    internal var alerting = false
 
     /**
      * 지금 울리고 있는 알림의 내용 (이슈 #102).
@@ -213,50 +177,43 @@ class AlertWatchService : Service() {
     private var lastDecision: AlertDecision? = null
 
     /** 판정을 수행하는 Dart 엔진 (이슈 #93) */
-    private val engine by lazy { WatchEngine(this) }
+    internal val engine by lazy { WatchEngine(this) }
 
-    private val registrar by lazy { GeofenceRegistrar(this) }
-    private val tracker by lazy { PreciseLocationTracker(this) }
+    internal val registrar by lazy { GeofenceRegistrar(this) }
+    internal val tracker by lazy { PreciseLocationTracker(this) }
 
     /** 근접 원 안에 있다고 알고 있는 장소들. 실제 GPS 는 [reconcilePrecise] 가 시간대·처리 완료로 거름 */
-    private val proximityPlaces = mutableSetOf<String>()
+    internal val proximityPlaces = mutableSetOf<String>()
 
     /** 알림이 울려 다시 알릴 일이 없는 장소 — 정밀 감시 대상에서 제외 (#318) */
-    private val settledPlaces = SettledPlaces()
+    internal val settledPlaces = SettledPlaces()
 
-    private val preciseSession = PreciseWatchSession()
+    internal val preciseSession = PreciseWatchSession()
 
     // ---- 중간 단계 감시 (이슈 #260)
 
     /** 네이티브가 아는 장소 목록. 등록 맵과 같은 시점에 갱신된다 */
-    private var places: List<WatchPlace> = emptyList()
+    internal var places: List<WatchPlace> = emptyList()
 
     /** 바깥 원 안에 있다고 알고 있는 장소들. 비면 중간 단계를 끈다 */
-    private val outerPlaces = mutableSetOf<String>()
+    internal val outerPlaces = mutableSetOf<String>()
 
-    private val midTracker by lazy { CoarseLocationTracker(this) }
-    private val locationProvider by lazy { CurrentLocationProvider(this) }
-    private var midStartedElapsedMs = 0L
-    private var midFixCount = 0
-    private var lastScreenCheckElapsedMs = 0L
-    private var screenReceiverRegistered = false
+    internal val midTracker by lazy { CoarseLocationTracker(this) }
+    internal val locationProvider by lazy { CurrentLocationProvider(this) }
+    internal var midStartedElapsedMs = 0L
+    internal var midFixCount = 0
+    internal var lastScreenCheckElapsedMs = 0L
+    internal var screenReceiverRegistered = false
 
-    private val vibrator: Vibrator by lazy {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val manager =
-                getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            manager.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        }
-    }
+    private val watchNotifications by lazy { WatchNotifications(this) }
+    private val arrivalNotification by lazy { ArrivalNotification(this) }
+    private val vibration by lazy { AlertVibrator(this) }
 
     private val timeoutTask = Runnable { endAlert(timedOut = true) }
-    private val preciseTimeoutTask = Runnable { stopPreciseTracking("timeout") }
+    internal val preciseTimeoutTask = Runnable { stopPreciseTracking("timeout") }
 
     /** 시간대 열림·닫힘 확인 (정밀·중간 단계 공통) — 위치를 받지 않는 메모리 판단 */
-    private val tierGuardTask = Runnable { reconcileTiers(GUARD_TICK_REASON) }
+    internal val tierGuardTask = Runnable { reconcileTiers(GUARD_TICK_REASON) }
 
     /**
      * 화면 켜짐 수신 (이슈 #260).
@@ -264,7 +221,7 @@ class AlertWatchService : Service() {
      * OS 가 지오펜스 평가를 미루다가 사용자가 화면을 켜는 순간에야 이벤트를
      * 내보내는 경우가 있다. 그 전에 앱이 먼저 현재 위치를 확인한다.
      */
-    private val screenReceiver = object : BroadcastReceiver() {
+    internal val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_SCREEN_ON) onScreenOn()
         }
@@ -314,7 +271,7 @@ class AlertWatchService : Service() {
         // 재부팅 시 지오펜스를 잃고, 예전에는 앱이 켜져야만 다시 등록됐다.
         engine.onSyncRequested = { fences -> applyGeofences(fences) }
         engine.onDecisionFailureNotification = { title, body ->
-            postDecisionFailureNotification(title, body)
+            watchNotifications.postDecisionFailure(title, body)
         }
 
         // 엔진을 먼저 띄운다 — 이벤트가 오기 전에 준비되어야 한다.
@@ -374,7 +331,7 @@ class AlertWatchService : Service() {
             ACTION_DISMISS_ALERT -> {
                 DiagnosticLog.write(this, "alert", "alert dismissed by the user from the notification")
                 endAlert()
-                cancelArrivalNotification()
+                arrivalNotification.cancel()
             }
         }
 
@@ -415,7 +372,7 @@ class AlertWatchService : Service() {
             screenReceiverRegistered = false
         }
         engine.stop()
-        if (alerting) stopVibration()
+        if (alerting) vibration.stop()
         alerting = false
         alertingNow = false
         super.onDestroy()
@@ -424,17 +381,17 @@ class AlertWatchService : Service() {
     // ---------------------------------------------------------------- 감시 알림
 
     /** 상시 알림을 띄우고 포그라운드로 승격한다. 실패하면 false. */
-    private fun startWatchForeground(): Boolean {
+    internal fun startWatchForeground(): Boolean {
         return try {
-            createWatchChannel()
+            watchNotifications.createChannel()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(
                     WATCH_NOTIFICATION_ID,
-                    buildWatchNotification(),
+                    watchNotifications.build(),
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
                 )
             } else {
-                startForeground(WATCH_NOTIFICATION_ID, buildWatchNotification())
+                startForeground(WATCH_NOTIFICATION_ID, watchNotifications.build())
             }
             true
         } catch (error: Exception) {
@@ -446,583 +403,18 @@ class AlertWatchService : Service() {
     }
 
     /** 권한이 낮아졌으면 알림. 알림을 낼 채널을 먼저 만든다 (#473) */
-    private fun checkBackgroundLocation(reason: String): Boolean {
-        createWatchChannel()
+    internal fun checkBackgroundLocation(reason: String): Boolean {
+        watchNotifications.createChannel()
         return BackgroundLocationGuard.check(this, WATCH_CHANNEL_ID, reason)
-    }
-
-    private fun createWatchChannel() {
-        val manager = getSystemService(NotificationManager::class.java) ?: return
-        val text = AppLocale.localized(this)
-        // **이미 있어도 다시 만든다.** OS 는 채널 이름과 설명을 만든 시점의 언어로
-        // 굳히지만, 같은 아이디로 다시 만들면 이름과 설명만 갱신되고 진동과 소리
-        // 같은 사용자 설정은 그대로 남는다. 언어를 바꾼 뒤에도 설정 화면의 채널
-        // 이름이 바뀐 언어로 보이게 하려는 것이다 (이슈 #164)
-        val channel = NotificationChannel(
-            WATCH_CHANNEL_ID,
-            text.getString(R.string.watch_channel_name),
-            // 상시 표시되는 알림이다 — 소리도 헤드업도 없어야 한다
-            NotificationManager.IMPORTANCE_LOW,
-        ).apply {
-            description = text.getString(R.string.watch_channel_description)
-            setShowBadge(false)
-            enableVibration(false)
-            setSound(null, null)
-        }
-        manager.createNotificationChannel(channel)
-    }
-
-    private fun buildWatchNotification(): Notification {
-        val text = AppLocale.localized(this)
-        return Notification.Builder(this, WATCH_CHANNEL_ID)
-            .setContentTitle(text.getString(R.string.watch_notification_title))
-            .setContentText(
-                text.getString(
-                    if (BackgroundLocationGuard.isGranted(this)) {
-                        R.string.watch_notification_text
-                    } else {
-                        R.string.watch_notification_text_permission_lowered
-                    },
-                ),
-            )
-            .setSmallIcon(applicationInfo.icon)
-            .setOngoing(true)
-            .setContentIntent(launchPendingIntent())
-            .build()
-    }
-
-    /**
-     * 알림의 "끄기" 버튼이 보낼 신호 (이슈 #130).
-     *
-     * `getService` 라 **앱 프로세스와 무관하게** 이 서비스가 직접 받는다.
-     * 진동을 멈추고 알림까지 지운다.
-     */
-    private fun stopAlertPendingIntent(): PendingIntent {
-        val intent = Intent(this, AlertWatchService::class.java)
-            .setAction(ACTION_DISMISS_ALERT)
-        return PendingIntent.getService(
-            this,
-            REQ_STOP_ALERT,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-    }
-
-    /** 판정 연속 실패 안내: 무음 알림 1건, 누르면 앱이 열리며 감시를 다시 켠다 (#429) */
-    private fun postDecisionFailureNotification(title: String, body: String) {
-        val notificationManager = getSystemService(NotificationManager::class.java) ?: return
-        val intent = launchIntent()?.putExtra(EXTRA_LAUNCH_ACTION, LAUNCH_ACTION_RESTART_WATCH)
-        val contentIntent = intent?.let {
-            PendingIntent.getActivity(
-                this,
-                REQUEST_CODE_RESTART_WATCH,
-                it,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
-        val notification = Notification.Builder(this, WATCH_CHANNEL_ID)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setSmallIcon(applicationInfo.icon)
-            .setAutoCancel(true)
-            .setContentIntent(contentIntent)
-            .build()
-        try {
-            notificationManager.notify(DECISION_FAILURE_NOTIFICATION_ID, notification)
-            DiagnosticLog.write(this, "notify", "decision failure notification posted")
-        } catch (error: SecurityException) {
-            // 알림 권한이 없으면 OS 가 막는다 — 홈 화면 표시가 대신한다
-            DiagnosticLog.write(this, "notify", "decision failure notification blocked error=$error")
-        }
-    }
-
-    private fun launchPendingIntent(): PendingIntent? {
-        val intent = launchIntent() ?: return null
-        return PendingIntent.getActivity(
-            this,
-            0,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
     }
 
     // ------------------------------------------------------------ 지오펜스 처리
 
-    /** 앱이 보낸 등록 목록을 OS 에 반영한다 (이슈 #93) */
-    private fun handleSyncGeofences(intent: Intent) {
-        @Suppress("UNCHECKED_CAST", "DEPRECATION")
-        val fences = intent.getSerializableExtra(EXTRA_GEOFENCES)
-            as? ArrayList<HashMap<String, Any?>>
-        if (fences == null) {
-            DiagnosticLog.write(this, "sync", "geofence sync skipped reason=invalid_extra")
-            return
-        }
-        applyGeofences(fences)
-    }
-
-    /**
-     * 등록 목록을 OS 에 반영한다.
-     *
-     * 두 경로가 공유한다 — 앱이 보낸 것(`ACTION_SYNC_GEOFENCES`)과 엔진이
-     * 재부팅 후 스스로 복원한 것(`WatchEngine.onSyncRequested`).
-     */
-    private fun applyGeofences(fences: List<Map<String, Any?>>) {
-        // 등록은 비동기: 실패하면 "감시 중" 표시를 거둠 (#448)
-        registrar.sync(fences) {
-            lastRegisteredIds = emptyList()
-            WatchState.clearRegistered(this)
-        }
-        lastRegisteredIds = registrar.registeredIds()
-
-        // 서비스가 없어도 복구할 수 있게 네이티브 사본을 남긴다 (이슈 #159)
-        WatchState.saveFences(this, fences)
-        WatchState.markRegistered(this)
-
-        // 중간 단계 판단용 장소 목록도 같은 시점에 맞춘다 (이슈 #260)
-        places = fences.mapNotNull(WatchPlace::fromMap)
-        val knownIds = places.map { it.id }.toSet()
-        outerPlaces.retainAll(knownIds)
-        settledPlaces.retainAll(knownIds)
-        DiagnosticLog.write(
-            this,
-            "tier",
-            "tier places synced places=${places.size} " +
-                places.joinToString(" ") {
-                    "${it.shortId}(r=${it.radiusMeters.toInt()} prox=${it.proximityRadiusMeters.toInt()} " +
-                        "outer=${it.outerRadiusMeters.toInt()} windows=${it.windows.size} dir=${it.direction})"
-                },
-        )
-        reconcileTiers("sync")
-
-        // 등록 개수가 0 이면 어떤 도착도 감지되지 않는다 (이슈 #95)
-        DiagnosticLog.write(
-            this,
-            "watch",
-            "native geofences registered=${lastRegisteredIds.size} requested=${fences.size}",
-        )
-
-        // 등록 대상이 사라지면 정밀 감시도 의미가 없다
-        if (fences.isEmpty()) stopPreciseTracking("no_places")
-    }
-
-    /**
-     * 지오펜스 이벤트를 처리한다 (이슈 #93).
-     *
-     * **근접 반경**은 정밀 감시 대상 소속을 바꾼다 — 그 자체로는 알림이 아니다 (켤지는 [reconcilePrecise]).
-     * **실제 반경**은 판정 대상이다. 정밀 감시가 죽어 있어도(권한 취소·
-     * 스트림 오류) 이 경로로 알림이 나간다.
-     *
-     * 두 경로가 같은 상태 저장소(Drift)를 보므로 어느 쪽이 먼저 도착하든
-     * 두 번째는 전이가 없어 조용히 넘어간다 — 중복 발화가 구조적으로 막힌다.
-     */
-    private fun handleGeofenceEvent(intent: Intent) {
-        val entered = intent.getBooleanExtra(EXTRA_ENTERED, false)
-        val proximityIds = intent.getStringArrayListExtra(EXTRA_PROXIMITY_IDS).orEmpty()
-        val placeIds = intent.getStringArrayListExtra(EXTRA_PLACE_IDS).orEmpty()
-        val outerIds = intent.getStringArrayListExtra(EXTRA_OUTER_IDS).orEmpty()
-        val latitude =
-            if (intent.hasExtra(EXTRA_LATITUDE)) intent.getDoubleExtra(EXTRA_LATITUDE, 0.0)
-            else null
-        val longitude =
-            if (intent.hasExtra(EXTRA_LONGITUDE)) intent.getDoubleExtra(EXTRA_LONGITUDE, 0.0)
-            else null
-
-        // 바깥 원은 중간 단계 위치 감시를 켜고 끈다 (이슈 #260)
-        if (outerIds.isNotEmpty()) {
-            if (entered) outerPlaces += outerIds else outerPlaces -= outerIds.toSet()
-            DiagnosticLog.write(
-                this,
-                "tier",
-                "outer ring ${if (entered) "ENTER" else "EXIT"} " +
-                    "places=${outerIds.joinToString(",") { it.take(8) }} " +
-                    "outer_inside=${outerPlaces.size} ${DeviceState.snapshot(this)}",
-            )
-            reconcileMid(if (entered) "outer_enter" else "outer_exit")
-        }
-
-        if (proximityIds.isNotEmpty()) {
-            DiagnosticLog.write(
-                this,
-                "tier",
-                "proximity ring ${if (entered) "ENTER" else "EXIT"} " +
-                    "places=${proximityIds.joinToString(",") { it.take(8) }} " +
-                    "mid_running=${midTracker.isRunning} precise_running=${tracker.isRunning}",
-            )
-            // 소속만 갱신, 실제 GPS 는 시간대·처리 완료를 보고 정함 (#318)
-            if (entered) proximityPlaces += proximityIds else proximityPlaces -= proximityIds.toSet()
-            reconcilePrecise(if (entered) "proximity_enter" else "proximity_exit")
-        }
-
-        for (placeId in placeIds) {
-            releaseSettledByTransition(placeId, entered)
-            engine.evaluateOsTransition(placeId, entered, latitude, longitude, ::handleDecision)
-        }
-    }
-
-    /** 판정 결과 처리 (OS 전이·중간 단계·정밀 공통): 알림이면 처리 완료 표시 > 발화 */
-    private fun handleDecision(decision: AlertDecision) {
-        if (!decision.shouldAlert) return
-        settleAfterAlert(decision)
-        beginAlert(decision)
-    }
-
     // ------------------------------------------------------ 중간 단계 감시 (#260)
-
-    /**
-     * 중간 단계 위치 감시를 켜고 끌지 정한다.
-     *
-     * **켜는 조건** — 바깥 원 안에 있고, 그 장소의 알림 시간대가 열려 있거나
-     * [MID_SCHEDULE_MARGIN_MIN] 분 안에 열린다. 둘 중 하나라도 어긋나거나 정밀 감시 중이면 끈다.
-     *
-     * 이벤트가 올 때마다, 장소 목록이 바뀔 때마다, 그리고 주기적으로 부른다.
-     * 주기 호출은 "아직 안 열렸던 시간대가 열렸는가"를 잡는다 — 바깥 원
-     * 이벤트는 시간대와 무관하게 한 번만 오기 때문이다.
-     */
-    private fun reconcileMid(reason: String) {
-        val nowMs = System.currentTimeMillis()
-        val inside = places.filter { it.id in outerPlaces }
-        val eligible = inside.filter { it.isScheduleActive(nowMs, MID_SCHEDULE_MARGIN_MIN) }
-
-        // 정밀 감시 중이면 균형 전력 스트림은 중복 — 정밀이 멈출 때 다시 확인 (#318)
-        if (eligible.isNotEmpty() && !tracker.isRunning) {
-            if (!midTracker.isRunning) {
-                val started = midTracker.start { location -> handleFix(location, "mid") }
-                if (started) {
-                    midStartedElapsedMs = SystemClock.elapsedRealtime()
-                    midFixCount = 0
-                    DiagnosticLog.write(
-                        this,
-                        "mid",
-                        "mid tracking started reason=$reason " +
-                            "targets=${eligible.joinToString(",") { it.shortId }} " +
-                            "outer_inside=${inside.size} ${DeviceState.snapshot(this)}",
-                    )
-                } else {
-                    DiagnosticLog.write(this, "mid", "mid tracking start failed reason=permission_missing")
-                }
-            }
-        } else {
-            if (midTracker.isRunning) {
-                midTracker.stop()
-                val ranS = (SystemClock.elapsedRealtime() - midStartedElapsedMs) / 1000
-                val stopReason = when {
-                    eligible.isNotEmpty() -> "precise_running"
-                    inside.isEmpty() -> "left_outer_ring"
-                    else -> "outside_schedule"
-                }
-                DiagnosticLog.write(
-                    this,
-                    "mid",
-                    "mid tracking stopped reason=$stopReason " +
-                        "trigger=$reason fixes=$midFixCount ran_s=$ranS ${DeviceState.snapshot(this)}",
-                )
-            } else if (eligible.isEmpty() && inside.isNotEmpty() && reason != GUARD_TICK_REASON) {
-                // 바깥 원 안인데 시간대가 아니라 안 켜는 경우 — 안 울린 이유를 남긴다
-                DiagnosticLog.write(
-                    this,
-                    "mid",
-                    "mid tracking idle reason=outside_schedule trigger=$reason " +
-                        "outer_inside=${inside.joinToString(",") { it.shortId }}",
-                )
-            }
-        }
-
-        scheduleTierGuard()
-    }
-
-    /** 정밀 > 중간 단계 순서로 다시 판단 (정밀 상태가 중간 단계 켜짐을 좌우) */
-    private fun reconcileTiers(reason: String) {
-        reconcilePrecise(reason)
-        reconcileMid(reason)
-    }
-
-    /** 바깥 원·근접 원 안에 있는 동안 시간대 변화를 계속 지켜본다 */
-    private fun scheduleTierGuard() {
-        handler.removeCallbacks(tierGuardTask)
-        if (outerPlaces.isNotEmpty() || proximityPlaces.isNotEmpty()) {
-            handler.postDelayed(tierGuardTask, TIER_GUARD_INTERVAL_MS)
-        }
-    }
-
-    /**
-     * 위치 한 건을 처리한다 — 중간 단계 측정·화면 켜짐·서비스 시작 때 공통이다.
-     *
-     * 하는 일: ① 바깥 원 소속을 실측으로 바로잡고 ② 근접 원 근처면 정밀
-     * 감시 대상에 넣고 ③ 기존 판정기에 넘긴다. **알림 여부는 ③ 이 정한다.**
-     */
-    private fun handleFix(location: Location, source: String) {
-        if (source == "mid") midFixCount++
-        val nowMs = System.currentTimeMillis()
-        val ageS = (SystemClock.elapsedRealtimeNanos() - location.elapsedRealtimeNanos) / 1_000_000_000L
-
-        // 장소별 거리 — 안 울린 이유를 사후에 가리려면 거리가 전부 있어야 한다
-        val distances = places.associateWith { it.distanceTo(location.latitude, location.longitude) }
-        DiagnosticLog.write(
-            this,
-            "mid",
-            "fix source=$source lat=${location.latitude} lng=${location.longitude} " +
-                "acc=${location.accuracy.toInt()}m age_s=$ageS provider=${location.provider} " +
-                "mid_fixes=$midFixCount " +
-                distances.entries.joinToString(" ") { (place, dist) ->
-                    "${place.shortId}:dist=${dist.toInt()}m" +
-                        "(actual=${place.radiusMeters.toInt()} prox=${place.proximityRadiusMeters.toInt()} " +
-                        "outer=${place.outerRadiusMeters.toInt()} " +
-                        "schedule=${place.isScheduleActive(nowMs, MID_SCHEDULE_MARGIN_MIN)})"
-                },
-        )
-
-        // ① 바깥 원 소속을 실측으로 맞춘다 — OS 이벤트가 늦거나 없어도 어긋나지 않게
-        var membershipChanged = false
-        for ((place, dist) in distances) {
-            if (place.outerRadiusMeters <= 0f) continue
-            val inside = dist <= place.outerRadiusMeters
-            if (inside && outerPlaces.add(place.id)) membershipChanged = true
-            if (!inside && outerPlaces.remove(place.id)) membershipChanged = true
-        }
-        if (membershipChanged) {
-            DiagnosticLog.write(
-                this,
-                "tier",
-                "outer membership corrected by fix source=$source outer_inside=${outerPlaces.size}",
-            )
-        }
-
-        // ② 근접 원 근처(여유 포함)면 정밀 감시로 올린다. 시간대 밖이면 올리지 않는다
-        val near = distances.filter { (place, dist) ->
-            dist <= place.proximityRadiusMeters + PRECISE_START_MARGIN_M &&
-                place.isScheduleActive(nowMs, MID_SCHEDULE_MARGIN_MIN)
-        }.keys.map { it.id }
-        val newlyNear = near.filter { it !in proximityPlaces }
-        if (newlyNear.isNotEmpty()) {
-            DiagnosticLog.write(
-                this,
-                "tier",
-                "precise start requested by fix source=$source " +
-                    "targets=${newlyNear.joinToString(",") { it.take(8) }}",
-            )
-            proximityPlaces += newlyNear
-        }
-        releaseSettledByFix(location, source)
-
-        // ③ 기존 판정기에 넘긴다 — 중복 발화는 상태 전이가 막는다
-        evaluateFix(location)
-
-        reconcileTiers("fix_$source")
-    }
-
-    private fun evaluateFix(location: Location) {
-        engine.evaluatePosition(
-            latitude = location.latitude,
-            longitude = location.longitude,
-            accuracyMeters = location.accuracy.toDouble(),
-            timestampMs = location.time,
-            onDecision = ::handleDecision,
-        )
-    }
-
-    /**
-     * 현재 위치를 1회 조회해 [handleFix] 로 처리한다.
-     *
-     * **GPS 를 켜지 않는다.** 균형 전력으로 최근 값(1분 이내)을 우선 쓰고,
-     * 없으면 짧게(5초) 기다린다. 화면 켜짐마다 불리므로 가벼워야 한다.
-     */
-    private fun checkNow(reason: String) {
-        val nowMs = System.currentTimeMillis()
-        if (places.none { it.isScheduleActive(nowMs, MID_SCHEDULE_MARGIN_MIN) }) {
-            DiagnosticLog.write(
-                this,
-                "mid",
-                "one-shot check skipped reason=$reason cause=no_active_schedule places=${places.size}",
-            )
-            return
-        }
-        if (alerting) {
-            DiagnosticLog.write(this, "mid", "one-shot check skipped reason=$reason cause=alerting")
-            return
-        }
-        locationProvider.fetch(
-            priority = com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-            durationMs = 5_000L,
-            maxAgeMs = 60_000L,
-        ) { location ->
-            if (location == null) {
-                DiagnosticLog.write(this, "mid", "one-shot check failed reason=$reason cause=no_location")
-            } else {
-                handleFix(location, reason)
-            }
-        }
-    }
-
-    private fun registerScreenReceiver() {
-        if (screenReceiverRegistered) return
-        try {
-            val filter = IntentFilter(Intent.ACTION_SCREEN_ON)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-            } else {
-                registerReceiver(screenReceiver, filter)
-            }
-            screenReceiverRegistered = true
-        } catch (error: Exception) {
-            // 등록 실패는 기능이 하나 줄 뿐이다 — 기록만 남기고 감시는 계속한다
-            DiagnosticLog.write(this, "screen", "screen receiver register failed $error")
-        }
-    }
-
-    private fun onScreenOn() {
-        // 위치 확인 간격 제한과 무관하게 권한은 매번 (#473)
-        if (checkBackgroundLocation("screen_on")) startWatchForeground()
-        val now = SystemClock.elapsedRealtime()
-        val sinceLastS =
-            if (lastScreenCheckElapsedMs == 0L) "first" else ((now - lastScreenCheckElapsedMs) / 1000).toString()
-        if (lastScreenCheckElapsedMs != 0L && now - lastScreenCheckElapsedMs < SCREEN_CHECK_THROTTLE_MS) {
-            DiagnosticLog.write(this, "screen", "screen on, check skipped cause=throttled since_last_s=$sinceLastS")
-            return
-        }
-        lastScreenCheckElapsedMs = now
-        DiagnosticLog.write(
-            this,
-            "screen",
-            "screen on, checking position since_last_s=$sinceLastS " +
-                "mid_running=${midTracker.isRunning} precise_running=${tracker.isRunning} " +
-                "alerting=$alerting places=${places.size} ${DeviceState.snapshot(this)}",
-        )
-        checkNow("screen_on")
-    }
 
     // ------------------------------------------------------------ 정밀 감시
 
-    /**
-     * 정밀 감시 켜기·끄기 (#318): 대상 = 근접 원 안 + 시간대 활성 + 처리 완료 아님
-     * 대상이 비면 GPS 만 멈추고 근접 원 소속은 유지 > 시간대가 열리면 주기 점검이 다시 켬
-     */
-    private fun reconcilePrecise(reason: String) {
-        val nowMs = System.currentTimeMillis()
-        logSettleReleased(settledPlaces.releaseOutsideSchedule(places, nowMs), "schedule_closed")
-        val targets = PreciseWatchPolicy.eligibleTargets(places, proximityPlaces, settledPlaces.placeIds, nowMs)
-
-        if (targets.isNotEmpty()) {
-            if (!tracker.isRunning) startPreciseTracking(targets, reason)
-        } else if (tracker.isRunning) {
-            pausePreciseTracking(idleCauseOf(), reason)
-        } else if (proximityPlaces.isNotEmpty() && reason != GUARD_TICK_REASON) {
-            // 근접 원 안인데 안 켜는 경우 — 안 울린 이유를 남긴다
-            DiagnosticLog.write(
-                this,
-                "precise",
-                "precise tracking deferred cause=${idleCauseOf()} trigger=$reason " +
-                    "proximity=${proximityPlaces.joinToString(",") { it.take(8) }}",
-            )
-        }
-        scheduleTierGuard()
-    }
-
-    /** 근접 원 안인데 대상이 없는 이유: left_proximity · already_alerted · outside_schedule */
-    private fun idleCauseOf(): String = when {
-        proximityPlaces.isEmpty() -> "left_proximity"
-        proximityPlaces.all { it in settledPlaces.placeIds } -> "already_alerted"
-        else -> "outside_schedule"
-    }
-
-    private fun startPreciseTracking(targets: List<WatchPlace>, reason: String) {
-        preciseSession.reset()
-        // 첫 위치 전에는 거리를 모름 > 경계 근처 주기로 시작, 첫 위치에서 조정
-        tracker.start(PreciseWatchPolicy.NEAR_INTERVAL_MILLISECONDS, ::handlePreciseFix)
-        if (!tracker.isRunning) return
-
-        handler.removeCallbacks(preciseTimeoutTask)
-        handler.postDelayed(preciseTimeoutTask, PRECISE_TIMEOUT_MS)
-        DiagnosticLog.write(
-            this,
-            "precise",
-            "precise tracking started trigger=$reason targets=${targets.joinToString(",") { it.shortId }} " +
-                "interval_ms=${tracker.intervalMilliseconds}",
-        )
-        reconcileMid("precise_started")
-    }
-
-    /**
-     * 정밀 위치 1건: 처리 완료 해제 확인 > 판정 생략 여부 > 판정 > 주기 조정
-     * 판정 생략은 경계에서 먼 위치만 (안/밖 바뀜·하트비트는 항상 판정)
-     */
-    private fun handlePreciseFix(location: Location) {
-        releaseSettledByFix(location, "precise")
-        val targets = PreciseWatchPolicy.eligibleTargets(
-            places, proximityPlaces, settledPlaces.placeIds, System.currentTimeMillis(),
-        )
-        val nearestBoundaryMeters = targets.minOfOrNull {
-            PreciseWatchPolicy.distanceToBoundary(it, location.latitude, location.longitude)
-        }
-        val shouldEvaluate = preciseSession.recordFix(
-            places, nearestBoundaryMeters, location.latitude, location.longitude,
-        )
-        if (shouldEvaluate) evaluateFix(location)
-
-        if (targets.isEmpty()) {
-            reconcilePrecise("precise_fix")
-            return
-        }
-        val previousIntervalMs = tracker.intervalMilliseconds
-        val nextIntervalMs = PreciseWatchPolicy.intervalFor(nearestBoundaryMeters)
-        if (tracker.updateInterval(nextIntervalMs)) {
-            DiagnosticLog.write(
-                this,
-                "precise",
-                "precise interval changed ${previousIntervalMs}ms -> ${nextIntervalMs}ms " +
-                    "nearest_boundary=${nearestBoundaryMeters?.toInt()}m acc=${location.accuracy.toInt()}m " +
-                    preciseSession.summary(),
-            )
-        }
-    }
-
-    /** GPS 만 멈춤 (근접 원 소속 유지) > 중간 단계 재확인 */
-    private fun pausePreciseTracking(cause: String, reason: String) {
-        handler.removeCallbacks(preciseTimeoutTask)
-        tracker.stop()
-        DiagnosticLog.write(
-            this,
-            "precise",
-            "precise tracking paused cause=$cause trigger=$reason ${preciseSession.summary()}",
-        )
-        reconcileMid("precise_paused")
-    }
-
-    /** 완전 종료 (상한·감시 중지·장소 없음): 근접 원 소속까지 비움 */
-    private fun stopPreciseTracking(reason: String, shouldResumeMid: Boolean = true) {
-        val wasRunning = tracker.isRunning
-        handler.removeCallbacks(preciseTimeoutTask)
-        proximityPlaces.clear()
-        tracker.stop()
-        if (!wasRunning) return
-        DiagnosticLog.write(this, "precise", "precise tracking stopped reason=$reason ${preciseSession.summary()}")
-        if (shouldResumeMid) reconcileMid("precise_stopped")
-    }
-
     // ---------------------------------------------------- 처리 완료 장소 (#318)
-
-    /** 알림이 울린 enter·exit 전용 장소 > 정밀 감시 대상에서 제외 */
-    private fun settleAfterAlert(decision: AlertDecision) {
-        val place = places.firstOrNull { it.id == decision.placeId } ?: return
-        if (!settledPlaces.settle(place)) return
-        DiagnosticLog.write(this, "precise", "place settled after alert place=${place.shortId} direction=${place.direction}")
-        reconcilePrecise("alert_settled")
-    }
-
-    private fun releaseSettledByTransition(placeId: String, entered: Boolean) {
-        val place = places.firstOrNull { it.id == placeId } ?: return
-        if (settledPlaces.releaseByTransition(place, entered)) logSettleReleased(listOf(place), "os_transition")
-    }
-
-    private fun releaseSettledByFix(location: Location, source: String) {
-        val released = settledPlaces.releaseByFix(places, location.latitude, location.longitude, location.accuracy)
-        logSettleReleased(released, "fix_$source")
-    }
-
-    private fun logSettleReleased(released: List<WatchPlace>, reason: String) {
-        for (place in released) {
-            DiagnosticLog.write(this, "precise", "place settle released place=${place.shortId} reason=$reason")
-        }
-    }
 
     // ---------------------------------------------------------------- 알림 발화
 
@@ -1038,7 +430,7 @@ class AlertWatchService : Service() {
      * 진동만 울리고 화면에는 아무 흔적도 남지 않았다. 알림은 어떤 권한
      * 상태에서도 뜨고, 그것이 해제 화면에 닿는 마지막 길이다.
      */
-    private fun beginAlert(decision: AlertDecision) {
+    internal fun beginAlert(decision: AlertDecision) {
         if (alerting) {
             DiagnosticLog.write(this, "alert", "already ringing, duplicate fire ignored")
             return
@@ -1057,8 +449,8 @@ class AlertWatchService : Service() {
         lastDecision = decision
 
         // 순서가 의미를 가진다 — 승격이 막혀도 알림과 진동은 남는다
-        showArrivalNotification(decision)
-        startVibration(decision)
+        arrivalNotification.show(decision)
+        vibration.start(decision)
         launchAlertScreen()
 
         handler.removeCallbacks(timeoutTask)
@@ -1080,234 +472,14 @@ class AlertWatchService : Service() {
         alerting = false
         alertingNow = false
         handler.removeCallbacks(timeoutTask)
-        stopVibration()
+        vibration.stop()
         if (timedOut) {
             DiagnosticLog.write(this, "alert", "alert timed out, vibration stopped, notification kept")
-            releaseArrivalNotification()
+            arrivalNotification.release(lastDecision)
         }
     }
 
     // ------------------------------------------------------- 도착·출발 알림
-
-    /**
-     * 도착·출발 알림을 띄운다 (이슈 #102).
-     *
-     * **소리는 내지 않는다.** 채널을 무음으로 만든다 — 이어폰 연결 판정은
-     * Dart 에만 있고, 여기서 소리가 나가면 그 판정을 우회해 스피커로 샌다
-     * (docs/03-DOMAIN.md 규칙 5, docs/10-DECISIONS.md 019).
-     *
-     * 전체화면 인텐트를 건다. 화면이 꺼졌거나 잠겨 있으면 알림 화면이
-     * 바로 올라오고, 켜져 있으면 OS 가 헤드업으로 강등한다 — 그 경우는
-     * [launchAlertScreen] 이 담당한다. Android 14+ 에서 권한이 없으면
-     * 조용히 헤드업으로 떨어질 뿐 알림 자체는 뜬다.
-     */
-    private fun showArrivalNotification(decision: AlertDecision) {
-        try {
-            createArrivalChannel()
-            val manager = getSystemService(NotificationManager::class.java)
-            if (manager == null) {
-                DiagnosticLog.write(this, "alert", "notification post skipped reason=no_manager")
-                return
-            }
-            manager.notify(
-                ARRIVAL_NOTIFICATION_ID,
-                buildArrivalNotification(decision, ongoing = true),
-            )
-        } catch (error: Exception) {
-            // 알림 권한이 없으면 여기서 막힌다 — 진동과 화면 승격은 계속된다.
-            // 무엇이 막혔는지는 남긴다. 아무것도 안 뜨는 이유가 이것일 수 있다
-            DiagnosticLog.write(this, "alert", "notification post failed $error")
-        }
-    }
-
-    /** 사용자가 알림의 "끄기"로 끝냄 > 알림 제거 */
-    private fun cancelArrivalNotification() {
-        try {
-            val manager = getSystemService(NotificationManager::class.java)
-            if (manager == null) {
-                DiagnosticLog.write(this, "alert", "notification cancel skipped reason=no_manager")
-                return
-            }
-            manager.cancel(ARRIVAL_NOTIFICATION_ID)
-        } catch (error: Exception) {
-            DiagnosticLog.write(this, "alert", "notification cancel failed error=$error")
-        }
-    }
-
-    /** 시간 초과 후 스와이프로 지울 수 있게 다시 단다 */
-    private fun releaseArrivalNotification() {
-        try {
-            val manager = getSystemService(NotificationManager::class.java) ?: return
-            manager.notify(
-                ARRIVAL_NOTIFICATION_ID,
-                buildArrivalNotification(lastDecision, ongoing = false),
-            )
-        } catch (error: Exception) {
-            // 실패하면 지울 수 없는 알림이 남는다 — 앱을 열면 정리된다
-            DiagnosticLog.write(this, "alert", "notification release failed $error")
-        }
-    }
-
-    private fun createArrivalChannel() {
-        val manager = getSystemService(NotificationManager::class.java) ?: return
-        val text = AppLocale.localized(this)
-        // 이미 있어도 다시 만든다 — 이름과 설명만 갱신된다 (createWatchChannel 참조, 이슈 #164)
-        val channel = NotificationChannel(
-            ARRIVAL_CHANNEL_ID,
-            text.getString(R.string.arrival_channel_name),
-            // 헤드업으로 뜨려면 HIGH 이상이어야 한다
-            NotificationManager.IMPORTANCE_HIGH,
-        ).apply {
-            description = text.getString(R.string.arrival_channel_description)
-            // 진동은 서비스가 직접 건다 — 채널 진동과 겹치면 패턴이 어긋난다
-            enableVibration(false)
-            // **소리 없음.** 이어폰 판정을 우회할 수 없어야 한다
-            setSound(null, null)
-            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-        }
-        manager.createNotificationChannel(channel)
-    }
-
-    private fun buildArrivalNotification(
-        decision: AlertDecision?,
-        ongoing: Boolean,
-    ): Notification {
-        val text = AppLocale.localized(this)
-        val title = decision?.placeName?.takeIf { it.isNotBlank() }
-            ?: text.getString(R.string.arrival_default_title)
-        val body = text.getString(
-            if (decision?.direction == "exit") R.string.arrival_body_exit
-            else R.string.arrival_body_enter,
-        )
-        val pending = launchPendingIntent()
-
-        return Notification.Builder(this, ARRIVAL_CHANNEL_ID)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setSmallIcon(applicationInfo.icon)
-            .setCategory(Notification.CATEGORY_ALARM)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setContentIntent(pending)
-            // **스와이프로 지워지지 않는다** (이슈 #84 와 같은 이유).
-            // 울리는 중에 알림을 잃으면 끌 방법이 사라진다.
-            .setOngoing(ongoing)
-            .setAutoCancel(!ongoing)
-            .apply {
-                // 화면이 꺼졌거나 잠겼을 때 알림 화면을 직접 띄운다.
-                // 시간 초과 후에는 화면을 깨울 이유가 없다
-                if (ongoing && pending != null) setFullScreenIntent(pending, true)
-
-                // **끄기 버튼** (이슈 #130).
-                //
-                // 앱이 죽으면 Dart 가 해제 신호를 보낼 수 없고, 알림을 탭해
-                // 앱을 열어도 세션이 없어 알림 화면이 뜨지 않는다. 그러면
-                // 사용자에게 남는 선택지가 강제 중지뿐이다 — 실제로 그런
-                // 일이 있었다.
-                //
-                // 이 버튼은 **서비스로 직접 간다.** Dart 를 거치지 않으므로
-                // 앱이 죽어 있어도 멈춘다.
-                if (ongoing) {
-                    addAction(
-                        Notification.Action.Builder(
-                            Icon.createWithResource(
-                                this@AlertWatchService,
-                                android.R.drawable.ic_menu_close_clear_cancel,
-                            ),
-                            text.getString(R.string.arrival_action_dismiss),
-                            stopAlertPendingIntent(),
-                        ).build(),
-                    )
-                }
-            }
-            .build()
-    }
-
-    /**
-     * 반복 진동을 시작한다.
-     *
-     * 세기는 Dart 가 판정 결과에 실어 보낸 값을 쓴다 (이슈 #103).
-     * 값이 없거나 기기가 진폭 제어를 지원하지 않으면 **길이만** 반영한다 —
-     * 진폭 제어가 없는 기기가 아직 많고, 그런 기기에서 세기 설정이 아무
-     * 효과도 없으면 사용자는 설정이 고장 났다고 판단한다.
-     */
-    private fun startVibration(decision: AlertDecision) {
-        // 진동 패턴이 실려 왔으면 그 파형으로 (#311), 아니면 기존 단일 진동
-        if (startPatternVibration(decision)) return
-        try {
-            val pulse = decision.vibrationPulseMs.takeIf { it > 0 }?.toLong()
-                ?: VIBRATION_PATTERN[1]
-            val pattern = longArrayOf(VIBRATION_PATTERN[0], pulse)
-
-            val canControlAmplitude =
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                    vibrator.hasAmplitudeControl() &&
-                    decision.vibrationAmplitude > 0
-
-            // repeat = 0 — 취소할 때까지 패턴을 처음부터 반복한다.
-            // 한 번만 울리고 마는 것이 이슈 #74 의 증상이었다.
-            val effect = if (canControlAmplitude) {
-                // 대기 구간은 진폭 0 이어야 한다 — 패턴과 길이가 같아야 하고,
-                // 첫 칸에 세기를 주면 쉬는 동안에도 떨린다
-                val amplitudes = intArrayOf(0, decision.vibrationAmplitude)
-                VibrationEffect.createWaveform(pattern, amplitudes, 0)
-            } else {
-                VibrationEffect.createWaveform(pattern, 0)
-            }
-            vibrator.vibrate(effect)
-        } catch (error: Exception) {
-            // 진동을 못 걸어도 알림과 화면 승격은 계속된다
-            DiagnosticLog.write(this, "alert", "vibration start failed $error")
-        }
-    }
-
-    /**
-     * 진동 패턴 파형 반복 (#311): 파형이 없거나 깨졌으면 false (기본 진동으로 진행)
-     * 진폭 제어 없는 기기는 길이만 반영
-     */
-    private fun startPatternVibration(decision: AlertDecision): Boolean {
-        val timings = decision.vibrationTimings
-        if (timings.size < 2) return false
-        if (timings.size != decision.vibrationAmplitudes.size) {
-            DiagnosticLog.write(
-                this,
-                "alert",
-                "vibration pattern ignored reason=length_mismatch " +
-                    "timings=${timings.size} amplitudes=${decision.vibrationAmplitudes.size}",
-            )
-            return false
-        }
-        return try {
-            val canControlAmplitude =
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                    vibrator.hasAmplitudeControl()
-            // repeat = 0 — 해제할 때까지 파형 처음부터 반복 (#74)
-            val effect = if (canControlAmplitude) {
-                VibrationEffect.createWaveform(timings, decision.vibrationAmplitudes, 0)
-            } else {
-                VibrationEffect.createWaveform(timings, 0)
-            }
-            vibrator.vibrate(effect)
-            DiagnosticLog.write(
-                this,
-                "alert",
-                "vibration pattern started segments=${timings.size} amplitude=$canControlAmplitude",
-            )
-            true
-        } catch (error: Exception) {
-            // 패턴을 못 걸면 기본 진동으로 진행 (진동 자체는 포기하지 않음)
-            DiagnosticLog.write(this, "alert", "vibration pattern failed fallback=standard $error")
-            false
-        }
-    }
-
-    private fun stopVibration() {
-        try {
-            vibrator.cancel()
-        } catch (error: Exception) {
-            // 중단 실패를 삼킨다 — 해제는 언제나 완료되어야 한다 (기록만 남김)
-            DiagnosticLog.write(this, "alert", "vibration stop failed $error")
-        }
-    }
 
     /**
      * 알림 화면을 띄운다.
@@ -1329,7 +501,7 @@ class AlertWatchService : Service() {
             )
             return
         }
-        val intent = launchIntent()
+        val intent = appLaunchIntent()
         if (intent == null) {
             DiagnosticLog.write(this, "alert", "screen promotion skipped reason=no_launch_intent")
             return
@@ -1344,13 +516,4 @@ class AlertWatchService : Service() {
         }
     }
 
-    private fun launchIntent(): Intent? {
-        return packageManager.getLaunchIntentForPackage(packageName)?.apply {
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
-            )
-        }
-    }
 }
