@@ -1,0 +1,132 @@
+package kr.suhsaechan.ear_loc_alert
+
+import android.content.Intent
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.ACTION_SYNC_GEOFENCES
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_ENTERED
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_GEOFENCES
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_LATITUDE
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_LONGITUDE
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_OUTER_IDS
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_PLACE_IDS
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_PROXIMITY_IDS
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.lastRegisteredIds
+
+// 지오펜스 등록 동기화, 진입·이탈 이벤트와 판정 결과 처리
+
+/** 앱이 보낸 등록 목록을 OS 에 반영한다 (이슈 #93) */
+internal fun AlertWatchService.handleSyncGeofences(intent: Intent) {
+    @Suppress("UNCHECKED_CAST", "DEPRECATION")
+    val fences = intent.getSerializableExtra(EXTRA_GEOFENCES)
+        as? ArrayList<HashMap<String, Any?>>
+    if (fences == null) {
+        DiagnosticLog.write(this, "sync", "geofence sync skipped reason=invalid_extra")
+        return
+    }
+    applyGeofences(fences)
+}
+
+/**
+ * 등록 목록을 OS 에 반영한다.
+ *
+ * 두 경로가 공유한다 — 앱이 보낸 것(`ACTION_SYNC_GEOFENCES`)과 엔진이
+ * 재부팅 후 스스로 복원한 것(`WatchEngine.onSyncRequested`).
+ */
+internal fun AlertWatchService.applyGeofences(fences: List<Map<String, Any?>>) {
+    // 등록은 비동기: 실패하면 "감시 중" 표시를 거둠 (#448)
+    registrar.sync(fences) {
+        lastRegisteredIds = emptyList()
+        WatchState.clearRegistered(this)
+    }
+    lastRegisteredIds = registrar.registeredIds()
+
+    // 서비스가 없어도 복구할 수 있게 네이티브 사본을 남긴다 (이슈 #159)
+    WatchState.saveFences(this, fences)
+    WatchState.markRegistered(this)
+
+    // 중간 단계 판단용 장소 목록도 같은 시점에 맞춘다 (이슈 #260)
+    places = fences.mapNotNull(WatchPlace::fromMap)
+    val knownIds = places.map { it.id }.toSet()
+    outerPlaces.retainAll(knownIds)
+    settledPlaces.retainAll(knownIds)
+    DiagnosticLog.write(
+        this,
+        "tier",
+        "tier places synced places=${places.size} " +
+            places.joinToString(" ") {
+                "${it.shortId}(r=${it.radiusMeters.toInt()} prox=${it.proximityRadiusMeters.toInt()} " +
+                    "outer=${it.outerRadiusMeters.toInt()} windows=${it.windows.size} dir=${it.direction})"
+            },
+    )
+    reconcileTiers("sync")
+
+    // 등록 개수가 0 이면 어떤 도착도 감지되지 않는다 (이슈 #95)
+    DiagnosticLog.write(
+        this,
+        "watch",
+        "native geofences registered=${lastRegisteredIds.size} requested=${fences.size}",
+    )
+
+    // 등록 대상이 사라지면 정밀 감시도 의미가 없다
+    if (fences.isEmpty()) stopPreciseTracking("no_places")
+}
+
+/**
+ * 지오펜스 이벤트를 처리한다 (이슈 #93).
+ *
+ * **근접 반경**은 정밀 감시 대상 소속을 바꾼다 — 그 자체로는 알림이 아니다 (켤지는 [reconcilePrecise]).
+ * **실제 반경**은 판정 대상이다. 정밀 감시가 죽어 있어도(권한 취소·
+ * 스트림 오류) 이 경로로 알림이 나간다.
+ *
+ * 두 경로가 같은 상태 저장소(Drift)를 보므로 어느 쪽이 먼저 도착하든
+ * 두 번째는 전이가 없어 조용히 넘어간다 — 중복 발화가 구조적으로 막힌다.
+ */
+internal fun AlertWatchService.handleGeofenceEvent(intent: Intent) {
+    val entered = intent.getBooleanExtra(EXTRA_ENTERED, false)
+    val proximityIds = intent.getStringArrayListExtra(EXTRA_PROXIMITY_IDS).orEmpty()
+    val placeIds = intent.getStringArrayListExtra(EXTRA_PLACE_IDS).orEmpty()
+    val outerIds = intent.getStringArrayListExtra(EXTRA_OUTER_IDS).orEmpty()
+    val latitude =
+        if (intent.hasExtra(EXTRA_LATITUDE)) intent.getDoubleExtra(EXTRA_LATITUDE, 0.0)
+        else null
+    val longitude =
+        if (intent.hasExtra(EXTRA_LONGITUDE)) intent.getDoubleExtra(EXTRA_LONGITUDE, 0.0)
+        else null
+
+    // 바깥 원은 중간 단계 위치 감시를 켜고 끈다 (이슈 #260)
+    if (outerIds.isNotEmpty()) {
+        if (entered) outerPlaces += outerIds else outerPlaces -= outerIds.toSet()
+        DiagnosticLog.write(
+            this,
+            "tier",
+            "outer ring ${if (entered) "ENTER" else "EXIT"} " +
+                "places=${outerIds.joinToString(",") { it.take(8) }} " +
+                "outer_inside=${outerPlaces.size} ${DeviceState.snapshot(this)}",
+        )
+        reconcileMid(if (entered) "outer_enter" else "outer_exit")
+    }
+
+    if (proximityIds.isNotEmpty()) {
+        DiagnosticLog.write(
+            this,
+            "tier",
+            "proximity ring ${if (entered) "ENTER" else "EXIT"} " +
+                "places=${proximityIds.joinToString(",") { it.take(8) }} " +
+                "mid_running=${midTracker.isRunning} precise_running=${tracker.isRunning}",
+        )
+        // 소속만 갱신, 실제 GPS 는 시간대·처리 완료를 보고 정함 (#318)
+        if (entered) proximityPlaces += proximityIds else proximityPlaces -= proximityIds.toSet()
+        reconcilePrecise(if (entered) "proximity_enter" else "proximity_exit")
+    }
+
+    for (placeId in placeIds) {
+        releaseSettledByTransition(placeId, entered)
+        engine.evaluateOsTransition(placeId, entered, latitude, longitude, ::handleDecision)
+    }
+}
+
+/** 판정 결과 처리 (OS 전이·중간 단계·정밀 공통): 알림이면 처리 완료 표시 > 발화 */
+internal fun AlertWatchService.handleDecision(decision: AlertDecision) {
+    if (!decision.shouldAlert) return
+    settleAfterAlert(decision)
+    beginAlert(decision)
+}
