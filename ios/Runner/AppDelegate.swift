@@ -22,6 +22,12 @@ import native_geofence
     // 가장 먼저 켠다 — 아래 단계 어디서 죽든 다음 실행에 보고가 남아야 한다
     ExitReasonReporter.shared.start()
 
+    // 진단 기록은 백업에서 뺌 (#516). 실행 중 새로 생긴 파일은 백그라운드로 갈 때 표시
+    NativeDiagnosticLog.excludeFromBackup()
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
+    ) { _ in NativeDiagnosticLog.excludeFromBackup() }
+
     // Google Maps (docs/08-OPERATIONS.md).
     //
     // 키는 Info.plist → MapsKey.xcconfig → .env 순으로 거슬러 올라간다.

@@ -51,6 +51,23 @@ enum NativeDiagnosticLog {
     }
   }
 
+  /// 위치 좌표가 든 진단 기록을 백업에서 뺌 (#516). Dart 가 쓰는 파일까지 이름 앞부분으로 모두 표시.
+  /// 파일을 새로 쓰면 표시가 풀릴 수 있어 실행·백그라운드 진입·회전 때마다 다시 건다
+  static func excludeFromBackup() {
+    queue.async { markLogsExcluded() }
+  }
+
+  private static func markLogsExcluded() {
+    guard let dir = fileURL()?.deletingLastPathComponent(),
+          let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    for var file in files where file.lastPathComponent.hasPrefix("diagnostic.") {
+      // 한 파일이 실패해도 나머지는 표시
+      try? file.setResourceValues(values)
+    }
+  }
+
   /// path_provider 의 `getApplicationSupportDirectory()` 와 같은 곳 — 한쪽을 바꾸면 반대쪽도 바꾼다
   private static func fileURL() -> URL? {
     guard let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
@@ -71,5 +88,7 @@ enum NativeDiagnosticLog {
       tail = tail.suffix(from: tail.index(after: newline))
     }
     try? Data(tail).write(to: url, options: .atomic)
+    // 원자적 쓰기는 새 파일이라 표시를 다시 걸어야 함
+    markLogsExcluded()
   }
 }

@@ -2261,3 +2261,10 @@ Play 자동 업데이트(029)만으로는 사용자가 새 버전을 받는 시�
 - 위치 켜짐 브로드캐스트는 [암시적 브로드캐스트 예외](https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions)에 없음 > 매니페스트 리시버 대신 감시 서비스가 코드로 등록
 - 서비스가 죽은 동안: 지오펜스 `GEOFENCE_NOT_AVAILABLE` 이벤트가 알리고 서비스를 띄움. 6시간 주기 점검이 마지막 안전망
 - 걸지 못하면 무음 알림 1건(감시 채널), 등록에 성공하면 거둠. 강제 중지한 앱은 열기 전까지 아무것도 못 함
+
+## 105. 진단 기록은 백업·기기 옮기기에서 뺀다 (#516)
+
+- 진단 기록에 위치 좌표가 있음. 장소 목록·음원·설정은 사용자가 옮기길 바라므로 그대로 백업
+- Android: [백업 규칙](https://developer.android.com/identity/data/autobackup)에서 `filesDir` 의 진단 파일 6개를 cloud-backup·device-transfer·Android 11 이하 모두 제외. 파일이 늘면 두 XML 에 같이 추가 (와일드카드 없음)
+- iOS: [`isExcludedFromBackup`](https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup) 표시. 파일 작업에 풀릴 수 있어 실행·백그라운드 진입·회전 때 다시 표시. Apple 은 이 표시를 보장이 아닌 안내로 설명
+- 발생 기록(DB `geofence_events`)의 좌표는 장소와 같은 파일이라 그대로 백업됨
