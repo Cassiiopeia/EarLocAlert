@@ -38,6 +38,7 @@ import 'routine/place_routine_chip_bar.dart';
 import '../../../core/ui/components/app_panel_decoration.dart';
 part 'home/home_status_bar.dart';
 part 'home/home_status_bubble.dart';
+part 'home/home_status_card.dart';
 part 'home/home_weak_alert_capsule.dart';
 part 'home/home_map_controls.dart';
 part 'home/home_place_sheet.dart';
