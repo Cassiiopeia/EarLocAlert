@@ -22,7 +22,7 @@ abstract interface class GeofenceEventRepository {
   /// 보관 기간이 지난 기록 삭제 (docs/03-DOMAIN.md — 90일)
   ///
   /// 기기 저장소를 계속 잠식하면 안 되고, 90일 전 진입 기록이
-  /// 필요한 사용자는 없다. 앱 시작 시 1회 호출한다.
+  /// 필요한 사용자는 없다. 앱 시작과 감시의 정기 점검 때 호출한다.
   ///
   /// 삭제된 행 수를 반환한다.
   Future<int> deleteOlderThan(DateTime cutoffUtc);

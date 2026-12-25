@@ -93,13 +93,14 @@ extension _AppStartupTasks on _EarLocAlertAppState {
       // 초기화 실패는 알림 탭 라우팅만 잃는다 — 감시는 계속 시도한다
       Diagnostics.log('app', 'notification plugin init failed $error');
     }
-    // 90일 지난 진입 기록을 지운다 — 기다리지 않는다, 감시 시작이 먼저다
+    // 이력 정리(옛 자리에서 옮기기·90일 삭제) — 기다리지 않는다, 감시 시작이 먼저다
     unawaited(
-      deleteGeofenceEventsPastRetention(
-        events: ref.read(geofenceEventRepositoryProvider),
-        now: DateTime.now().toUtc(),
+      maintainGeofenceHistory(
+        places: ref.read(appDatabaseProvider),
+        history: ref.read(historyDatabaseProvider),
       ),
     );
+    if (Platform.isIOS) unawaited(deleteUnusedIosLogs());
     try {
       await ref.read(geofenceRegistrationSyncProvider).start();
       Diagnostics.log('app', 'geofence sync started');

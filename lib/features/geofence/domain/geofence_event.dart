@@ -22,11 +22,11 @@ abstract class GeofenceEvent with _$GeofenceEvent {
     /// UTC
     required DateTime occurredAt,
 
-    /// 판정 시점의 실제 위치
+    /// 판정 시점의 실제 위치. 판정 안에서만 쓰고 저장하지 않음 (#524): 읽어 오면 0
     required double latitude,
     required double longitude,
 
-    /// 판정 시점의 GPS 정확도 — 오작동 조사의 핵심 단서
+    /// 판정 시점의 GPS 정확도. 저장하지 않음 (진단 로그의 판정 줄에 남음)
     required double accuracyMeters,
 
     /// 실제로 알림을 띄웠는지

@@ -23,6 +23,7 @@ import '../../features/places/data/drift_place_repository.dart';
 import '../../features/places/domain/place_repository.dart';
 import '../../core/entitlement/place_limits.dart';
 import '../alert_place_geofence_target.dart';
+import '../geofence_history_maintenance.dart';
 import 'background_alert_notifier.dart';
 import 'background_strings.dart';
 import 'decision_failure_monitor.dart';
@@ -62,6 +63,16 @@ void watchEngineMain() {
   // 되지만, 판정은 장소 목록을 그때그때 읽어 최신 상태를 본다.
   final db = AppDatabase(connectionLabel: 'engine');
 
+  // 이력은 백업에서 빠지는 별도 파일 (#524). 서비스가 도는 동안 주기마다 정리
+  final history = AppDatabase.history(connectionLabel: 'engine_history');
+  Future<void> maintainHistory() =>
+      maintainGeofenceHistory(places: db, history: history);
+  unawaited(maintainHistory());
+  Timer.periodic(
+    geofenceHistoryMaintenanceInterval,
+    (_) => unawaited(maintainHistory()),
+  );
+
   // 판정은 DB 가 아니라 알람 스냅샷·상태 파일을 읽는다 (#430).
   // DB 는 이력 기록용 (잠기면 기록만 미룸)
   const channel = MethodChannel(ChannelNames.watchEngine);
@@ -83,7 +94,7 @@ void watchEngineMain() {
       ).markRung,
       states: states,
       events: DeferredWriteGeofenceEventRepository(
-        DriftGeofenceEventRepository(db),
+        DriftGeofenceEventRepository(history),
       ),
       evaluator: const GeofenceEvaluator(),
       // 이 경로에서는 알림을 발행하지 않는다 — 발화 주체가 네이티브

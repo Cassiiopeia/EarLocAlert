@@ -28,11 +28,12 @@ class FileDiagnosticLogger implements DiagnosticLogger {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
-  /// 2MB — 대략 만 줄이다. 문제가 생기고 며칠 뒤에 확인해도 추적된다.
-  ///
-  /// 5MB 에서 낮췄다 (이슈 #110). 기록을 알림 경로 전반으로 늘리면서
-  /// 쌓이는 속도가 빨라졌고, 회전 한 번에 읽고 쓰는 양이 그만큼 커진다.
-  static const int defaultMaxBytes = 2 * 1024 * 1024;
+  /// 처리방침의 진단 로그 상한: 모든 출처 파일과 압축 보관본의 합 (#524)
+  static const int totalMaxBytes = 2 * 1024 * 1024;
+
+  /// 출처 파일 하나의 상한. 한 플랫폼에 쓰는 곳이 셋이라 현재 파일 합 1.5MB,
+  /// 남는 자리는 압축 보관본 셋 몫 (#524)
+  static const int defaultMaxBytes = 512 * 1024;
 
   /// 회전 후 남길 비율 (이슈 #110).
   ///

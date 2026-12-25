@@ -38,9 +38,24 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   /// [connectionLabel]: 로그에서 연결을 구분하는 이름 (ui / engine / geofence_callback)
   AppDatabase({this.connectionLabel = 'ui'})
-    : super(_openConnection(connectionLabel));
+    : super(_openConnection(connectionLabel, _mainDatabaseFile));
 
   final String connectionLabel;
+
+  /// 도착·출발 이력 파일 `{지원 폴더}/history/events.sqlite` (#524)
+  ///
+  /// 장소 DB 와 파일을 나눠 `history/` 만 OS 백업에서 뺌 (XML 규칙·iOS Swift 와 같은 이름).
+  /// 구조는 같은 스키마를 쓰고 `geofence_events` 표만 사용
+  AppDatabase.history({this.connectionLabel = 'history'})
+    : super(_openConnection(connectionLabel, historyDatabaseFile)) {
+    // 같은 클래스의 연결 둘은 서로 다른 파일이라 drift 경고 대상이 아님
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  }
+
+  static Future<File> historyDatabaseFile() async {
+    final dir = await getApplicationSupportDirectory();
+    return File(p.join(dir.path, 'history', 'events.sqlite'));
+  }
 
   /// 테스트용 — 인메모리 DB 를 주입한다
   AppDatabase.forTesting(super.executor) : connectionLabel = 'test';
@@ -121,12 +136,19 @@ void _enableWriteAheadLogIfNeeded(Database database) {
   }
 }
 
-QueryExecutor _openConnection(String connectionLabel) {
+Future<File> _mainDatabaseFile() async {
+  final dir = await getApplicationDocumentsDirectory();
+  return File(p.join(dir.path, 'ear_loc_alert.sqlite'));
+}
+
+QueryExecutor _openConnection(
+  String connectionLabel,
+  Future<File> Function() resolveFile,
+) {
   // 열기 실패한 연결은 버리고 다음 쿼리에서 새로 연다 (#425)
   return ReopeningDatabase(
     () => LazyDatabase(() async {
-      final dir = await getApplicationDocumentsDirectory();
-      final file = File(p.join(dir.path, 'ear_loc_alert.sqlite'));
+      final file = await resolveFile();
       // 잠김 원인 추적: 어느 연결이 살아 있는지 (#340)
       Diagnostics.log('db', 'opened label=$connectionLabel');
       return NativeDatabase.createInBackground(

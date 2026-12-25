@@ -51,7 +51,7 @@ class _Header extends StatelessWidget {
                     l10n.diagnosticsHeader(
                       lineCount,
                       _formatSize(sizeBytes),
-                      _formatSize(FileDiagnosticLogger.defaultMaxBytes),
+                      _formatSize(FileDiagnosticLogger.totalMaxBytes),
                     ),
                   ),
                   style: context.appTextStyles.caption,
