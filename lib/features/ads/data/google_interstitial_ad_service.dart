@@ -1,6 +1,7 @@
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../../core/diagnostics/diagnostics.dart';
+import '../../../core/ui/foundation/alert_priority.dart';
 import '../domain/ad_consent.dart';
 import '../../../core/config/ad_unit_ids.dart';
 import '../domain/interstitial_ad_service.dart';
@@ -67,7 +68,8 @@ class GoogleInterstitialAdService implements InterstitialAdService {
   @override
   Future<bool> showIfReady() async {
     final ad = _ad;
-    if (ad == null) return false;
+    // 다음 알림이 벌써 울리면 보여 주지 않고 남겨 둠 (#504)
+    if (ad == null || AlertPriority.isAlertRinging.value) return false;
 
     // 참조를 먼저 비운다 — 같은 광고를 두 번 보여주면 정책 위반이다
     _ad = null;

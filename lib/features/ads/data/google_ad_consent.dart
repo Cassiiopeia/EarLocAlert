@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../../core/diagnostics/diagnostics.dart';
+import '../../../core/ui/foundation/alert_priority.dart';
 import '../domain/ad_consent.dart';
 
 /// Google 사용자 메시지 플랫폼(UMP) 기반 동의 (이슈 #166)
@@ -24,6 +25,11 @@ class GoogleAdConsent implements AdConsent {
       ConsentInformation.instance.requestConsentInfoUpdate(
         ConsentRequestParameters(),
         () async {
+          // 동의 정보를 받는 사이 알림이 울렸으면 다음 실행에서 물음 (#504)
+          if (AlertPriority.isAlertRinging.value) {
+            finish();
+            return;
+          }
           try {
             // 필요할 때만 화면을 띄우고, 사용자가 닫으면 끝난다
             await ConsentForm.loadAndShowConsentFormIfRequired((formError) {

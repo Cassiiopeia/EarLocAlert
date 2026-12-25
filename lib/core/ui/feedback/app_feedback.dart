@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../text/keep_all.dart';
+import '../foundation/alert_priority.dart';
 
 /// 화면 하단에 문구만 띄우는 스낵바 (되돌리기 같은 액션이 있으면 직접 만든다)
 ///
@@ -15,6 +16,8 @@ extension AppToast on BuildContext {
 
 /// 비동기 뒤에 쓰는 토스트 — 미리 잡아 둔 [ScaffoldMessengerState] 로 띄운다
 void showToastOnMessenger(ScaffoldMessengerState messenger, String message) {
+  // 도착 알림의 버튼을 가리지 않게 함 (#504)
+  if (AlertPriority.isAlertRinging.value) return;
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -31,6 +34,8 @@ Future<bool> showConfirmDialog(
   required String confirmLabel,
   TextStyle? bodyStyle,
 }) async {
+  // 도착 알림 위에는 열지 않음: 취소와 같음 (#504)
+  if (AlertPriority.isAlertRinging.value) return false;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
@@ -68,20 +73,23 @@ Future<T?> showChoiceDialog<T extends Object>(
   required String body,
   TextStyle? bodyStyle,
   required List<AppDialogChoice<T>> choices,
-}) => showDialog<T>(
-  context: context,
-  builder: (dialogContext) => AlertDialog(
-    title: Text(title),
-    content: Text(dialogContext.keepAllText(body), style: bodyStyle),
-    actions: [
-      for (final choice in choices)
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(choice.value),
-          child: Text(choice.label),
-        ),
-    ],
-  ),
-);
+}) {
+  if (AlertPriority.isAlertRinging.value) return Future.value();
+  return showDialog<T>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(title),
+      content: Text(dialogContext.keepAllText(body), style: bodyStyle),
+      actions: [
+        for (final choice in choices)
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(choice.value),
+            child: Text(choice.label),
+          ),
+      ],
+    ),
+  );
+}
 
 /// 버튼이 하나 달린 스낵바 — 되돌리기·다시 시작처럼 바로 이어서 할 동작이 있을 때 (#276)
 ///
@@ -99,6 +107,7 @@ void showSnackBarWithActionButton(
   /// 되돌리기를 걷으면 복원할 기회가 사라진다. 뒤에 줄을 선다
   bool replaceCurrentSnackBar = true,
 }) {
+  if (AlertPriority.isAlertRinging.value) return;
   if (replaceCurrentSnackBar) messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(

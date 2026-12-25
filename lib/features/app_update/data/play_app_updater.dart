@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:in_app_update/in_app_update.dart';
 
 import '../../../core/diagnostics/diagnostics.dart';
+import '../../../core/ui/foundation/alert_priority.dart';
 import '../domain/app_updater.dart';
 
 /// Google Play 앱 내 업데이트 구현 (이슈 #170)
@@ -40,6 +41,8 @@ class PlayAppUpdater implements AppUpdater {
 
   @override
   Future<bool> download() async {
+    // 스토어 창이 도착 알림을 덮지 않게 함 (#504): 다음 실행에서 다시 확인
+    if (AlertPriority.isAlertRinging.value) return false;
     try {
       final result = await InAppUpdate.startFlexibleUpdate();
       Diagnostics.log('update', 'download result=${result.name}');

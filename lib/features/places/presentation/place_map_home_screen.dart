@@ -233,12 +233,14 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
   /// 새 요청이 있으면 지도와 시트가 자리 잡은 뒤 코치마크를 띄운다
   void _scheduleCoachMarks() {
     final requestId = widget.coachMarkRequestId;
+    // 0 = 다 봤음 > 다음 "다시 보기"(1)를 받을 수 있게 비움
+    if (requestId == 0) _shownCoachMarkRequestId = 0;
     if (requestId <= _shownCoachMarkRequestId) return;
     _shownCoachMarkRequestId = requestId;
     Future<void>.delayed(const Duration(milliseconds: 900), () async {
       if (!mounted) return;
       final l10n = context.l10n;
-      await showCoachMarks(
+      final isCompleted = await showCoachMarks(
         context,
         steps: [
           CoachMarkStep(
@@ -258,7 +260,12 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
           ),
         ],
       );
-      widget.onCoachMarksFinished?.call();
+      if (isCompleted) {
+        widget.onCoachMarksFinished?.call();
+      } else {
+        // 알림에 접힘 > 알림 뒤 다시 보여 줌
+        _shownCoachMarkRequestId = 0;
+      }
     });
   }
 

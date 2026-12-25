@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
+import '../foundation/alert_priority.dart';
 import '../foundation/app_color_palette.dart';
 import '../foundation/app_spacing.dart';
 
@@ -20,26 +21,38 @@ class CoachMarkStep {
   final String description;
 }
 
-/// 코치마크 표시: 대상만 밝게 비추고 말풍선으로 설명 (끝나거나 건너뛰면 완료)
+/// 코치마크 표시: 대상만 밝게 비추고 말풍선으로 설명
 ///
+/// 끝까지 보거나 건너뜀 > true. 도착 알림에 가려 못 띄웠거나 접음 > false (본 것으로 치지 않음, #504)
 /// 단계 이동 > 구멍이 다음 대상으로 미끄러지고 말풍선이 페이드·슬라이드로 바뀐다.
 /// 키가 아직 그려지지 않은 단계는 건너뛴다. 남은 단계가 없으면 아무것도 띄우지 않는다.
-Future<void> showCoachMarks(
+Future<bool> showCoachMarks(
   BuildContext context, {
   required List<CoachMarkStep> steps,
 }) {
+  final isAlertRinging = AlertPriority.isAlertRinging;
+  if (isAlertRinging.value) return Future.value(false);
   final overlay = Overlay.of(context, rootOverlay: true);
-  final completer = Completer<void>();
+  final completer = Completer<bool>();
   late final OverlayEntry entry;
+  late final VoidCallback foldForAlert;
+  void close({required bool isCompleted}) {
+    if (completer.isCompleted) return;
+    isAlertRinging.removeListener(foldForAlert);
+    entry.remove();
+    completer.complete(isCompleted);
+  }
+
+  foldForAlert = () {
+    if (isAlertRinging.value) close(isCompleted: false);
+  };
   entry = OverlayEntry(
     builder: (_) => _CoachMarkOverlay(
       steps: steps,
-      onFinished: () {
-        entry.remove();
-        if (!completer.isCompleted) completer.complete();
-      },
+      onFinished: () => close(isCompleted: true),
     ),
   );
+  isAlertRinging.addListener(foldForAlert);
   overlay.insert(entry);
   return completer.future;
 }
