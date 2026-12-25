@@ -759,7 +759,7 @@
   "placeRingsOnceInfo": "Alerts once",
   "placeRungDoneInfo": "Done · turn on again",
   "settingsAccentTitle": "Accent color",
-  "accentSheetHint": "Used for buttons and selections. The alert screen stays mint",
+  "accentSheetHint": "Used for selection highlights. The alert screen stays mint",
   "accentMint": "Mint",
   "accentBlue": "Blue",
   "accentPurple": "Purple",

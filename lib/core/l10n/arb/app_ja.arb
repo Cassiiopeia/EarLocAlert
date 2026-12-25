@@ -759,7 +759,7 @@
   "placeRingsOnceInfo": "1回だけ通知",
   "placeRungDoneInfo": "通知済み · もう一度オン",
   "settingsAccentTitle": "アクセントカラー",
-  "accentSheetHint": "ボタンや選択の表示に使う色です。通知画面は常にミントです",
+  "accentSheetHint": "選択の表示に使う色です。通知画面は常にミントです",
   "accentMint": "ミント",
   "accentBlue": "ブルー",
   "accentPurple": "パープル",

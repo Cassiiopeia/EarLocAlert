@@ -2100,7 +2100,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAccentTitle => 'アクセントカラー';
 
   @override
-  String get accentSheetHint => 'ボタンや選択の表示に使う色です。通知画面は常にミントです';
+  String get accentSheetHint => '選択の表示に使う色です。通知画面は常にミントです';
 
   @override
   String get accentMint => 'ミント';

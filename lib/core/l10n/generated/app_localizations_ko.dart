@@ -2104,7 +2104,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsAccentTitle => '강조 색';
 
   @override
-  String get accentSheetHint => '버튼과 선택 표시에 쓰는 색이에요. 알림 화면은 항상 민트예요';
+  String get accentSheetHint => '선택 표시에 쓰는 색이에요. 알림 화면은 항상 민트예요';
 
   @override
   String get accentMint => '민트';
