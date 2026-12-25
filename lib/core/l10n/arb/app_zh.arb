@@ -759,7 +759,7 @@
   "placeRingsOnceInfo": "仅提醒一次",
   "placeRungDoneInfo": "已提醒 · 重新开启",
   "settingsAccentTitle": "强调色",
-  "accentSheetHint": "用于按钮和选中状态。提醒界面始终为薄荷色",
+  "accentSheetHint": "用于选中状态。提醒界面始终为薄荷色",
   "accentMint": "薄荷绿",
   "accentBlue": "蓝色",
   "accentPurple": "紫色",
