@@ -15,6 +15,7 @@ import '../../features/places/data/drift_place_repository.dart';
 import '../geofence_history_maintenance.dart';
 import 'background_alert_notifier.dart';
 import 'decision_repositories.dart';
+import 'deferred_write_geofence_event_repository.dart';
 import 'geofence_background_processor.dart';
 import 'pending_alert_store.dart';
 import 'region_event_relay.dart';
@@ -62,8 +63,9 @@ Future<void> geofenceBackgroundCallback(
   } on Object catch (error) {
     Diagnostics.log('geofence', 'ios callback failed error=$error');
   } finally {
-    // 앱을 열지 않아도 이력이 정리되게 함 (#524). 알림 처리 뒤에 함
-    await _maintainHistory();
+    // 앱을 열지 않아도 이력이 정리되게 함 (#524). 남은 알림이 없을 때만
+    await _LocalContext.drainEvents();
+    if (_handler.pending == 0) await _maintainHistory();
     // 큐가 비었으면 연결을 닫는다 — 엔진이 파괴되면 isolate 와 함께 연결이 새고,
     // 앱 isolate 의 연결과 오래 겹칠 이유도 없다. 다음 콜백이 다시 연다
     await _LocalContext.closeIfIdle();
@@ -78,10 +80,11 @@ Future<void> _maintainHistory() async {
   );
   try {
     await maintainGeofenceHistory(places: places, history: history);
-    await history.close();
-    await places.close();
   } on Object catch (error) {
     Diagnostics.log('history', 'callback maintenance failed error=$error');
+  } finally {
+    await history.close();
+    await places.close();
   }
 }
 
@@ -110,6 +113,9 @@ abstract final class _LocalContext {
   static AppDatabase? _db;
   static GeofenceBackgroundProcessor? _processor;
   static AppDatabase? _history;
+  static DeferredWriteGeofenceEventRepository? _events;
+
+  static Future<void> drainEvents() async => _events?.drain();
 
   static Future<GeofenceBackgroundProcessor> processor() async {
     final existing = _processor;
@@ -123,6 +129,10 @@ abstract final class _LocalContext {
     // 초기화해야 알림 발행이 된다
     final plugin = FlutterLocalNotificationsPlugin();
     await ensureNotificationsInitialized(plugin);
+    // 알림이 먼저, 이력 쓰기는 뒤 (#524): 이력 파일이 잠겨 있어도 알림은 바로 나감
+    final events = DeferredWriteGeofenceEventRepository(
+      DriftGeofenceEventRepository(history),
+    );
     final created = GeofenceBackgroundProcessor(
       // 판정은 DB 가 아니라 알람 스냅샷·상태 파일을 읽는다 (#430)
       places: buildDecisionPlaceRepository(
@@ -131,7 +141,7 @@ abstract final class _LocalContext {
       states: buildDecisionStateRepository(
         legacyStates: DriftGeofenceStateRepository(db),
       ),
-      events: DriftGeofenceEventRepository(history),
+      events: events,
       evaluator: const GeofenceEvaluator(),
       markRung: SnapshotWritingPlaceRepository(
         DriftPlaceRepository(db),
@@ -146,6 +156,7 @@ abstract final class _LocalContext {
     );
     _db = db;
     _history = history;
+    _events = events;
     _processor = created;
     return created;
   }
@@ -156,8 +167,12 @@ abstract final class _LocalContext {
     if (db == null || history == null) return;
     // 다른 콜백이 아직 이 연결로 판정 중이면 닫지 않는다 — 마지막 콜백이 닫는다
     if (_handler.pending > 0) return;
+    await drainEvents();
+    // 쓰기를 기다리는 사이 새 콜백이 왔거나 다른 콜백이 이미 닫음
+    if (_handler.pending > 0 || _db != db) return;
     _db = null;
     _history = null;
+    _events = null;
     _processor = null;
     try {
       await history.close();

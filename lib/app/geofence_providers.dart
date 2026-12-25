@@ -21,6 +21,7 @@ import 'background/alert_watch_channel.dart';
 import 'background/alert_watch_service.dart';
 import 'background/background_alert_notifier.dart';
 import 'background/decision_repositories.dart';
+import 'background/deferred_write_geofence_event_repository.dart';
 import 'background/geofence_background_processor.dart';
 import 'background/geofence_callback.dart';
 import 'background/ios_adaptive_watch.dart';
@@ -103,7 +104,10 @@ IosAdaptiveWatch iosAdaptiveWatch(Ref ref) {
       places: places,
       markRung: appPlaces.markRung,
       states: ref.watch(geofenceStateRepositoryProvider),
-      events: ref.watch(geofenceEventRepositoryProvider),
+      // 알림이 먼저, 이력 쓰기는 뒤 (#524)
+      events: DeferredWriteGeofenceEventRepository(
+        ref.watch(geofenceEventRepositoryProvider),
+      ),
       evaluator: const GeofenceEvaluator(),
       alertPort: alertPort,
       idGenerator: IdGenerator.generate,
