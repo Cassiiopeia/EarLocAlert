@@ -1,6 +1,7 @@
 import 'package:in_app_review/in_app_review.dart';
 
 import '../../../core/diagnostics/diagnostics.dart';
+import '../../../core/ui/foundation/alert_priority.dart';
 
 /// 스토어 공식 인앱 후기 창 (#296): Android Play In-App Review, iOS SKStoreReviewController
 /// 실제 표시 여부는 스토어가 정함(할당량) — 앱은 요청만 하고 결과를 알 수 없음
@@ -15,6 +16,8 @@ class StoreReviewService {
         Diagnostics.log('review', 'request skipped reason=not_available');
         return false;
       }
+      // 확인을 기다리는 사이 알림이 울렸으면 요청하지 않음 (#504)
+      if (AlertPriority.isAlertRinging.value) return false;
       await review.requestReview();
       Diagnostics.log('review', 'requested');
       return true;

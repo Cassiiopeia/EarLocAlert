@@ -21,6 +21,8 @@ class HomeCoachMarkRequest extends _$HomeCoachMarkRequest {
   Future<void> markSeen() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyHasSeen, true);
+    // 새 홈 화면이 옛 요청을 다시 띄우지 않게 비움
+    state = const AsyncData(0);
   }
 
   /// 설정의 "사용법 다시 보기"

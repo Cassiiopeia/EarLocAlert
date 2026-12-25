@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../text/keep_all.dart';
+import '../foundation/alert_priority.dart';
 import '../foundation/app_color_palette.dart';
 import '../foundation/app_spacing.dart';
 
@@ -13,6 +14,8 @@ Future<T?> showAppBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
+  // 도착 알림 위에는 열지 않음 (#504)
+  if (AlertPriority.isAlertRinging.value) return Future.value();
   return showModalBottomSheet<T>(
     context: context,
     showDragHandle: true,

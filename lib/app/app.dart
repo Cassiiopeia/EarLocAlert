@@ -7,6 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/database/app_database_provider.dart';
+import '../core/ui/foundation/alert_priority.dart';
 import '../core/ui/foundation/app_accent_controller.dart';
 import '../core/ui/foundation/app_accent_preference.dart';
 import '../core/ui/foundation/app_theme_controller.dart';
@@ -74,6 +75,11 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // 도착 알림 우선 (#504): 울리기 시작하면 코치마크를 접고 스낵바를 걷음
+    ref.listenManual(activeAlertProvider, (_, session) {
+      AlertPriority.isAlertRinging.value = session != null;
+      if (session != null) _messengerKey.currentState?.clearSnackBars();
+    }, fireImmediately: true);
     // iOS 적응형 감시는 첫 프레임을 기다리지 않는다 (이슈 #231) — 위치 사유로
     // 백그라운드에서 다시 뜨면 프레임이 오지 않아 아래 부트스트랩이 돌지 않는다
     if (Platform.isIOS) unawaited(_attachIosWatch());
@@ -201,8 +207,6 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
       unawaited(ref.read(proAccessCoordinatorProvider).onResumed());
       // 다른 기기에서 바꾼 장소 반영 (#330)
       ref.read(cloudSyncCoordinatorProvider).onResumed();
-      // 잘 쓰는 사용자에게 스토어 후기 창 (#296) — 알림 중이면 건너뜀
-      unawaited(ref.read(reviewPromptCoordinatorProvider).onAppForeground());
       // 앱 화면과 잠금 화면 알람이 함께 뜨지 않게 한다 (이슈 #235)
       if (Platform.isIOS) {
         unawaited(ref.read(arrivalAlarmCoordinatorProvider).onForeground());
@@ -212,8 +216,17 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
           ..invalidate(iosNotificationSettingsProvider)
           ..invalidate(arrivalAlarmStatusProvider);
       }
-      unawaited(_resumePendingAlert('resumed'));
-      unawaited(_checkAppUpdate());
+      // 대기 알림을 먼저 띄운 뒤에 후기·업데이트를 물음 (#504)
+      unawaited(
+        _resumePendingAlert('resumed').whenComplete(() {
+          if (!mounted) return;
+          // 잘 쓰는 사용자에게 스토어 후기 창 (#296) — 알림 중이면 건너뜀
+          unawaited(
+            ref.read(reviewPromptCoordinatorProvider).onAppForeground(),
+          );
+          unawaited(_checkAppUpdate());
+        }),
+      );
       _startPendingAlertPoll();
     } else {
       _stopPendingAlertPoll();
