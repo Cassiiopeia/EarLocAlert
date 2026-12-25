@@ -71,7 +71,10 @@ class GeofenceRegistrar(private val context: Context) {
     fun sync(fences: List<Map<String, Any?>>, onFailure: () -> Unit = {}) {
         client.removeGeofences(pendingIntent())
         registered = emptySet()
-        if (fences.isEmpty()) return
+        if (fences.isEmpty()) {
+            WatchStoppedNotice.cancel(context)
+            return
+        }
 
         val geofences = mutableListOf<Geofence>()
         val ids = mutableSetOf<String>()
@@ -112,9 +115,12 @@ class GeofenceRegistrar(private val context: Context) {
                     // 못하는데 예전에는 그 사실조차 알 수 없었다 (이슈 #95)
                     registered = emptySet()
                     onFailure()
+                    // 권한이 낮아진 경우는 BackgroundLocationGuard 가 따로 알림
+                    if (BackgroundLocationGuard.isGranted(context)) WatchStoppedNotice.post(context)
                     DiagnosticLog.write(context, "registrar", "geofence registration failed $error")
                 }
                 .addOnSuccessListener {
+                    WatchStoppedNotice.cancel(context)
                     DiagnosticLog.write(
                         context,
                         "registrar",
