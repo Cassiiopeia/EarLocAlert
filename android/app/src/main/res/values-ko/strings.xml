@@ -15,6 +15,8 @@
     <string name="watch_notification_text_permission_lowered">\'항상 허용\'이 꺼져 알림이 안 올 수 있어요</string>
     <string name="permission_lowered_title">위치 권한을 확인해 주세요</string>
     <string name="permission_lowered_body">\'항상 허용\'이 꺼졌어요. 알림이 안 올 수 있으니 눌러서 다시 켜 주세요.</string>
+    <string name="watch_stopped_title">지금은 도착 알림이 울리지 않아요</string>
+    <string name="watch_stopped_body">위치가 꺼졌거나 감시를 걸지 못했어요. 위치를 켜고 앱을 한 번 열어 주세요.</string>
     <string name="arrival_channel_name">도착·출발 알림</string>
     <string name="arrival_channel_description">등록한 장소에 도착하거나 떠날 때 알립니다</string>
     <string name="arrival_default_title">위치 알림</string>

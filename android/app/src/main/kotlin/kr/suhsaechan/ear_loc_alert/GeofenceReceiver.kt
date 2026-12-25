@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.google.android.gms.location.Geofence
+import com.google.android.gms.location.GeofenceStatusCodes
 import android.os.SystemClock
 import com.google.android.gms.location.GeofencingEvent
 
@@ -45,6 +46,7 @@ class GeofenceReceiver : BroadcastReceiver() {
         }
         if (event.hasError()) {
             DiagnosticLog.write(context, "receiver", "event error code=${event.errorCode}")
+            if (event.errorCode == GeofenceStatusCodes.GEOFENCE_NOT_AVAILABLE) onGeofencesLost(context)
             return
         }
 
@@ -134,6 +136,25 @@ class GeofenceReceiver : BroadcastReceiver() {
         } catch (error: Exception) {
             // 백그라운드 서비스 시작 제한에 걸렸다. 다음 이벤트에서 재시도된다.
             // 기록은 남긴다 — 여기서 막히면 알림이 통째로 사라진다 (이슈 #95)
+            DiagnosticLog.write(context, "receiver", "service start failed $error")
+        }
+    }
+
+    /**
+     * 위치가 꺼져 OS 가 지오펜스를 지움 (#516). 서비스가 죽어 있어도 이 리시버는 불림 >
+     * 알리고, 서비스를 띄워 위치가 다시 켜지는 것을 받게 함
+     */
+    private fun onGeofencesLost(context: Context) {
+        if (WatchState.loadFences(context).isEmpty()) return
+        WatchState.clearRegistered(context)
+        WatchStoppedNotice.post(context)
+        try {
+            context.startForegroundService(
+                Intent(context, AlertWatchService::class.java)
+                    .setAction(AlertWatchService.ACTION_START_WATCH)
+                    .putExtra(AlertWatchService.EXTRA_START_REASON, "geofence_unavailable"),
+            )
+        } catch (error: Exception) {
             DiagnosticLog.write(context, "receiver", "service start failed $error")
         }
     }

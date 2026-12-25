@@ -2254,3 +2254,10 @@ Play 자동 업데이트(029)만으로는 사용자가 새 버전을 받는 시�
 - 확인 시점: 감시 서비스 시작(권한 회수로 프로세스가 죽고 되살아날 때 포함), 화면 켜짐, 6시간 주기 점검. 새 주기 작업 없음(배터리)
 - 한 번도 허용한 적이 없으면(온보딩 전) 알리지 않음. 이미 낮아진 채 업데이트한 기기는 상시 알림 문구만 바뀜
 - iOS 는 이번 범위 밖. 종료된 앱은 권한 변경에 깨어나지 않아 별도 설계 필요
+
+## 104. Android 는 위치를 껐다 켜면 지오펜스를 다시 등록한다 (#516)
+
+- Play 서비스는 위치(또는 네트워크 위치)가 꺼지면 지오펜스를 지움. 앱이 다시 등록해야 함 ([공식 문서](https://developer.android.com/develop/sensors-and-location/location/geofencing))
+- 위치 켜짐 브로드캐스트는 [암시적 브로드캐스트 예외](https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions)에 없음 > 매니페스트 리시버 대신 감시 서비스가 코드로 등록
+- 서비스가 죽은 동안: 지오펜스 `GEOFENCE_NOT_AVAILABLE` 이벤트가 알리고 서비스를 띄움. 6시간 주기 점검이 마지막 안전망
+- 걸지 못하면 무음 알림 1건(감시 채널), 등록에 성공하면 거둠. 강제 중지한 앱은 열기 전까지 아무것도 못 함

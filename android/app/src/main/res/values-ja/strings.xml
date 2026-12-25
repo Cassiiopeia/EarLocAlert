@@ -15,6 +15,8 @@
     <string name="watch_notification_text_permission_lowered">「常に許可」がオフのため通知が届かない場合があります</string>
     <string name="permission_lowered_title">位置情報の権限を確認してください</string>
     <string name="permission_lowered_body">「常に許可」がオフになりました。通知が届かない場合があります。タップして設定し直してください。</string>
+    <string name="watch_stopped_title">現在、到着アラートは鳴りません</string>
+    <string name="watch_stopped_body">位置情報がオフか、監視を設定できませんでした。位置情報をオンにしてアプリを開いてください。</string>
     <string name="arrival_channel_name">到着・出発アラート</string>
     <string name="arrival_channel_description">登録した場所に到着または出発したときにお知らせします</string>
     <string name="arrival_default_title">位置アラート</string>

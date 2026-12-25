@@ -198,6 +198,7 @@ class AlertWatchService : Service() {
     private val watchNotifications by lazy { WatchNotifications(this) }
     private val arrivalNotification by lazy { ArrivalNotification(this) }
     private val vibration by lazy { AlertVibrator(this) }
+    private val locationState by lazy { LocationStateWatch(this) }
 
     private val timeoutTask = Runnable { endAlert(timedOut = true) }
     internal val preciseTimeoutTask = Runnable { stopPreciseTracking("timeout") }
@@ -282,6 +283,7 @@ class AlertWatchService : Service() {
         DiagnosticLog.write(this, "device", DeviceInfo.summary(this))
         places = WatchState.loadFences(this).mapNotNull(WatchPlace::fromMap)
         registerScreenReceiver()
+        locationState.register()
         DiagnosticLog.write(
             this,
             "tier",
@@ -361,6 +363,7 @@ class AlertWatchService : Service() {
             }
             screenReceiverRegistered = false
         }
+        locationState.unregister()
         engine.stop()
         if (alerting) vibration.stop()
         alerting = false
