@@ -145,7 +145,7 @@ internal fun AlertWatchService.handleGeofenceEvent(intent: Intent) {
 /** 좌표 오차가 반경보다 크면 거친 좌표 (정밀 판정이 판정을 미루는 기준과 같음) */
 private fun AlertWatchService.isCoarseForAny(placeIds: List<String>, accuracyMeters: Double): Boolean =
     placeIds.any { placeId ->
-        val radiusMeters = places.firstOrNull { it.id == placeId }?.radiusMeters ?: 0.0
+        val radiusMeters = places.firstOrNull { it.id == placeId }?.radiusMeters?.toDouble() ?: 0.0
         accuracyMeters > radiusMeters
     }
 
