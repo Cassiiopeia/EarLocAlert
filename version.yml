@@ -78,6 +78,9 @@ metadata:
         base_url: ""
       evidence:
         level: block
+      # 스토어 빌드 앞에서 통과해야 하는 워크플로: 도착 알림 e2e (projectops#1660)
+      release_gate:
+        workflow: "PROJECT-FLUTTER-ARRIVAL-E2E-GATE.yaml"
 
 deploy:                          # 마법사가 기억하는 배포 설정 (비민감 / 직접 수정 가능)
   flutter:
