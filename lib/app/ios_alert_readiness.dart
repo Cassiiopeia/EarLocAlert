@@ -10,6 +10,7 @@ import '../features/permission/domain/ios_notification_settings.dart';
 import '../features/permission/data/ios_notification_settings_provider.dart';
 import 'arrival_alarm_providers.dart';
 import 'background/arrival_alarm_channel.dart';
+import 'background/ios_watch_channel.dart';
 import 'reliability_gap.dart';
 
 part 'ios_alert_readiness.g.dart';
@@ -23,6 +24,7 @@ part 'ios_alert_readiness.g.dart';
 /// - 잠금 화면 알람을 거부했다 (iOS 26+ 에서만 있다)
 /// - 진동 시험에서 느껴지지 않았다고 답했다
 /// - **진동 시험을 아직 한 번도 안 했다** (이슈 #250)
+/// - 위치가 "항상"이 아니거나 "정확한 위치"가 꺼졌다 (#516)
 ///
 /// 시간 민감 알림이 꺼진 것은 올리지 않는다 — 앱에 그 권한(entitlement)이 아직 없어
 /// 사용자가 켤 수도 없다. 기록만 남긴다.
@@ -35,9 +37,17 @@ List<ReliabilityGap> iosAlertGaps({
   required IosNotificationSettings? notifications,
   required ArrivalAlarmStatus? alarm,
   required VibrationCheckResult? vibration,
+  ({String? authorization, String? accuracy})? location,
 }) {
   final notificationsBlocked = notifications?.isBlocked ?? false;
+  final authorization = location?.authorization;
   return [
+    // 위치가 먼저: 이것이 빠지면 도착 자체를 모른다
+    if (location?.accuracy == 'reduced') ReliabilityGap.preciseLocation,
+    if (authorization == 'when_in_use' ||
+        authorization == 'denied' ||
+        authorization == 'restricted')
+      ReliabilityGap.alwaysLocation,
     if (notificationsBlocked) ReliabilityGap.notifications,
     if (!notificationsBlocked &&
         notifications?.lockScreen == IosNotificationSetting.disabled)
@@ -78,6 +88,9 @@ Future<List<ReliabilityGap>> iosAlertReadiness(Ref ref) async {
     vibration = null;
   }
 
+  // 알림 설정과 함께 다시 읽힘 (설정에서 돌아오면 위 provider 를 무효화)
+  final location = await const IosWatchChannel().readAccess();
+
   // 읽을 수 있는 값을 한 줄에 전부 남긴다 — "왜 잠금 화면에 아무것도 안 떴나"는
   // 이 줄 없이는 가릴 수 없다
   final line =
@@ -89,7 +102,9 @@ Future<List<ReliabilityGap>> iosAlertReadiness(Ref ref) async {
       'sound=${notifications?.sound.name ?? "none"} '
       'time_sensitive=${notifications?.timeSensitive.name ?? "none"} '
       'alarm=${alarm?.authorization.name ?? "none"} '
-      'vibration_felt=${vibration?.felt.toString() ?? "untested"}';
+      'vibration_felt=${vibration?.felt.toString() ?? "untested"} '
+      'location_auth=${location.authorization ?? "none"} '
+      'location_accuracy=${location.accuracy ?? "none"}';
   if (line != _lastLoggedSettings) {
     _lastLoggedSettings = line;
     Diagnostics.log('permission', line);
@@ -99,5 +114,6 @@ Future<List<ReliabilityGap>> iosAlertReadiness(Ref ref) async {
     notifications: notifications,
     alarm: alarm,
     vibration: vibration,
+    location: location,
   );
 }

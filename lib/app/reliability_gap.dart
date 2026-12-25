@@ -20,9 +20,23 @@ enum ReliabilityGap {
   lockScreenAlarm,
 
   /// 진동 시험에서 "느껴지지 않았다"고 답했다
-  vibration;
+  vibration,
+
+  // iOS 위치 권한 (#516)
+
+  /// "정확한 위치"가 꺼져 있다 — 영역 감시를 쓸 수 없다
+  preciseLocation,
+
+  /// "항상"이 아니다 — 앱을 닫으면 위치를 받지 못할 수 있다
+  alwaysLocation;
 
   /// iOS 시스템 설정 앱에서 고치는 항목인가. 진동은 안내 시트가 따로 있다
   bool get fixedInSystemSettings =>
-      this == notifications || this == lockScreen || this == lockScreenAlarm;
+      this == notifications ||
+      this == lockScreen ||
+      this == lockScreenAlarm ||
+      isLocation;
+
+  /// 위치 권한 항목 — 진동 시험보다 먼저 고쳐야 함
+  bool get isLocation => this == preciseLocation || this == alwaysLocation;
 }

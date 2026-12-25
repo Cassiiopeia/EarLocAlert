@@ -1,6 +1,7 @@
 import CoreLocation
 import Flutter
 import Foundation
+import UserNotifications
 
 /// iOS 적응형 백그라운드 감시 (이슈 #231)
 ///
@@ -27,6 +28,10 @@ final class AdaptiveLocationWatcher: NSObject, CLLocationManagerDelegate {
   private static let channelName = "kr.suhsaechan.ear_loc_alert/ios_watch"
   private static let wantedKey = "ear_loc_alert.ios_watch.wanted"
   private static let tierKey = "ear_loc_alert.ios_watch.tier"
+  private static let accessOkKey = "ear_loc_alert.ios_watch.access_ok"
+  private static let warningTitleKey = "ear_loc_alert.ios_watch.warning_title"
+  private static let warningBodyKey = "ear_loc_alert.ios_watch.warning_body"
+  private static let warningIdentifier = "ear_loc_alert.location_access"
 
   /// 영역 감시·현재 위치 조회와 매니저를 나눈다 — 한쪽의 stop 이 다른 쪽을 끄지 않게
   private let manager = CLLocationManager()
@@ -71,7 +76,13 @@ final class AdaptiveLocationWatcher: NSObject, CLLocationManagerDelegate {
         }
       case "start":
         if let requested = args?["tier"] as? String { self.tier = requested }
+        // 앱이 없을 때도 앱 언어로 알리게 문구를 받아 둔다 (#516)
+        if let title = args?["warningTitle"] as? String, let body = args?["warningBody"] as? String {
+          UserDefaults.standard.set(title, forKey: Self.warningTitleKey)
+          UserDefaults.standard.set(body, forKey: Self.warningBodyKey)
+        }
         self.wanted = true
+        self.warnIfAccessWeakened()
         let (started, reason) = self.startIfAllowed(trigger: "dart")
         var payload = self.status()
         payload["started"] = started
@@ -174,7 +185,48 @@ final class AdaptiveLocationWatcher: NSObject, CLLocationManagerDelegate {
       "wanted": wanted,
       "tier": tier,
       "authorization": Self.authName(manager.authorizationStatus),
+      "accuracy": accuracyName,
     ]
+  }
+
+  private var accuracyName: String {
+    manager.accuracyAuthorization == .reducedAccuracy ? "reduced" : "full"
+  }
+
+  /// "항상"이 아니거나 "정확한 위치"가 꺼지면 알림 1건, 되돌리면 거둠 (#516)
+  ///
+  /// 정확도가 낮으면 영역 감시를 쓸 수 없다:
+  /// https://developer.apple.com/documentation/corelocation/cllocationmanager/accuracyauthorization
+  private func warnIfAccessWeakened() {
+    let status = manager.authorizationStatus
+    guard wanted, status != .notDetermined else { return }
+    let isOk = status == .authorizedAlways && manager.accuracyAuthorization == .fullAccuracy
+    let defaults = UserDefaults.standard
+    let wasOk = defaults.bool(forKey: Self.accessOkKey)
+    let center = UNUserNotificationCenter.current()
+    if isOk {
+      defaults.set(true, forKey: Self.accessOkKey)
+      center.removeDeliveredNotifications(withIdentifiers: [Self.warningIdentifier])
+      return
+    }
+    // 처음부터 약한 상태는 알리지 않음 (홈 경고가 대신). 바뀌는 순간만
+    guard wasOk,
+      let title = defaults.string(forKey: Self.warningTitleKey),
+      let body = defaults.string(forKey: Self.warningBodyKey)
+    else { return }
+    defaults.set(false, forKey: Self.accessOkKey)
+    let content = UNMutableNotificationContent()
+    content.title = title
+    content.body = body
+    // 소리 없음 (CLAUDE.md 규칙 2)
+    let request = UNNotificationRequest(identifier: Self.warningIdentifier, content: content, trigger: nil)
+    center.add(request) { error in
+      if let error {
+        NativeDiagnosticLog.write("watch", "location access warning failed error=\(error.localizedDescription)")
+      } else {
+        NativeDiagnosticLog.write("watch", "location access warning posted")
+      }
+    }
   }
 
   private func send(_ location: CLLocation) {
@@ -204,7 +256,11 @@ final class AdaptiveLocationWatcher: NSObject, CLLocationManagerDelegate {
 
   func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
     let auth = Self.authName(manager.authorizationStatus)
-    NativeDiagnosticLog.write("watch", "authorization changed auth=\(auth) wanted=\(wanted) running=\(running)")
+    NativeDiagnosticLog.write(
+      "watch",
+      "authorization changed auth=\(auth) accuracy=\(accuracyName) wanted=\(wanted) running=\(running)"
+    )
+    warnIfAccessWeakened()
     guard wanted else { return }
     // 설정에서 "항상"으로 올리면 그 자리에서 시작하고, 내리면 멈춘다 (원하는 상태는 남긴다)
     _ = startIfAllowed(trigger: "authorization")

@@ -1050,6 +1050,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeGapVibration => '振动';
 
   @override
+  String get homeGapPreciseLocation => '定位 > 精确位置';
+
+  @override
+  String get homeGapAlwaysLocation => '定位 > 始终';
+
+  @override
+  String get locationAccessWarningTitle => '到达提醒可能不会响起';
+
+  @override
+  String get locationAccessWarningBody =>
+      '请在 iPhone 设置 > 本应用 > 定位中选择“始终”并开启“精确位置”。';
+
+  @override
   String get settingsLockScreenNotifyTitle => '在锁定屏幕上显示';
 
   @override

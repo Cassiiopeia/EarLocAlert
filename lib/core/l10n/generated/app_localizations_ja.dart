@@ -1061,6 +1061,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeGapVibration => '振動';
 
   @override
+  String get homeGapPreciseLocation => '位置情報 > 正確な位置情報';
+
+  @override
+  String get homeGapAlwaysLocation => '位置情報 > 常に';
+
+  @override
+  String get locationAccessWarningTitle => '到着アラートが鳴らない可能性があります';
+
+  @override
+  String get locationAccessWarningBody =>
+      'iPhoneの設定 > このアプリ > 位置情報で「常に」と「正確な位置情報」をオンにしてください。';
+
+  @override
   String get settingsLockScreenNotifyTitle => 'ロック画面に表示';
 
   @override

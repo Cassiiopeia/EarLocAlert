@@ -99,12 +99,15 @@ void _fixIosReliability(
   WidgetRef ref,
   List<ReliabilityGap> gaps,
 ) {
-  final needsVibrationCheck = gaps.any(
-    (gap) =>
-        gap == ReliabilityGap.vibration ||
-        gap == ReliabilityGap.notifications ||
-        gap == ReliabilityGap.lockScreen,
-  );
+  // 위치 권한이 빠졌으면 설정 앱이 먼저 (#516)
+  final needsVibrationCheck =
+      !gaps.any((gap) => gap.isLocation) &&
+      gaps.any(
+        (gap) =>
+            gap == ReliabilityGap.vibration ||
+            gap == ReliabilityGap.notifications ||
+            gap == ReliabilityGap.lockScreen,
+      );
   Diagnostics.log(
     'home',
     'ios weak banner tapped gaps=[${gaps.map((gap) => gap.name).join(",")}] '

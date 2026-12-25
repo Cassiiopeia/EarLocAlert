@@ -2046,6 +2046,30 @@ abstract class AppLocalizations {
   /// **'진동'**
   String get homeGapVibration;
 
+  /// No description provided for @homeGapPreciseLocation.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 > 정확한 위치'**
+  String get homeGapPreciseLocation;
+
+  /// No description provided for @homeGapAlwaysLocation.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 > 항상'**
+  String get homeGapAlwaysLocation;
+
+  /// No description provided for @locationAccessWarningTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'도착 알림이 안 울릴 수 있어요'**
+  String get locationAccessWarningTitle;
+
+  /// No description provided for @locationAccessWarningBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이폰 설정 > 이 앱 > 위치에서 \"항상\"과 \"정확한 위치\"를 켜 주세요.'**
+  String get locationAccessWarningBody;
+
   /// No description provided for @settingsLockScreenNotifyTitle.
   ///
   /// In ko, this message translates to:
