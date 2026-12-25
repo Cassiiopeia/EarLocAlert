@@ -2147,4 +2147,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String proValueColorCount(int count) {
     return '$count가지';
   }
+
+  @override
+  String get btDeviceQuestionTitle => '이 기기는 내 이어폰인가요?';
+
+  @override
+  String get btDeviceQuestionBody => '이어폰이면 알림음을 내고, 스피커면 진동만 울려요.';
+
+  @override
+  String get btDeviceEarphone => '이어폰이에요';
+
+  @override
+  String get btDeviceSpeaker => '스피커예요';
+
+  @override
+  String get btDeviceSilentUnknown => '이어폰인지 몰라 소리를 내지 않았어요';
+
+  @override
+  String get btDeviceSilentSpeaker => '스피커로 등록한 기기라 소리를 내지 않았어요';
+
+  @override
+  String get btDeviceRegister => '내 이어폰으로 등록';
+
+  @override
+  String get btDevicesTitle => '블루투스 소리 기기';
+
+  @override
+  String get btDevicesEmpty => '블루투스 기기를 연결하고 앱을 열면 여기에 나와요';
+
+  @override
+  String get btDeviceUnnamed => '이름 없는 기기';
 }

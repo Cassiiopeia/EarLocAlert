@@ -248,6 +248,30 @@ class AlertController {
     return session;
   }
 
+  /// 지금 울리는 장소가 소리를 켜 뒀는가 (알림 화면이 기기 질문을 보일지 정함)
+  bool get currentSoundEnabled =>
+      _current != null && (_currentRequest?.soundEnabled ?? false);
+
+  /// 울리는 중에 출력 기기에 대한 답이 바뀜 (#516): 그 자리에서 다시 판정
+  Future<void> recheckAudio() async {
+    final request = _currentRequest;
+    if (_current == null || request == null) return;
+    final token = ++_sessionToken;
+    try {
+      await _sound.stop();
+      await _systemVolume.restore();
+    } on Object catch (error) {
+      Diagnostics.log('alert', 'sound stop before recheck failed error=$error');
+    }
+    if (_sessionToken != token) return;
+    _updateRoute(AudioRoute.silent, soundFailed: false);
+    _audioDecision = _resolveAudio(request, token).catchError((Object error) {
+      Diagnostics.log('alert', 'audio decision failed error=$error');
+      return null;
+    });
+    await _audioDecision;
+  }
+
   /// 규칙 5 — 오디오 경로는 **발화 시점에** 결정한다.
   ///
   /// 어떤 분기로도 스피커 출력이 없다 (F3.7).

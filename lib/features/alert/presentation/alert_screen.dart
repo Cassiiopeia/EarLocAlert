@@ -58,16 +58,34 @@ class AlertScreen extends StatelessWidget {
     required this.session,
     required this.onDismiss,
     this.soundFailed = false,
+    this.cardBuilder,
     super.key,
   });
 
   final AlertSession session;
   final VoidCallback onDismiss;
 
+  /// 지도 자리를 바꿔 쓸 카드 (#516 블루투스 기기 질문). 받은 것은 지도(없으면 빈칸)
+  final Widget Function(Widget map)? cardBuilder;
+
   /// 소리를 내려 했으나 실패해 진동으로 떨어졌는가
   final bool soundFailed;
 
   bool get _isExit => session.direction == AlertDirection.exit;
+
+  /// 카드는 화면의 이 비율까지만 — 큰 글자에서는 안에서 스크롤 (장소명과 해제 버튼 자리를 지킴)
+  static const double _cardMaxHeightRatio = 0.45;
+
+  Widget _card(Widget map, double screenHeight) {
+    final builder = cardBuilder;
+    if (builder == null) return map;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: screenHeight * _cardMaxHeightRatio,
+      ),
+      child: SingleChildScrollView(child: builder(map)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,18 +106,20 @@ class AlertScreen extends StatelessWidget {
                   soundFailed: soundFailed,
                 ),
               ),
-              if (session.hasMapLocation)
-                _PlaceMapCard(
-                  session: session,
-                  accent: accent,
-                  // 기본 마커는 빨간색이라 이 화면의 색과 부딪힌다.
-                  // 진입·이탈 색과 결이 맞는 것으로 고른다
-                  markerHue: markerHueFor(session.direction, accent),
-                  height: (constraints.maxHeight * _mapCardHeightRatio).clamp(
-                    _mapCardMinHeight,
-                    _mapCardMaxHeight,
-                  ),
-                ),
+              _card(
+                session.hasMapLocation
+                    ? _PlaceMapCard(
+                        session: session,
+                        accent: accent,
+                        // 기본 마커는 빨간색이라 이 화면의 색과 부딪힌다.
+                        // 진입·이탈 색과 결이 맞는 것으로 고른다
+                        markerHue: markerHueFor(session.direction, accent),
+                        height: (constraints.maxHeight * _mapCardHeightRatio)
+                            .clamp(_mapCardMinHeight, _mapCardMaxHeight),
+                      )
+                    : const SizedBox.shrink(),
+                constraints.maxHeight,
+              ),
               // **지도가 없으면 버튼이 원래 크기로 돌아간다.** 카드가 빠진
               // 자리에 회색 사각형이나 오류 문구를 두지 않는다 — 알림
               // 화면에서 사용자가 읽어야 할 것은 장소와 끄는 방법뿐이다.

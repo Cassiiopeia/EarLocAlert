@@ -31,10 +31,15 @@ class _DismissButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.card),
               ),
             ),
-            child: Text(
-              context.l10n.alertScreenDismiss,
-              style: context.appTextStyles.displayLarge.copyWith(
-                color: context.appColors.onAccent,
+            // 긴 말·큰 글자에서도 잘리지 않게 한 줄로 줄여 맞춤
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                context.l10n.alertScreenDismiss,
+                maxLines: 1,
+                style: context.appTextStyles.displayLarge.copyWith(
+                  color: context.appColors.onAccent,
+                ),
               ),
             ),
           ),

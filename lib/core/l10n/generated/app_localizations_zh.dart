@@ -2125,4 +2125,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String proValueColorCount(int count) {
     return '$count种';
   }
+
+  @override
+  String get btDeviceQuestionTitle => '这是你的耳机吗？';
+
+  @override
+  String get btDeviceQuestionBody => '耳机会播放提示音，音箱只会振动。';
+
+  @override
+  String get btDeviceEarphone => '是我的耳机';
+
+  @override
+  String get btDeviceSpeaker => '是音箱';
+
+  @override
+  String get btDeviceSilentUnknown => '不确定是否为耳机，因此没有播放声音';
+
+  @override
+  String get btDeviceSilentSpeaker => '该设备登记为音箱，因此没有播放声音';
+
+  @override
+  String get btDeviceRegister => '登记为我的耳机';
+
+  @override
+  String get btDevicesTitle => '蓝牙音频设备';
+
+  @override
+  String get btDevicesEmpty => '连接蓝牙设备后打开应用，就会显示在这里';
+
+  @override
+  String get btDeviceUnnamed => '未命名设备';
 }
