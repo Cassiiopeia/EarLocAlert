@@ -1182,5 +1182,15 @@
   "proValueColorCount": "{count}가지",
   "@proValueColorCount": {
     "placeholders": {"count": {"type": "int"}}
-  }
+  },
+  "btDeviceQuestionTitle": "이 기기는 내 이어폰인가요?",
+  "btDeviceQuestionBody": "이어폰이면 알림음을 내고, 스피커면 진동만 울려요.",
+  "btDeviceEarphone": "이어폰이에요",
+  "btDeviceSpeaker": "스피커예요",
+  "btDeviceSilentUnknown": "이어폰인지 몰라 소리를 내지 않았어요",
+  "btDeviceSilentSpeaker": "스피커로 등록한 기기라 소리를 내지 않았어요",
+  "btDeviceRegister": "내 이어폰으로 등록",
+  "btDevicesTitle": "블루투스 소리 기기",
+  "btDevicesEmpty": "블루투스 기기를 연결하고 앱을 열면 여기에 나와요",
+  "btDeviceUnnamed": "이름 없는 기기"
 }

@@ -66,6 +66,9 @@ enum NativeDiagnosticLog {
       // 한 파일이 실패해도 나머지는 표시
       try? file.setResourceValues(values)
     }
+    // 블루투스 기기 이름 폴더 (Dart `BluetoothDeviceRegistry`). 폴더 표시는 안의 파일까지
+    var devices = dir.appendingPathComponent("headphones", isDirectory: true)
+    try? devices.setResourceValues(values)
     // 도착·출발 이력 폴더 (#524). 폴더 표시는 안의 파일까지 적용
     var history = dir.appendingPathComponent("history", isDirectory: true)
     try? FileManager.default.createDirectory(at: history, withIntermediateDirectories: true)

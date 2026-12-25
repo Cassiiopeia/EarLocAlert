@@ -772,5 +772,15 @@
   "proRowRingsOnce": "Ring only once",
   "proRowAccent": "Accent color",
   "proValueDefaultAccent": "Mint",
-  "proValueColorCount": "{count} colors"
+  "proValueColorCount": "{count} colors",
+  "btDeviceQuestionTitle": "Is this your earphone?",
+  "btDeviceQuestionBody": "Earphones play the alert sound; speakers only vibrate.",
+  "btDeviceEarphone": "My earphone",
+  "btDeviceSpeaker": "A speaker",
+  "btDeviceSilentUnknown": "No sound: we don’t know if this is an earphone",
+  "btDeviceSilentSpeaker": "No sound: this device is marked as a speaker",
+  "btDeviceRegister": "Mark as my earphone",
+  "btDevicesTitle": "Bluetooth audio devices",
+  "btDevicesEmpty": "Connect a Bluetooth device and open the app to see it here",
+  "btDeviceUnnamed": "Unnamed device"
 }

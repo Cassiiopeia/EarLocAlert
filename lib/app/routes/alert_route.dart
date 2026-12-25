@@ -36,6 +36,14 @@ class _AlertRoute extends ConsumerWidget {
       AlertScreen(
         session: session,
         soundFailed: ref.read(activeAlertProvider.notifier).soundFailed,
+        cardBuilder: ref.read(alertControllerProvider).currentSoundEnabled
+            ? (map) => AlertBluetoothCard(
+                // 장소가 바뀌면 다시 읽음
+                key: ValueKey(session.placeId),
+                fallback: map,
+                onAnswered: ref.read(alertControllerProvider).recheckAudio,
+              )
+            : null,
         onDismiss: () {
           // 이 화면은 곧 사라진다 — 광고는 그 뒤에 시도되므로 화면의 ref·context 가
           // 아니라 앱 수명의 라우터·컨테이너를 붙잡는다

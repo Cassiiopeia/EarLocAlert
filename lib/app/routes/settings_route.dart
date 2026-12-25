@@ -181,6 +181,7 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
     return SettingsScreen(
       // 알림음 크기 (이슈 #86) — alert feature 의 시트를 app 이 잇는다
       onOpenVolumeSettings: () => showAlertVolumeSheet(context),
+      onOpenBluetoothDevices: () => unawaited(showBluetoothDevicesSheet(context)),
       // 진동 세기 (이슈 #103) — 이어폰이 없을 때 유일한 알림 수단이다
       onOpenVibrationSettings: () => showVibrationIntensitySheet(context),
       // 기본 진동 패턴 (#311) — 무료는 기본만, 나머지는 프로 안내
