@@ -60,6 +60,10 @@ class AlertController {
 
   AlertSession? _current;
   final List<AlertRequest> _queue = [];
+
+  // 지금 세션의 요청과 거기에 실린 장소들 (#516)
+  AlertRequest? _currentRequest;
+  final Set<String> _ringingPlaceIds = {};
   final _sessionChanges = StreamController<AlertSession?>.broadcast();
 
   /// 세션 토큰. 재생 결과가 늦게 도착했을 때 이미 해제된 세션을
@@ -93,34 +97,58 @@ class AlertController {
   ///
   /// 규칙 4 — 이미 울리고 있으면:
   /// - **같은 장소**의 이벤트는 무시한다
-  /// - **다른 장소**는 대기열에 넣고 해제 후 처리한다
+  /// - **다른 장소**는 그 장소로 바꿔 다시 울린다 (#516). 지금 있는 곳이 새 장소다
+  ///   - 방향이 같으면 이름을 함께 보인다
+  ///   - 방향이 다르면 앞 알림은 대기열에 넣고 해제 뒤에 다시 보인다
   ///
-  /// 알림 두 개가 동시에 진동·소리를 내면 사용자는 무엇을 해제해야 하는지
-  /// 알 수 없다.
+  /// 알림 두 개가 동시에 진동·소리를 내지는 않는다 — 앞의 것을 멈추고 새로 건다.
   Future<AlertSession?> fire(
     AlertRequest request, {
     required Duration vibrationInterval,
   }) async {
     final active = _current;
     if (active != null) {
-      // 같은 장소면 버리고 다른 장소면 줄 세운다 — 왜 안 울렸는지의
-      // 흔한 답이 "이미 울리는 중이었다"다 (이슈 #106)
-      if (active.placeId != request.placeId) {
-        _queue.add(request);
-        Diagnostics.log(
-          'alert',
-          'already ringing, queued place=${request.placeName} '
-              '(current=${active.placeName}, queued ${_queue.length})',
-        );
-      } else {
+      final isAlreadyShown =
+          _ringingPlaceIds.contains(request.placeId) ||
+          _queue.any((queued) => queued.placeId == request.placeId);
+      if (isAlreadyShown) {
         Diagnostics.log(
           'alert',
           'duplicate fire for the same place ignored place=${request.placeName}',
         );
+        return null;
       }
-      return null;
+      return _switchTo(request, vibrationInterval: vibrationInterval);
     }
+    _ringingPlaceIds
+      ..clear()
+      ..add(request.placeId);
     return _start(request, vibrationInterval: vibrationInterval);
+  }
+
+  /// 울리는 중에 다른 장소에 닿음: 앞의 진동·소리를 멈추고 새 장소로 다시 울림 (#516)
+  Future<AlertSession> _switchTo(
+    AlertRequest request, {
+    required Duration vibrationInterval,
+  }) async {
+    final previous = _currentRequest!;
+    final isSameDirection = previous.direction == request.direction;
+    final next = isSameDirection ? request.joinedWith(previous) : request;
+    if (!isSameDirection) {
+      _queue.add(previous);
+      _ringingPlaceIds.clear();
+    }
+    _ringingPlaceIds.add(request.placeId);
+    _currentRequest = next;
+    Diagnostics.log(
+      'alert',
+      'already ringing, switched to place=${request.placeName} '
+          '(previous=${previous.placeName}, same_direction=$isSameDirection)',
+    );
+    _sessionToken++;
+    _audioDecision = null;
+    await _silence();
+    return _start(next, vibrationInterval: vibrationInterval);
   }
 
   /// 설정된 진동 세기를 읽는다 (이슈 #103).
@@ -156,6 +184,7 @@ class AlertController {
     AlertRequest request, {
     required Duration vibrationInterval,
   }) async {
+    _currentRequest = request;
     final intensity = await _readIntensity();
     final pattern = await _resolvePattern(request);
     Diagnostics.log(
@@ -360,6 +389,9 @@ class AlertController {
     // 대기 중이던 다른 장소의 알림을 이어서 처리한다
     if (_queue.isNotEmpty) {
       final next = _queue.removeAt(0);
+      _ringingPlaceIds
+        ..clear()
+        ..add(next.placeId);
       Diagnostics.log(
         'alert',
         'firing next queued alert place=${next.placeName}',

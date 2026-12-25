@@ -45,4 +45,18 @@ class AlertRequest {
   final double? latitude;
   final double? longitude;
   final int? radiusMeters;
+
+  /// 울리던 [previous] 를 함께 보이는 요청 (#516): 지도·음원은 새 장소, 이름은 새 것부터
+  AlertRequest joinedWith(AlertRequest previous) => AlertRequest(
+    placeId: placeId,
+    placeName: '$placeName, ${previous.placeName}',
+    direction: direction,
+    soundEnabled: soundEnabled || previous.soundEnabled,
+    occurredAt: occurredAt,
+    soundSource: soundSource,
+    vibrationPattern: vibrationPattern,
+    latitude: latitude,
+    longitude: longitude,
+    radiusMeters: radiusMeters,
+  );
 }

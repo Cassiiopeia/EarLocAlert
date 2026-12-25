@@ -57,8 +57,8 @@ class BackgroundAlertNotifier implements BackgroundAlertPort {
   @override
   Future<void> notify(PendingAlert alert) async {
     // 저장이 먼저다 — 알림 발행이 실패해도 앱을 열면 알림이 이어진다
-    await _store.save(alert);
-    await _post(alert, id: notificationId);
+    final saved = await _store.save(alert);
+    await _post(saved, id: notificationId);
     // 실기기에서 "알림은 떴는데 진동이 없었다"를 가르는 단서다 (이슈 #221)
     Diagnostics.log(
       'notify',
