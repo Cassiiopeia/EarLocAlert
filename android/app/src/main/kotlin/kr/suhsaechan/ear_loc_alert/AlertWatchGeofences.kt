@@ -122,8 +122,22 @@ internal fun AlertWatchService.handleGeofenceEvent(intent: Intent) {
         reconcilePrecise(if (entered) "proximity_enter" else "proximity_exit")
     }
 
+    // 장소별 전이 순번 (위치 확인 대기 중 새 전이가 왔는지 구분)
+    val sequenceByPlaceId = placeIds.associateWith { placeId ->
+        ((transitionSequenceByPlaceId[placeId] ?: 0) + 1).also { transitionSequenceByPlaceId[placeId] = it }
+    }
+
     fun evaluatePlaces(confirmedFix: Location?) {
         for (placeId in placeIds) {
+            // 늦은 진입은 버림: 이탈 뒤에 진입을 판정하면 떠난 장소가 울리고 상태가 '안'으로 남음 (#516)
+            if (transitionSequenceByPlaceId[placeId] != sequenceByPlaceId[placeId]) {
+                DiagnosticLog.write(
+                    this,
+                    "geofence",
+                    "late enter dropped place=${placeId.take(8)} reason=newer_transition",
+                )
+                continue
+            }
             releaseSettledByTransition(placeId, entered)
             engine.evaluateOsTransition(
                 placeId, entered, latitude, longitude, accuracyMeters, confirmedFix, ::handleDecision,
