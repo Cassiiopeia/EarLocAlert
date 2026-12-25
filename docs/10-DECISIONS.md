@@ -2268,3 +2268,10 @@ Play 자동 업데이트(029)만으로는 사용자가 새 버전을 받는 시�
 - Android: [백업 규칙](https://developer.android.com/identity/data/autobackup)에서 `filesDir` 의 진단 파일 6개를 cloud-backup·device-transfer·Android 11 이하 모두 제외. 파일이 늘면 두 XML 에 같이 추가 (와일드카드 없음)
 - iOS: [`isExcludedFromBackup`](https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup) 표시. 파일 작업에 풀릴 수 있어 실행·백그라운드 진입·회전 때 다시 표시. Apple 은 이 표시를 보장이 아닌 안내로 설명
 - 발생 기록(DB `geofence_events`)의 좌표는 장소와 같은 파일이라 그대로 백업됨
+
+## 106. 거친 진입 좌표는 한 번 더 확인하고 판정한다 (#516)
+
+- 거침 기준: 좌표 오차 > 장소 반경 (정밀 판정이 판정을 미루는 기준과 같음)
+- 네이티브가 정확한 위치를 8초 상한으로 1회 확인 > 받으면 그 위치의 오차 원이 반경에 닿을 때만 울림
+- 못 받으면: 이벤트의 오차 원이 반경에 닿고, 직전 정밀 측정에서 장소까지 갈 수 있는 거리일 때만 울림 (1km 밖 오알림 방지)
+- 버릴 때는 상태를 바꾸지 않음. 진짜 도착은 근접 반경의 정밀 감시가 이어서 판정
