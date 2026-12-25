@@ -226,6 +226,8 @@ class WatchEngine(private val context: Context) {
         entered: Boolean,
         latitude: Double?,
         longitude: Double?,
+        accuracyMeters: Double?,
+        confirmedFix: android.location.Location?,
         onDecision: (AlertDecision) -> Unit,
     ) {
         invoke(
@@ -235,6 +237,11 @@ class WatchEngine(private val context: Context) {
                 "entered" to entered,
                 "latitude" to latitude,
                 "longitude" to longitude,
+                "accuracyMeters" to accuracyMeters,
+                // 거친 진입 좌표일 때만 있는 추가 측정 (#516)
+                "confirmedLatitude" to confirmedFix?.latitude,
+                "confirmedLongitude" to confirmedFix?.longitude,
+                "confirmedAccuracyMeters" to confirmedFix?.accuracy?.toDouble(),
             ),
             onDecision,
         )

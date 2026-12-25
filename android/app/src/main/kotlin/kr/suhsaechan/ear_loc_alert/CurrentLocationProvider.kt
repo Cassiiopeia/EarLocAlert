@@ -2,6 +2,9 @@ package kr.suhsaechan.ear_loc_alert
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.location.Location
+import android.os.Handler
+import android.os.Looper
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -22,7 +25,7 @@ import com.google.android.gms.location.Priority
 class CurrentLocationProvider(private val context: Context) {
 
     /**
-     * 현재 위치를 구해 [onResult] 로 넘긴다. 실패하면 null.
+     * 현재 위치를 구해 [onResult] 로 넘긴다. 실패하면 null. [onResult] 는 정확히 1회 (메인 스레드).
      *
      * `getCurrentLocation` 을 쓰는 이유는 `lastLocation` 이 **오래된 값이나
      * null 을 주기 때문**이다. 버튼을 눌렀는데 어제 있던 곳으로 지도가
@@ -35,8 +38,23 @@ class CurrentLocationProvider(private val context: Context) {
         priority: Int = Priority.PRIORITY_HIGH_ACCURACY,
         durationMs: Long = 10_000L,
         maxAgeMs: Long = 30_000L,
-        onResult: (android.location.Location?) -> Unit,
+        onResult: (Location?) -> Unit,
     ) {
+        // Play 서비스가 끝내 답하지 않아도 호출부가 이어지도록 상한 뒤 null 전달 (#516)
+        var isDelivered = false
+        val deliverOnce = { location: Location? ->
+            if (!isDelivered) {
+                isDelivered = true
+                onResult(location)
+            }
+        }
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (!isDelivered) {
+                DiagnosticLog.write(context, "location", "current location lookup gave no callback")
+                deliverOnce(null)
+            }
+        }, durationMs + CALLBACK_GRACE_MS)
+
         val client = LocationServices.getFusedLocationProviderClient(context)
         val request = CurrentLocationRequest.Builder()
             .setPriority(priority)
@@ -50,19 +68,24 @@ class CurrentLocationProvider(private val context: Context) {
                 .addOnSuccessListener { location ->
                     if (location == null) {
                         DiagnosticLog.write(context, "location", "current location lookup returned nothing")
-                        onResult(null)
+                        deliverOnce(null)
                     } else {
-                        onResult(location)
+                        deliverOnce(location)
                     }
                 }
                 .addOnFailureListener { error ->
                     DiagnosticLog.write(context, "location", "current location lookup failed $error")
-                    onResult(null)
+                    deliverOnce(null)
                 }
         } catch (error: SecurityException) {
             // 위치 권한이 없다 — 화면이 이유를 안내한다
             DiagnosticLog.write(context, "location", "location permission missing, lookup unavailable")
-            onResult(null)
+            deliverOnce(null)
         }
+    }
+
+    private companion object {
+        // 조회 상한을 넘긴 뒤 콜백을 더 기다리는 시간 (1초)
+        const val CALLBACK_GRACE_MS = 1_000L
     }
 }

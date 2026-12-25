@@ -75,6 +75,7 @@ class AlertWatchService : Service() {
         const val EXTRA_PLACE_IDS = "place_ids"
         const val EXTRA_LATITUDE = "latitude"
         const val EXTRA_LONGITUDE = "longitude"
+        const val EXTRA_ACCURACY = "accuracy"
         const val EXTRA_GEOFENCES = "geofences"
 
         /**
@@ -190,6 +191,9 @@ class AlertWatchService : Service() {
 
     internal val midTracker by lazy { CoarseLocationTracker(this) }
     internal val locationProvider by lazy { CurrentLocationProvider(this) }
+
+    /** 장소별 마지막 OS 전이 순번 (#516) */
+    internal val transitionSequenceByPlaceId = mutableMapOf<String, Int>()
     internal var midStartedElapsedMs = 0L
     internal var midFixCount = 0
     internal var lastScreenCheckElapsedMs = 0L
