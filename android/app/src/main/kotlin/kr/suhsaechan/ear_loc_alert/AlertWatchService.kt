@@ -42,10 +42,8 @@ class AlertWatchService : Service() {
         /**
          * 사용자가 알림의 "끄기" 버튼을 눌렀다 (이슈 #130).
          *
-         * [ACTION_STOP_ALERT] 와 의미가 다르다. 그쪽은 **Dart 세션이
-         * 이어받는다**는 뜻이라 알림을 남겨두지만, 이쪽은 사용자가 끝냈다는
-         * 뜻이라 알림도 함께 지워야 한다 — 진동만 멈추고 알림이 남으면
-         * 사용자는 여전히 "이걸 어떻게 없애지"에 머문다.
+         * [ACTION_STOP_ALERT] 는 **Dart 세션이 이어받는다**는 뜻이라 알림을 남기고,
+         * 이쪽은 사용자가 끝낸 것이라 알림도 지운다.
          */
         const val ACTION_DISMISS_ALERT = "kr.suhsaechan.ear_loc_alert.DISMISS_ALERT"
 
@@ -106,10 +104,8 @@ class AlertWatchService : Service() {
         /**
          * 진동을 무한정 돌리지 않는 안전판.
          *
-         * 앱이 끝내 열리지 않는 경우(오버레이 권한 없음·사용자 부재)에도
-         * 서랍 속 휴대폰이 배터리를 다 쓰며 떨고 있으면 안 된다. 앱이 열려
-         * 세션을 넘겨받으면 Dart 가 해제까지 무제한으로 이어받으므로,
-         * 이 상한은 **넘겨받지 못한 경우에만** 걸린다.
+         * 앱이 끝내 열리지 않아도 배터리를 다 쓰며 떨면 안 된다. 앱이 세션을 넘겨받으면
+         * Dart 가 해제까지 이어받으므로 **넘겨받지 못한 경우에만** 걸린다.
          * PendingAlertLauncher 의 유효시간(10분)과 같은 값이다.
          */
         private const val ALERT_TIMEOUT_MS = 10 * 60 * 1000L
@@ -280,10 +276,10 @@ class AlertWatchService : Service() {
             "watch engine started in ${SystemClock.elapsedRealtime() - startedAt}ms",
         )
 
-        // 저장된 사본으로 장소를 복원한다 — 서비스가 다시 떴을 때도 중간 단계
-        // 판단이 가능해야 한다 (등록 맵이 다시 오지 않을 수 있다)
         // 기기·앱 정보 — 이 기록만 보고도 "어떤 기기·어떤 상태에서" 났는지 알 수 있게 한다
         DiagnosticLog.write(this, "device", DeviceInfo.summary(this))
+        // 저장된 사본으로 장소를 복원한다 — 서비스가 다시 떴을 때도 중간 단계
+        // 판단이 가능해야 한다 (등록 맵이 다시 오지 않을 수 있다)
         places = WatchState.loadFences(this).mapNotNull(WatchPlace::fromMap)
         registerScreenReceiver()
         locationState.register()
