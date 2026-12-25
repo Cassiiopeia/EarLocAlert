@@ -121,6 +121,9 @@ class GeofenceBackgroundProcessor {
     double? latitude,
     double? longitude,
     double? accuracyMeters,
+    double? confirmedLatitude,
+    double? confirmedLongitude,
+    double? confirmedAccuracyMeters,
   }) {
     return _serialize(
       () => _handleTransitionLocked(
@@ -129,6 +132,9 @@ class GeofenceBackgroundProcessor {
         latitude: latitude,
         longitude: longitude,
         accuracyMeters: accuracyMeters,
+        confirmedLatitude: confirmedLatitude,
+        confirmedLongitude: confirmedLongitude,
+        confirmedAccuracyMeters: confirmedAccuracyMeters,
       ),
     );
   }
@@ -139,6 +145,9 @@ class GeofenceBackgroundProcessor {
     double? latitude,
     double? longitude,
     double? accuracyMeters,
+    double? confirmedLatitude,
+    double? confirmedLongitude,
+    double? confirmedAccuracyMeters,
   }) async {
     final place = await _places.findById(placeId);
     if (place == null) {
@@ -151,6 +160,50 @@ class GeofenceBackgroundProcessor {
             '(reason=${AlertSuppression.placeNotFound.label})',
       );
       return null;
+    }
+
+    // 거친 진입 좌표 (#516): 추가 측정이 있으면 그 위치로, 없으면 오차 원이 반경에 닿고
+    // 직전 측정에서 갈 수 있는 거리일 때만 받음. 상태는 바꾸지 않고 버림
+    if (eventType == GeofenceEventType.entered &&
+        latitude != null &&
+        longitude != null &&
+        accuracyMeters != null &&
+        accuracyMeters > place.radiusMeters) {
+      final isConfirmed =
+          confirmedLatitude != null &&
+          confirmedLongitude != null &&
+          confirmedAccuracyMeters != null &&
+          confirmedAccuracyMeters <= place.radiusMeters;
+      if (isConfirmed) {
+        latitude = confirmedLatitude;
+        longitude = confirmedLongitude;
+        accuracyMeters = confirmedAccuracyMeters;
+      }
+      final isTouching = isErrorCircleTouching(
+        latitude: latitude,
+        longitude: longitude,
+        accuracyMeters: accuracyMeters,
+        centerLatitude: place.latitude,
+        centerLongitude: place.longitude,
+        radiusMeters: place.radiusMeters,
+      );
+      final isReachable =
+          isConfirmed ||
+          isPlausibleMove(
+            from: _lastSample,
+            latitude: place.latitude,
+            longitude: place.longitude,
+            at: _clock().toUtc(),
+            accuracyMeters: place.radiusMeters.toDouble(),
+          );
+      if (!isTouching || !isReachable) {
+        Diagnostics.log(
+          'engine',
+          'decision place=$placeId -> no_alert (reason=coarse_enter '
+              'confirmed=$isConfirmed touching=$isTouching reachable=$isReachable)',
+        );
+        return null;
+      }
     }
 
     // **좌표가 튀었는지 먼저 본다** (이슈 #131).

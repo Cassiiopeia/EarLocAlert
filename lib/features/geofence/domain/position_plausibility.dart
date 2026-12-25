@@ -38,6 +38,24 @@ const Duration maxSampleAge = Duration(minutes: 3);
 /// 우는 쪽보다 나쁘다.**
 const Duration minPlausibilityGap = Duration(seconds: 2);
 
+/// 좌표의 오차 원이 장소 원에 닿는가 (거친 좌표 판정, #516)
+bool isErrorCircleTouching({
+  required double latitude,
+  required double longitude,
+  required double accuracyMeters,
+  required double centerLatitude,
+  required double centerLongitude,
+  required int radiusMeters,
+}) {
+  final gap = PositionSample(
+    latitude: latitude,
+    longitude: longitude,
+    accuracyMeters: accuracyMeters,
+    timestamp: DateTime.fromMillisecondsSinceEpoch(0),
+  ).distanceToMeters(centerLatitude, centerLongitude);
+  return gap - accuracyMeters <= radiusMeters;
+}
+
 /// [from] 에서 이 좌표까지 갔다는 것이 말이 되는가.
 ///
 /// 판정할 수 없으면 `true` (통과). 근거 없이 막으면 진짜 도착을 놓친다.

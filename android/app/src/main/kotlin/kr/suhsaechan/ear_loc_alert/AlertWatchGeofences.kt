@@ -1,6 +1,8 @@
 package kr.suhsaechan.ear_loc_alert
 
 import android.content.Intent
+import android.location.Location
+import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_ACCURACY
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_ENTERED
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_GEOFENCES
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_LATITUDE
@@ -120,11 +122,36 @@ internal fun AlertWatchService.handleGeofenceEvent(intent: Intent) {
         reconcilePrecise(if (entered) "proximity_enter" else "proximity_exit")
     }
 
-    for (placeId in placeIds) {
-        releaseSettledByTransition(placeId, entered)
-        engine.evaluateOsTransition(placeId, entered, latitude, longitude, accuracyMeters, ::handleDecision)
+    fun evaluatePlaces(confirmedFix: Location?) {
+        for (placeId in placeIds) {
+            releaseSettledByTransition(placeId, entered)
+            engine.evaluateOsTransition(
+                placeId, entered, latitude, longitude, accuracyMeters, confirmedFix, ::handleDecision,
+            )
+        }
+    }
+
+    // 거친 진입 좌표: 정확한 위치를 짧게 한 번 더 확인하고 판정 (#516). 못 받아도 판정은 함
+    if (entered && accuracyMeters != null && isCoarseForAny(placeIds, accuracyMeters)) {
+        locationProvider.fetch(durationMs = COARSE_CONFIRM_TIMEOUT_MS, maxAgeMs = COARSE_CONFIRM_MAX_AGE_MS) { fix ->
+            DiagnosticLog.write(this, "geofence", "coarse enter confirm acc=$accuracyMeters fix_acc=${fix?.accuracy}")
+            evaluatePlaces(fix)
+        }
+    } else {
+        evaluatePlaces(null)
     }
 }
+
+/** 좌표 오차가 반경보다 크면 거친 좌표 (정밀 판정이 판정을 미루는 기준과 같음) */
+private fun AlertWatchService.isCoarseForAny(placeIds: List<String>, accuracyMeters: Double): Boolean =
+    placeIds.any { placeId ->
+        val radiusMeters = places.firstOrNull { it.id == placeId }?.radiusMeters ?: 0.0
+        accuracyMeters > radiusMeters
+    }
+
+// 정확한 위치 확인 상한 시간, 이미 받아 둔 위치를 쓰는 허용 나이
+private const val COARSE_CONFIRM_TIMEOUT_MS = 8_000L
+private const val COARSE_CONFIRM_MAX_AGE_MS = 5_000L
 
 /** 판정 결과 처리 (OS 전이·중간 단계·정밀 공통): 알림이면 처리 완료 표시 > 발화 */
 internal fun AlertWatchService.handleDecision(decision: AlertDecision) {

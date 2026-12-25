@@ -131,6 +131,9 @@ void watchEngineMain() {
             latitude: (args['latitude'] as num?)?.toDouble(),
             longitude: (args['longitude'] as num?)?.toDouble(),
             accuracyMeters: (args['accuracyMeters'] as num?)?.toDouble(),
+            confirmedLatitude: (args['confirmedLatitude'] as num?)?.toDouble(),
+            confirmedLongitude: (args['confirmedLongitude'] as num?)?.toDouble(),
+            confirmedAccuracyMeters: (args['confirmedAccuracyMeters'] as num?)?.toDouble(),
           );
           return decision.toMap();
         default:

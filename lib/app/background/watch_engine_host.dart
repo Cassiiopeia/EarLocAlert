@@ -94,6 +94,9 @@ class WatchEngineHost {
     double? latitude,
     double? longitude,
     double? accuracyMeters,
+    double? confirmedLatitude,
+    double? confirmedLongitude,
+    double? confirmedAccuracyMeters,
   }) {
     Diagnostics.log(
       'geofence',
@@ -109,6 +112,9 @@ class WatchEngineHost {
         latitude: latitude,
         longitude: longitude,
         accuracyMeters: accuracyMeters,
+        confirmedLatitude: confirmedLatitude,
+        confirmedLongitude: confirmedLongitude,
+        confirmedAccuracyMeters: confirmedAccuracyMeters,
       ),
     );
   }
