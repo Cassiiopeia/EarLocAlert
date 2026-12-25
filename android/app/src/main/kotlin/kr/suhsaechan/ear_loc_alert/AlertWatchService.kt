@@ -75,6 +75,7 @@ class AlertWatchService : Service() {
         const val EXTRA_PLACE_IDS = "place_ids"
         const val EXTRA_LATITUDE = "latitude"
         const val EXTRA_LONGITUDE = "longitude"
+        const val EXTRA_ACCURACY = "accuracy"
         const val EXTRA_GEOFENCES = "geofences"
 
         /**

@@ -96,6 +96,9 @@ class GeofenceReceiver : BroadcastReceiver() {
         if (location != null) {
             forward.putExtra(AlertWatchService.EXTRA_LATITUDE, location.latitude)
             forward.putExtra(AlertWatchService.EXTRA_LONGITUDE, location.longitude)
+            if (location.hasAccuracy()) {
+                forward.putExtra(AlertWatchService.EXTRA_ACCURACY, location.accuracy.toDouble())
+            }
         }
 
         DiagnosticLog.write(

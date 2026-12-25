@@ -120,6 +120,7 @@ class GeofenceBackgroundProcessor {
     required GeofenceEventType eventType,
     double? latitude,
     double? longitude,
+    double? accuracyMeters,
   }) {
     return _serialize(
       () => _handleTransitionLocked(
@@ -127,6 +128,7 @@ class GeofenceBackgroundProcessor {
         eventType: eventType,
         latitude: latitude,
         longitude: longitude,
+        accuracyMeters: accuracyMeters,
       ),
     );
   }
@@ -136,6 +138,7 @@ class GeofenceBackgroundProcessor {
     required GeofenceEventType eventType,
     double? latitude,
     double? longitude,
+    double? accuracyMeters,
   }) async {
     final place = await _places.findById(placeId);
     if (place == null) {
@@ -161,6 +164,8 @@ class GeofenceBackgroundProcessor {
         latitude: latitude,
         longitude: longitude,
         at: _clock().toUtc(),
+        // 거친 좌표는 그 오차만큼 이동으로 치지 않음: 진짜 도착을 버리면 OS 가 다시 안 보냄 (#516)
+        accuracyMeters: accuracyMeters,
       );
       if (speed != null && speed > maxPlausibleSpeedKmh) {
         Diagnostics.log(

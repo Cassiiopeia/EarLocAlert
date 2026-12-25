@@ -93,11 +93,12 @@ class WatchEngineHost {
     required bool entered,
     double? latitude,
     double? longitude,
+    double? accuracyMeters,
   }) {
     Diagnostics.log(
       'geofence',
       'os transition received place=$placeId ${entered ? "ENTER" : "EXIT"} '
-          'lat=$latitude lng=$longitude',
+          'lat=$latitude lng=$longitude acc=$accuracyMeters',
     );
     return _decide(
       () => _processor.handleTransition(
@@ -107,6 +108,7 @@ class WatchEngineHost {
             : GeofenceEventType.exited,
         latitude: latitude,
         longitude: longitude,
+        accuracyMeters: accuracyMeters,
       ),
     );
   }

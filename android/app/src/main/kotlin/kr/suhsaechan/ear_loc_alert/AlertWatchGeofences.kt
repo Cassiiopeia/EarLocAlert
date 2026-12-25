@@ -90,6 +90,9 @@ internal fun AlertWatchService.handleGeofenceEvent(intent: Intent) {
     val longitude =
         if (intent.hasExtra(EXTRA_LONGITUDE)) intent.getDoubleExtra(EXTRA_LONGITUDE, 0.0)
         else null
+    val accuracyMeters =
+        if (intent.hasExtra(EXTRA_ACCURACY)) intent.getDoubleExtra(EXTRA_ACCURACY, 0.0)
+        else null
 
     // 바깥 원은 중간 단계 위치 감시를 켜고 끈다 (이슈 #260)
     if (outerIds.isNotEmpty()) {
@@ -119,7 +122,7 @@ internal fun AlertWatchService.handleGeofenceEvent(intent: Intent) {
 
     for (placeId in placeIds) {
         releaseSettledByTransition(placeId, entered)
-        engine.evaluateOsTransition(placeId, entered, latitude, longitude, ::handleDecision)
+        engine.evaluateOsTransition(placeId, entered, latitude, longitude, accuracyMeters, ::handleDecision)
     }
 }
 

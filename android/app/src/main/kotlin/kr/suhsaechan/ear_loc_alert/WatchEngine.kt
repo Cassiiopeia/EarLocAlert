@@ -226,6 +226,7 @@ class WatchEngine(private val context: Context) {
         entered: Boolean,
         latitude: Double?,
         longitude: Double?,
+        accuracyMeters: Double?,
         onDecision: (AlertDecision) -> Unit,
     ) {
         invoke(
@@ -235,6 +236,7 @@ class WatchEngine(private val context: Context) {
                 "entered" to entered,
                 "latitude" to latitude,
                 "longitude" to longitude,
+                "accuracyMeters" to accuracyMeters,
             ),
             onDecision,
         )

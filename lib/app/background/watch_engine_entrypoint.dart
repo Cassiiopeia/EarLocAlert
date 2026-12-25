@@ -130,6 +130,7 @@ void watchEngineMain() {
             entered: args['entered'] as bool,
             latitude: (args['latitude'] as num?)?.toDouble(),
             longitude: (args['longitude'] as num?)?.toDouble(),
+            accuracyMeters: (args['accuracyMeters'] as num?)?.toDouble(),
           );
           return decision.toMap();
         default:
