@@ -127,7 +127,8 @@ class WatchEngineHost {
 
       // 저장이 먼저다 — 화면이 뜬 뒤 AlertController 가 이 값으로 반복
       // 진동·이어폰 판정·소리까지 이어받는다 (이슈 #63)
-      await _store.save(alert);
+      // 저장한 값 = 알림에 보일 값 (앞의 미처리 장소 이름이 함께 담길 수 있음, #516)
+      final saved = await _store.save(alert);
 
       final intensity = await _readIntensity();
       final pattern = alert.vibrationPattern ?? await _readDefaultPattern();
@@ -143,9 +144,9 @@ class WatchEngineHost {
       return AlertDecision(
         shouldAlert: true,
         placeId: alert.placeId,
-        placeName: alert.placeName,
+        placeName: saved.placeName,
         direction: alert.direction.name,
-        soundEnabled: alert.soundEnabled,
+        soundEnabled: saved.soundEnabled,
         vibrationAmplitude: intensity.amplitude,
         vibrationPulseMs: intensity.pulseMs,
         vibrationTimings: waveform?.timingsMs ?? const [],

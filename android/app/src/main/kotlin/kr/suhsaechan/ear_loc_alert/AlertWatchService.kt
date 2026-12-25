@@ -403,9 +403,9 @@ class AlertWatchService : Service() {
     /**
      * 알림을 시작한다 — **OS 알림 + 반복 진동 + 앱 전면 승격.**
      *
-     * 이미 울리고 있으면 아무것도 하지 않는다. 여러 지오펜스가 한 이벤트로
-     * 묶여 오면 판정이 연달아 돌아오는데, 그때마다 진동을 다시 걸면 패턴이
-     * 처음으로 되돌아가 끊긴 것처럼 느껴진다.
+     * 같은 장소로 이미 울리고 있으면 아무것도 하지 않는다. 판정이 연달아 돌아올 때마다
+     * 진동을 다시 걸면 패턴이 처음으로 되돌아가 끊긴 것처럼 느껴진다.
+     * **다른 장소면 그 장소로 알림을 바꿔 다시 울린다** (#516) — 버리면 도착이 사라진다.
      *
      * **알림이 먼저다** (이슈 #102). 화면 승격은 오버레이 권한과 백그라운드
      * 액티비티 시작 제한에 걸려 실패할 수 있고, 실제로 그랬다 — 그러면
@@ -413,7 +413,7 @@ class AlertWatchService : Service() {
      * 상태에서도 뜨고, 그것이 해제 화면에 닿는 마지막 길이다.
      */
     internal fun beginAlert(decision: AlertDecision) {
-        if (alerting) {
+        if (alerting && decision.placeId == lastDecision?.placeId) {
             DiagnosticLog.write(this, "alert", "already ringing, duplicate fire ignored")
             return
         }

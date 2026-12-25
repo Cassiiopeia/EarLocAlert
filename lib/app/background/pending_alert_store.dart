@@ -30,8 +30,14 @@ class PendingAlertStore {
   static const _keyLongitude = 'pending_alert.longitude';
   static const _keyRadius = 'pending_alert.radius_meters';
 
-  Future<void> save(PendingAlert alert) async {
+  // 아직 꺼내지 않은 알림과 이름을 합치는 한도: 승격 유효시간과 같음
+  static const _joinWindow = Duration(minutes: 10);
+
+  /// 저장하고 저장한 값을 돌려줌. 꺼내기 전의 다른 장소 알림이 있으면 이름을 함께 담음 (#516)
+  Future<PendingAlert> save(PendingAlert incoming) async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final alert = _joinUnread(prefs, incoming);
     await prefs.setString(_keyPlaceId, alert.placeId);
     await prefs.setString(_keyPlaceName, alert.placeName);
     await prefs.setString(_keyDirection, alert.direction.name);
@@ -64,6 +70,36 @@ class PendingAlertStore {
           'tone=${alert.sound.storageValue} '
           'pattern=${alert.vibrationPattern?.name ?? "default"} '
           'coords=${_formatLocation(alert.latitude, alert.longitude, alert.radiusMeters)}',
+    );
+    return alert;
+  }
+
+  /// 방향이 같을 때만 합침 — 다르면 문구("도착"·"출발")가 한쪽에 틀려 새 것만 담음
+  PendingAlert _joinUnread(SharedPreferences prefs, PendingAlert incoming) {
+    final placeId = prefs.getString(_keyPlaceId);
+    final placeName = prefs.getString(_keyPlaceName);
+    final occurredAt = DateTime.tryParse(
+      prefs.getString(_keyOccurredAt) ?? '',
+    );
+    if (placeId == null || placeName == null || occurredAt == null) {
+      return incoming;
+    }
+    final age = incoming.occurredAt.difference(occurredAt);
+    if (placeId == incoming.placeId ||
+        prefs.getString(_keyDirection) != incoming.direction.name ||
+        age.isNegative ||
+        age > _joinWindow) {
+      return incoming;
+    }
+    Diagnostics.log(
+      'pending',
+      'joined with unread place=${shortId(placeId)} '
+          'new=${shortId(incoming.placeId)}',
+    );
+    return incoming.copyWith(
+      placeName: '${incoming.placeName}, $placeName',
+      soundEnabled:
+          incoming.soundEnabled || (prefs.getBool(_keySoundEnabled) ?? false),
     );
   }
 
