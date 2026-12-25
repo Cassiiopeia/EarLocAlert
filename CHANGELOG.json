@@ -1,14 +1,39 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-24T19:58:23Z",
-    "currentVersion": "1.63.0",
+    "lastUpdated": "2026-12-25T02:00:28Z",
+    "currentVersion": "1.63.2",
     "projectType": "flutter",
-    "totalReleases": 151,
+    "totalReleases": 152,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.63.2",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-25",
+      "pr_number": 506,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * 처음 사용 안내가 도착 알림 화면을 가려 알림이 꺼지지 않던 문제를 고쳤습니다\n  * iPhone에서 구매 복원이 제대로 되지 않던 문제를 고쳤습니다",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "처음 사용 안내가 도착 알림 화면을 가려 알림이 꺼지지 않던 문제를 고쳤습니다",
+            "iPhone에서 구매 복원이 제대로 되지 않던 문제를 고쳤습니다"
+          ]
+        }
+      },
+      "parse_method": "markdown",
+      "store_notes": {
+        "en-US": "- Fixed the first-run guide covering the arrival alert, so it couldn't be turned off\n- Fixed purchases not restoring properly on iPhone",
+        "ja-JP": "- 初回ガイドが到着アラーム画面に重なり、アラームを止められない問題を修正しました\n- iPhoneで購入の復元が正しく行われない問題を修正しました",
+        "zh-CN": "- 修复了首次使用引导遮挡到达提醒画面、导致无法关闭提醒的问题\n- 修复了 iPhone 上恢复购买不正常的问题"
+      }
+    },
     {
       "version": "1.63.0",
       "project_type": "flutter",
