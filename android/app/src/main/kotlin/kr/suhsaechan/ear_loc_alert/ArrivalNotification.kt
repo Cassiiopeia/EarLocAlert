@@ -20,18 +20,18 @@ internal class ArrivalNotification(private val context: Context) {
      *
      * 전체화면 인텐트를 건다. 화면이 꺼졌거나 잠겨 있으면 알림 화면이
      * 바로 올라오고, 켜져 있으면 OS 가 헤드업으로 강등한다 — 그 경우는
-     * [launchAlertScreen] 이 담당한다. Android 14+ 에서 권한이 없으면
+     * [AlertWatchService] 의 화면 승격이 담당한다. Android 14+ 에서 권한이 없으면
      * 조용히 헤드업으로 떨어질 뿐 알림 자체는 뜬다.
      */
     fun show(decision: AlertDecision) {
         try {
             createArrivalChannel()
-            val manager = context.getSystemService(NotificationManager::class.java)
-            if (manager == null) {
+            val notificationManager = context.getSystemService(NotificationManager::class.java)
+            if (notificationManager == null) {
                 DiagnosticLog.write(context, "alert", "notification post skipped reason=no_manager")
                 return
             }
-            manager.notify(
+            notificationManager.notify(
                 ARRIVAL_NOTIFICATION_ID,
                 buildArrivalNotification(decision, ongoing = true),
             )
@@ -45,12 +45,12 @@ internal class ArrivalNotification(private val context: Context) {
     /** 사용자가 알림의 "끄기"로 끝냄 > 알림 제거 */
     fun cancel() {
         try {
-            val manager = context.getSystemService(NotificationManager::class.java)
-            if (manager == null) {
+            val notificationManager = context.getSystemService(NotificationManager::class.java)
+            if (notificationManager == null) {
                 DiagnosticLog.write(context, "alert", "notification cancel skipped reason=no_manager")
                 return
             }
-            manager.cancel(ARRIVAL_NOTIFICATION_ID)
+            notificationManager.cancel(ARRIVAL_NOTIFICATION_ID)
         } catch (error: Exception) {
             DiagnosticLog.write(context, "alert", "notification cancel failed error=$error")
         }
@@ -59,8 +59,8 @@ internal class ArrivalNotification(private val context: Context) {
     /** 시간 초과 후 스와이프로 지울 수 있게 다시 단다 */
     fun release(decision: AlertDecision?) {
         try {
-            val manager = context.getSystemService(NotificationManager::class.java) ?: return
-            manager.notify(
+            val notificationManager = context.getSystemService(NotificationManager::class.java) ?: return
+            notificationManager.notify(
                 ARRIVAL_NOTIFICATION_ID,
                 buildArrivalNotification(decision, ongoing = false),
             )
@@ -71,9 +71,9 @@ internal class ArrivalNotification(private val context: Context) {
     }
 
     private fun createArrivalChannel() {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val notificationManager = context.getSystemService(NotificationManager::class.java) ?: return
         val text = AppLocale.localized(context)
-        // 이미 있어도 다시 만든다 — 이름과 설명만 갱신된다 (createWatchChannel 참조, 이슈 #164)
+        // 이미 있어도 다시 만든다 — 이름과 설명만 갱신된다 ([WatchNotifications.createChannel] 참조, 이슈 #164)
         val channel = NotificationChannel(
             ARRIVAL_CHANNEL_ID,
             text.getString(R.string.arrival_channel_name),
@@ -87,7 +87,7 @@ internal class ArrivalNotification(private val context: Context) {
             setSound(null, null)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
-        manager.createNotificationChannel(channel)
+        notificationManager.createNotificationChannel(channel)
     }
 
     private fun buildArrivalNotification(
@@ -147,7 +147,7 @@ internal class ArrivalNotification(private val context: Context) {
     /**
      * 알림의 "끄기" 버튼이 보낼 신호 (이슈 #130).
      *
-     * `getService` 라 **앱 프로세스와 무관하게** 이 서비스가 직접 받는다.
+     * `getService` 라 **앱 프로세스와 무관하게** [AlertWatchService] 가 직접 받는다.
      * 진동을 멈추고 알림까지 지운다.
      */
     private fun stopAlertPendingIntent(): PendingIntent {
@@ -155,7 +155,7 @@ internal class ArrivalNotification(private val context: Context) {
             .setAction(AlertWatchService.ACTION_DISMISS_ALERT)
         return PendingIntent.getService(
             context,
-            REQ_STOP_ALERT,
+            REQUEST_CODE_STOP_ALERT,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -189,6 +189,6 @@ internal class ArrivalNotification(private val context: Context) {
          * 앱 실행용(0)과 달라야 한다 — 같으면 PendingIntent 가 서로 덮어써
          * 버튼을 눌러도 앱만 열린다.
          */
-        private const val REQ_STOP_ALERT = 1
+        private const val REQUEST_CODE_STOP_ALERT = 1
     }
 }

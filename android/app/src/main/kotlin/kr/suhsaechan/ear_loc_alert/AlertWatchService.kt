@@ -1,25 +1,15 @@
 package kr.suhsaechan.ear_loc_alert
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.graphics.drawable.Icon
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.ServiceInfo
-import android.location.Location
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.provider.Settings
 
 /**
@@ -408,14 +398,6 @@ class AlertWatchService : Service() {
         return BackgroundLocationGuard.check(this, WATCH_CHANNEL_ID, reason)
     }
 
-    // ------------------------------------------------------------ 지오펜스 처리
-
-    // ------------------------------------------------------ 중간 단계 감시 (#260)
-
-    // ------------------------------------------------------------ 정밀 감시
-
-    // ---------------------------------------------------- 처리 완료 장소 (#318)
-
     // ---------------------------------------------------------------- 알림 발화
 
     /**
@@ -479,8 +461,6 @@ class AlertWatchService : Service() {
         }
     }
 
-    // ------------------------------------------------------- 도착·출발 알림
-
     /**
      * 알림 화면을 띄운다.
      *
@@ -515,5 +495,4 @@ class AlertWatchService : Service() {
             DiagnosticLog.write(this, "alert", "screen promotion blocked $error")
         }
     }
-
 }
