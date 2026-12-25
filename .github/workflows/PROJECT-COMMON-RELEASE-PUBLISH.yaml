@@ -211,15 +211,8 @@ jobs:
           python3 .github/scripts/version_manager.py sync
           echo "release version: $NEW_VERSION ($BUMP)"
 
-          python3 .github/scripts/changelog_manager.py ai-summary \
-            --commits-file commits.txt \
-            --version "$NEW_VERSION" \
-            --output summary.md \
-            --diff-stat-file diff_stat.txt
-
-          # Same input channel as AUTO-CHANGELOG-CONTROL:
-          # update-from-summary reads ./pr_body.md
-          cp summary.md pr_body.md
+          # ai-summary 명령은 changelog_manager 에 없음 > commit provider 가 커밋 제목으로 pr_body.md 생성
+          COMMIT_RANGE="${LAST_TAG:+${LAST_TAG}..}HEAD" python3 .github/scripts/changelog_providers/commit.py
 
           # note: `grep | sed || echo default` never fires the default (the
           # pipeline exits with sed's 0) — default via ${var:-} instead

@@ -1,14 +1,14 @@
 {
-  "templateVersion": "4.123.0",
-  "installedAt": "2026-11-30 01:35:42",
+  "templateVersion": "4.201.13",
+  "installedAt": "2026-12-25 00:43:25",
   "files": {
     "PROJECT-COMMON-QA-ISSUE-CREATION-BOT.yaml": {
       "installed": "sha256:f389db9772ea2ea4f8cea17f085dfbcb7875de95f6430249bf393f4599c97549",
       "rendered": "sha256:f389db9772ea2ea4f8cea17f085dfbcb7875de95f6430249bf393f4599c97549"
     },
     "PROJECT-COMMON-README-VERSION-UPDATE.yaml": {
-      "installed": "sha256:8c3351946fc7600d87172015731f5a844534547a6f433fe4d9a3e5e901e31080",
-      "rendered": "sha256:8c3351946fc7600d87172015731f5a844534547a6f433fe4d9a3e5e901e31080"
+      "installed": "sha256:e4cea21120cf397c1b6cb0a21d97ffd5475b8758447b97d31170df3cc3f77291",
+      "rendered": "sha256:e4cea21120cf397c1b6cb0a21d97ffd5475b8758447b97d31170df3cc3f77291"
     },
     "PROJECT-COMMON-RELEASE-CHANGELOG.yaml": {
       "installed": "sha256:36d9c211efb17135a4c51f7fdb6afa09f746ee54ae6b22f251560463a24379a7",
@@ -23,8 +23,8 @@
       "rendered": "sha256:814d8b1b225a59990d4f3fdf0294dd6dbbf7bd64d2dcf9dab7bb16cd49f15e5c"
     },
     "PROJECT-COMMON-VERSION-CONTROL.yaml": {
-      "installed": "sha256:a17ddbbde23a9aab37b04e80d3e766f4cb5f86551cac7188a5f5cf451342bbd2",
-      "rendered": "sha256:a17ddbbde23a9aab37b04e80d3e766f4cb5f86551cac7188a5f5cf451342bbd2"
+      "installed": "sha256:cbcea87f2aecc61782b9f29fd2006322831ae7acb261a8629c29e50671399b07",
+      "rendered": "sha256:cbcea87f2aecc61782b9f29fd2006322831ae7acb261a8629c29e50671399b07"
     },
     "PROJECT-COMMON-TEMPLATE-UTIL-VERSION-SYNC.yml": {
       "installed": "sha256:ccda6feb07439bb5ed892c255ec1e6b000296404b7023f46eecd1c600857581c",
@@ -43,12 +43,35 @@
       "rendered": "sha256:d191554ac6e4720e9b4bc0574dbefdece007294664dcb3d730d455794e348f50"
     },
     "PROJECT-COMMON-CLOSE-ISSUES-ON-RELEASE.yaml": {
-      "installed": "sha256:413c297fdbfaf23128aced5215166a4a96c35aa98b5d841a16d6aa90a5d5e3c3",
-      "rendered": "sha256:413c297fdbfaf23128aced5215166a4a96c35aa98b5d841a16d6aa90a5d5e3c3"
+      "installed": "sha256:4bcce87470ff06622766a539c766c015dd1c1134b7488c5393d42d305e131e22",
+      "rendered": "sha256:4bcce87470ff06622766a539c766c015dd1c1134b7488c5393d42d305e131e22"
     },
     "PROJECT-FLUTTER-ANDROID-SELFHOSTED-CICD.yaml": {
       "installed": "sha256:137d8538faf47057e6b0e08c21ade866e39c7ca2afdf76184ed616027d5b8759",
       "rendered": "sha256:137d8538faf47057e6b0e08c21ade866e39c7ca2afdf76184ed616027d5b8759"
+    },
+    "PROJECT-FLUTTER-ANDROID-PLAY-REVIEW-STATE.yaml": {
+      "installed": "sha256:5ceffeb09c5f5a009764541f209d997730e9a0b0425f9f4d6b3b573ca12e3bc5",
+      "rendered": "sha256:5ceffeb09c5f5a009764541f209d997730e9a0b0425f9f4d6b3b573ca12e3bc5"
+    },
+    "PROJECT-FLUTTER-IOS-RERUN.yaml": {
+      "installed": "sha256:61fd30f9d5403aef0dca08b4a807fba4e345a4f792712a94996f1bc9bbc30048",
+      "rendered": "sha256:61fd30f9d5403aef0dca08b4a807fba4e345a4f792712a94996f1bc9bbc30048"
+    },
+    "PROJECT-FLUTTER-IOS-STORE-QUEUE.yaml": {
+      "installed": "sha256:9e9d53f54e563360a0949376cd6398e61e183f9a14ea9ff3213e3c4c680edaa5",
+      "rendered": "sha256:9e9d53f54e563360a0949376cd6398e61e183f9a14ea9ff3213e3c4c680edaa5"
     }
+  },
+  "templates": {
+    ".github/ISSUE_TEMPLATE/bug_report.md": "89e70f8d5645bff6",
+    ".github/ISSUE_TEMPLATE/config.yml": "1f103c6a9dd07cd1",
+    ".github/ISSUE_TEMPLATE/design_request.md": "b49f10230a079d9f",
+    ".github/ISSUE_TEMPLATE/feature_request.md": "015cecf93b5a485d",
+    ".github/ISSUE_TEMPLATE/qa_request.md": "44ff1df9f3750366",
+    ".github/DISCUSSION_TEMPLATE/announcements.yaml": "7fe6bdf3b24a4b2e",
+    ".github/DISCUSSION_TEMPLATE/documents.yaml": "75fbdc75a0d6bd32",
+    ".github/PULL_REQUEST_TEMPLATE.md": "7d6be9f998989e68",
+    ".github/config/issue-labels.yml": "78cb37b8ac4b9552"
   }
 }
