@@ -16,7 +16,8 @@ enum BluetoothDeviceKind {
 class BluetoothDeviceRecords {
   const BluetoothDeviceRecords({required this.isStrict, required this.kinds});
 
-  /// 확인한 기기에서만 소리를 낼 것인가. 쓰던 사람은 질문을 보기 전까지 false
+  /// 새 설치인가: true 면 확인한 기기에서만 소리, 쓰던 사람(false)은 스피커라고 한 기기만 무음.
+  /// 처음 한 번 정하고 바뀌지 않음
   final bool isStrict;
 
   /// 기기 이름 > 답
@@ -41,7 +42,7 @@ class BluetoothDeviceRegistry {
     return File(p.join(base.path, directoryName, _fileName));
   }
 
-  /// 파일이 없으면 쓰던 사람(질문 전), 깨졌으면 확인한 기기 없음(무음 쪽)
+  /// 파일이 없으면 쓰던 사람, 깨졌으면 확인한 기기 없음(무음 쪽)
   Future<BluetoothDeviceRecords> read() async {
     final file = await _file();
     if (!await file.exists()) {
@@ -70,12 +71,12 @@ class BluetoothDeviceRegistry {
     await _write(BluetoothDeviceRecords(isStrict: isNewInstall, kinds: {}));
   }
 
-  /// 질문을 보였거나 답을 받음. 이때부터 확인한 기기에서만 소리
+  /// 질문을 보였거나 답을 받음. [BluetoothDeviceRecords.isStrict] 는 그대로
   Future<void> save(String name, BluetoothDeviceKind kind) async {
     final records = await read();
     await _write(
       BluetoothDeviceRecords(
-        isStrict: true,
+        isStrict: records.isStrict,
         kinds: {...records.kinds, name: kind},
       ),
     );

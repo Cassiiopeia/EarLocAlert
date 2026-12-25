@@ -31,17 +31,20 @@ List<AudioOutput> relevantBluetooth(List<AudioOutput> outputs) {
   ];
 }
 
-/// 순수 함수 (#516). 질문 전(쓰던 사람)은 예전처럼 블루투스면 소리.
-/// 그 뒤는 블루투스가 붙어 있으면 **전부** 이어폰으로 확인돼야 소리 (소리가 어디로 갈지 고를 수 없음)
+/// 순수 함수 (#516). 블루투스가 붙어 있으면 그중 하나라도 걸릴 때 무음 (소리가 어디로 갈지 고를 수 없음).
+/// - 쓰던 사람: "스피커" 라고 답한 기기만 걸림. 안 물은·답 안 한 기기는 예전처럼 소리
+/// - 새 설치: "이어폰" 으로 확인하지 않은 기기는 모두 걸림
 bool canPlaySound(
   List<AudioOutput> outputs,
   BluetoothDeviceRecords records,
 ) {
   final hasPersonal = outputs.any((o) => o.kind == OutputKind.personal);
   final bluetooth = relevantBluetooth(outputs);
-  if (!records.isStrict) return hasPersonal || bluetooth.isNotEmpty;
   if (bluetooth.isEmpty) return hasPersonal;
-  return bluetooth.every(
-    (o) => records.kinds[o.name] == BluetoothDeviceKind.earphone,
-  );
+  return bluetooth.every((o) {
+    final kind = records.kinds[o.name];
+    return records.isStrict
+        ? kind == BluetoothDeviceKind.earphone
+        : kind != BluetoothDeviceKind.speaker;
+  });
 }

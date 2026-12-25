@@ -73,7 +73,19 @@ class AlertScreen extends StatelessWidget {
 
   bool get _isExit => session.direction == AlertDirection.exit;
 
-  Widget _card(Widget map) => cardBuilder?.call(map) ?? map;
+  /// 카드는 화면의 이 비율까지만 — 큰 글자에서는 안에서 스크롤 (장소명과 해제 버튼 자리를 지킴)
+  static const double _cardMaxHeightRatio = 0.45;
+
+  Widget _card(Widget map, double screenHeight) {
+    final builder = cardBuilder;
+    if (builder == null) return map;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: screenHeight * _cardMaxHeightRatio,
+      ),
+      child: SingleChildScrollView(child: builder(map)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +118,7 @@ class AlertScreen extends StatelessWidget {
                             .clamp(_mapCardMinHeight, _mapCardMaxHeight),
                       )
                     : const SizedBox.shrink(),
+                constraints.maxHeight,
               ),
               // **지도가 없으면 버튼이 원래 크기로 돌아간다.** 카드가 빠진
               // 자리에 회색 사각형이나 오류 문구를 두지 않는다 — 알림

@@ -40,7 +40,7 @@ Future<void> askUnknownBluetoothDevice(
     final kind = await showAppBottomSheet<BluetoothDeviceKind>(
       context,
       builder: (sheetContext) {
-        // 시트가 실제로 뜬 때부터 "질문을 봄" (알림 중이면 뜨지 않음)
+        // 시트가 실제로 뜬 때부터 "물어봄" (다시 묻지 않음) (알림 중이면 뜨지 않음)
         if (!isShown) {
           isShown = true;
           unawaited(registry.save(name, BluetoothDeviceKind.unanswered));
@@ -87,8 +87,8 @@ class BluetoothQuestionSheet extends StatelessWidget {
 
 /// 홈에 붙어, 앱을 열거나 돌아올 때 질문 (#516)
 ///
-/// 처음 한 번은 새 설치인지 가름: 등록한 장소가 없으면 처음부터 확인한 기기만 소리.
-/// 장소가 있으면 쓰던 사람이라 질문을 보기 전까지 예전처럼 소리
+/// 처음 한 번은 새 설치인지 가름: 등록한 장소가 없으면 확인한 기기만 소리.
+/// 장소가 있으면 쓰던 사람이라 "스피커" 라고 답한 기기만 무음
 class BluetoothQuestionTrigger extends StatefulWidget {
   const BluetoothQuestionTrigger({
     required this.placeCount,
@@ -178,6 +178,10 @@ class AlertBluetoothCard extends StatefulWidget {
 }
 
 class _AlertBluetoothCardState extends State<AlertBluetoothCard> {
+  /// 누를 자리 최소 높이
+  static const double _buttonMinHeight = 48;
+  static const double _maxTextScale = 1.4;
+
   /// 물을 기기와 지금 답 (null = 물은 적 없음)
   ({String name, BluetoothDeviceKind? kind, bool wasStrict})? _device;
 
@@ -197,7 +201,7 @@ class _AlertBluetoothCardState extends State<AlertBluetoothCard> {
       if (pending.isEmpty) return;
       final name = pending.first;
       final kind = records.kinds[name];
-      // 화면에 보인 것이 곧 "질문을 봄". 지금 알림은 이미 판정이 끝나 그대로
+      // 화면에 보인 것이 곧 "물어봄" (홈에서 다시 묻지 않음)
       if (kind == null) {
         await widget.registry.save(name, BluetoothDeviceKind.unanswered);
       }
@@ -236,8 +240,27 @@ class _AlertBluetoothCardState extends State<AlertBluetoothCard> {
         ? l10n.btDeviceSilentUnknown
         : l10n.btDeviceQuestionTitle;
     final name = device.name.isEmpty ? l10n.btDeviceUnnamed : device.name;
+    // 큰 글자에서도 등록 버튼이 화면에 남게 카드 글자만 상한을 둠 (#516)
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: _maxTextScale,
+      child: Builder(builder: (context) => _card(context, reason, name, isSpeaker)),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    String reason,
+    String name,
+    bool isSpeaker,
+  ) {
+    final l10n = context.l10n;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: context.appColors.surface,
@@ -261,6 +284,10 @@ class _AlertBluetoothCardState extends State<AlertBluetoothCard> {
           ),
           const SizedBox(height: AppSpacing.sm),
           FilledButton.tonal(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(_buttonMinHeight),
+              visualDensity: VisualDensity.standard,
+            ),
             onPressed: () => _answer(BluetoothDeviceKind.earphone),
             child: Text(
               l10n.btDeviceRegister,
@@ -269,8 +296,13 @@ class _AlertBluetoothCardState extends State<AlertBluetoothCard> {
           ),
           if (!isSpeaker)
             TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(_buttonMinHeight),
+                visualDensity: VisualDensity.standard,
+                textStyle: context.appTextStyles.body,
+              ),
               onPressed: () => _answer(BluetoothDeviceKind.speaker),
-              child: Text(l10n.btDeviceSpeaker),
+              child: Text(l10n.btDeviceSpeaker, textAlign: TextAlign.center),
             ),
         ],
       ),
