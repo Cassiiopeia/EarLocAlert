@@ -4,6 +4,7 @@ import '../../core/diagnostics/diagnostics.dart';
 import '../../core/platform/channel_names.dart';
 import '../../features/geofence/domain/position_sample.dart';
 import '../../features/geofence/domain/watch_tier.dart';
+import 'background_strings.dart';
 
 /// 네이티브 적응형 감시를 켜고 끄는 경계 (이슈 #231)
 ///
@@ -77,8 +78,12 @@ class IosWatchChannel implements IosWatchPlatform {
   @override
   Future<({bool started, String? reason})> start(WatchTier tier) async {
     try {
+      // 권한이 낮아지는 순간 네이티브가 낼 알림 문구 (#516)
+      final strings = await loadBackgroundStrings();
       final result = await _channel.invokeMapMethod<String, Object?>('start', {
         'tier': tier.name,
+        'warningTitle': strings.locationAccessWarningTitle,
+        'warningBody': strings.locationAccessWarningBody,
       });
       return (
         started: result?['started'] == true,
@@ -86,6 +91,20 @@ class IosWatchChannel implements IosWatchPlatform {
       );
     } on Object catch (error) {
       return (started: false, reason: 'channel_error $error');
+    }
+  }
+
+  /// 지금 위치 권한과 정확도 (#516). 못 읽으면 둘 다 null — 모르는 것으로 경고하지 않음
+  Future<({String? authorization, String? accuracy})> readAccess() async {
+    try {
+      final status = await _channel.invokeMapMethod<String, Object?>('status');
+      return (
+        authorization: status?['authorization'] as String?,
+        accuracy: status?['accuracy'] as String?,
+      );
+    } on Object catch (error) {
+      Diagnostics.log('watch', 'ios location access read failed error=$error');
+      return (authorization: null, accuracy: null);
     }
   }
 

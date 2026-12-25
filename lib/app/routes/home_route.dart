@@ -115,6 +115,9 @@ class _HomeRouteState extends ConsumerState<_HomeRoute>
             ReliabilityGap.lockScreenAlarm =>
               context.l10n.settingsLockAlarmTitle,
             ReliabilityGap.vibration => context.l10n.homeGapVibration,
+            ReliabilityGap.preciseLocation =>
+              context.l10n.homeGapPreciseLocation,
+            ReliabilityGap.alwaysLocation => context.l10n.homeGapAlwaysLocation,
           },
       ],
       // 무료 상한·기기 한도를 먼저 본다 (#294). 등록 화면은 push (이슈 #97)

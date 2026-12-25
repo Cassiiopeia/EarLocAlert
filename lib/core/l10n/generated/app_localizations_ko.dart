@@ -1062,6 +1062,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeGapVibration => '진동';
 
   @override
+  String get homeGapPreciseLocation => '위치 > 정확한 위치';
+
+  @override
+  String get homeGapAlwaysLocation => '위치 > 항상';
+
+  @override
+  String get locationAccessWarningTitle => '도착 알림이 안 울릴 수 있어요';
+
+  @override
+  String get locationAccessWarningBody =>
+      '아이폰 설정 > 이 앱 > 위치에서 \"항상\"과 \"정확한 위치\"를 켜 주세요.';
+
+  @override
   String get settingsLockScreenNotifyTitle => '잠금 화면에 표시';
 
   @override

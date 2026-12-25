@@ -1108,6 +1108,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGapVibration => 'Vibration';
 
   @override
+  String get homeGapPreciseLocation => 'Location > Precise Location';
+
+  @override
+  String get homeGapAlwaysLocation => 'Location > Always';
+
+  @override
+  String get locationAccessWarningTitle => 'Arrival alerts may not ring';
+
+  @override
+  String get locationAccessWarningBody =>
+      'In iPhone Settings > this app > Location, choose Always and turn on Precise Location.';
+
+  @override
   String get settingsLockScreenNotifyTitle => 'Show on Lock Screen';
 
   @override
