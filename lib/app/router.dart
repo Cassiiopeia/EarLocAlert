@@ -162,7 +162,13 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const AdBannerFrame(child: _HomeRoute()),
+        builder: (context, state) => BluetoothQuestionTrigger(
+          placeCount: () => ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(placeRepositoryProvider).count(),
+          child: const AdBannerFrame(child: _HomeRoute()),
+        ),
       ),
       GoRoute(
         path: AppRoutes.placeNew,

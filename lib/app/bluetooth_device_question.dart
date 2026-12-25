@@ -85,6 +85,76 @@ class BluetoothQuestionSheet extends StatelessWidget {
   }
 }
 
+/// 홈에 붙어, 앱을 열거나 돌아올 때 질문 (#516)
+///
+/// 처음 한 번은 새 설치인지 가름: 등록한 장소가 없으면 처음부터 확인한 기기만 소리.
+/// 장소가 있으면 쓰던 사람이라 질문을 보기 전까지 예전처럼 소리
+class BluetoothQuestionTrigger extends StatefulWidget {
+  const BluetoothQuestionTrigger({
+    required this.placeCount,
+    required this.child,
+    this.registry = const BluetoothDeviceRegistry(),
+    this.names = connectedBluetoothNames,
+    super.key,
+  });
+
+  final Future<int> Function() placeCount;
+  final Widget child;
+  final BluetoothDeviceRegistry registry;
+  final BluetoothNames names;
+
+  @override
+  State<BluetoothQuestionTrigger> createState() =>
+      _BluetoothQuestionTriggerState();
+}
+
+class _BluetoothQuestionTriggerState extends State<BluetoothQuestionTrigger>
+    with WidgetsBindingObserver {
+  bool _isAsking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_ask()));
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_ask());
+  }
+
+  Future<void> _ask() async {
+    if (_isAsking || !mounted) return;
+    _isAsking = true;
+    try {
+      await widget.registry.initialize(
+        isNewInstall: await widget.placeCount() == 0,
+      );
+      // 다른 화면(장소 등록 등) 위에는 열지 않음. 다음에 홈에서 다시
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      await askUnknownBluetoothDevice(
+        context,
+        registry: widget.registry,
+        names: widget.names,
+      );
+    } on Object catch (error) {
+      Diagnostics.log('audio', 'bluetooth question setup failed error=$error');
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// 알림 화면의 기기 카드: 왜 조용한지 한 줄, 또는 같은 질문 (#516)
 ///
 /// 보일 것이 없으면 [fallback] (장소 지도)
