@@ -22,13 +22,14 @@
 # - 위 판정과 무관하게 version 값을 직접 수정해도 됩니다
 #
 # 프로젝트 타입별 동기화 파일:
+# - flutter: pubspec.yaml (version: x.y.z+i, includes buildNumber)
 # - spring: build.gradle (version = "x.y.z")
-# - flutter: pubspec.yaml (version: x.y.z+i, buildNumber 포함)
-# - react/node: package.json ("version": "x.y.z")
-# - react-native: iOS Info.plist 또는 Android build.gradle
-# - react-native-expo: app.json (expo.version)
 # - python: pyproject.toml (version = "x.y.z")
-# - basic/기타: version.yml 파일만 사용
+# - react: package.json ("version": "x.y.z")
+# - react-native: iOS Info.plist or Android build.gradle
+# - react-native-expo: app.json (expo.version)
+# - node: package.json ("version": "x.y.z")
+# - basic: version.yml only
 #
 # 연관된 워크플로우:
 # - .github/workflows/PROJECT-VERSION-CONTROL.yaml
@@ -40,37 +41,33 @@
 # - 버전은 항상 높은 버전으로 자동 동기화됩니다
 # ===================================================================
 
-version: "1.63.0"
-# 90136 은 Play 에 이미 올라간 QA 번들의 코드다(#262). Play 는 코드를 지우거나 낮출 수 없어
-# 이보다 작은 코드는 모두 거부된다. 그래서 이 값은 90136 보다 커야 한다 — 낮추지 않는다.
-version_code: 90197 # app build number
+version: "1.63.1"
+version_code: 90198 # app build number
 project_types: ["flutter"]   # 멀티타입 배열 — 첫 항목이 primary, 직접 편집 가능
 project_paths:                # 타입별 프로젝트 폴더 (레포 루트 기준 상대경로)
   flutter: "."   # pubspec.yaml
 metadata:
-  last_updated: "2026-12-24 19:58:22"
-  last_updated_by: "Cassiiopeia"
+  last_updated: "2026-12-25 09:46:01"
+  last_updated_by: "suhsaechan"
   default_branch: "main"
   integrated_from: "projectops"
-  integration_date: "2026-10-10"
+  integration_date: "2026-12-25"
   template:
     source: "projectops"
-    version: "4.38.0"
+    version: "4.201.13"
     mode: "full"   # 통합 범위(full/version/workflows) — 업데이트 모드 재실행 기준
-    integrated_date: "2026-10-10"
-    last_update_date: "2026-10-10"
+    integrated_date: "2026-12-25"
+    last_update_date: "2026-12-25"
     options:
-      # finish-issue refuses to close an issue without result evidence (projectops #1774)
-      evidence:
-        level: block
       intent: "none"   # 프로젝트 성격(app/library/both/none/manual) — 배포 질문 유도 기준
       deploy: "none"
       publish: []
       secret_backup: true
-      excluded_workflows: ["PROJECT-FLUTTER-ANDROID-SELFHOSTED-CICD.yaml"]   # 업데이트가 절대 설치하지 않을 워크플로우 파일 (직접 수정 가능) — 현역 SYNOLOGY-CICD 와 중복 배포 방지
       semver_auto: true   # 커밋 제목으로 버전 승격 폭 결정 (false면 항상 patch)
-      store_locales: ["ko-KR", "en-US", "ja-JP", "zh-CN"]   # 스토어 릴리스 노트 언어(첫 항목이 기본 언어, projectops#829). 번역 없는 언어는 그 언어의 일반 문장 (#474)
       projects_sync: false   # GitHub Projects 상태 동기화 워크플로우 포함 여부
+      issue_assignment: false   # 기여자 /assign 이슈 담당 워크플로우 포함 여부
+      excluded_workflows: ["PROJECT-FLUTTER-ANDROID-SELFHOSTED-CICD.yaml"]   # 업데이트가 절대 설치하지 않을 워크플로우 파일 (직접 수정 가능)
+      store_locales: ["ko-KR", "en-US", "ja-JP", "zh-CN"]   # 스토어 릴리스 노트 언어 목록, 첫 항목이 기본 언어 (미기재면 모든 스토어 언어에 같은 문구)
       language: ko   # 이슈/PR 템플릿 언어 (en | ko)
       label_style: ko   # 상태 라벨 표기 (en: status: todo / ko: 작업전)
       code_review:
@@ -79,6 +76,8 @@ metadata:
       changelog:
         provider: "commit"
         base_url: ""
+      evidence:
+        level: block
 
 deploy:                          # 마법사가 기억하는 배포 설정 (비민감 / 직접 수정 가능)
   flutter:
