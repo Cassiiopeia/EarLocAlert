@@ -10,7 +10,7 @@ import android.content.Context
 internal class WatchNotifications(private val context: Context) {
 
     fun createChannel() {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val notificationManager = context.getSystemService(NotificationManager::class.java) ?: return
         val text = AppLocale.localized(context)
         // **이미 있어도 다시 만든다.** OS 는 채널 이름과 설명을 만든 시점의 언어로
         // 굳히지만, 같은 아이디로 다시 만들면 이름과 설명만 갱신되고 진동과 소리
@@ -27,7 +27,7 @@ internal class WatchNotifications(private val context: Context) {
             enableVibration(false)
             setSound(null, null)
         }
-        manager.createNotificationChannel(channel)
+        notificationManager.createNotificationChannel(channel)
     }
 
     fun build(): Notification {

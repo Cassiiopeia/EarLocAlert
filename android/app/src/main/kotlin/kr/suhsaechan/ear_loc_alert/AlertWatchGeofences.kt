@@ -1,7 +1,6 @@
 package kr.suhsaechan.ear_loc_alert
 
 import android.content.Intent
-import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.ACTION_SYNC_GEOFENCES
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_ENTERED
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_GEOFENCES
 import kr.suhsaechan.ear_loc_alert.AlertWatchService.Companion.EXTRA_LATITUDE
