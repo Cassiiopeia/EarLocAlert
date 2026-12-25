@@ -772,5 +772,15 @@
   "proRowRingsOnce": "仅响一次",
   "proRowAccent": "强调色",
   "proValueDefaultAccent": "薄荷绿",
-  "proValueColorCount": "{count}种"
+  "proValueColorCount": "{count}种",
+  "btDeviceQuestionTitle": "这是你的耳机吗？",
+  "btDeviceQuestionBody": "只有登记为耳机的蓝牙设备才会播放提示音。音箱只会振动。",
+  "btDeviceEarphone": "是我的耳机",
+  "btDeviceSpeaker": "是音箱",
+  "btDeviceSilentUnknown": "不确定是否为耳机，因此没有播放声音",
+  "btDeviceSilentSpeaker": "该设备登记为音箱，因此没有播放声音",
+  "btDeviceRegister": "登记为我的耳机",
+  "btDevicesTitle": "蓝牙音频设备",
+  "btDevicesEmpty": "连接蓝牙设备后打开应用，就会显示在这里",
+  "btDeviceUnnamed": "未命名设备"
 }

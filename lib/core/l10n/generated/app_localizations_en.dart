@@ -2238,4 +2238,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String proValueColorCount(int count) {
     return '$count colors';
   }
+
+  @override
+  String get btDeviceQuestionTitle => 'Is this your earphone?';
+
+  @override
+  String get btDeviceQuestionBody =>
+      'Alert sound plays only on Bluetooth devices you mark as earphones. Speakers get vibration only.';
+
+  @override
+  String get btDeviceEarphone => 'My earphone';
+
+  @override
+  String get btDeviceSpeaker => 'A speaker';
+
+  @override
+  String get btDeviceSilentUnknown =>
+      'No sound: we don’t know if this is an earphone';
+
+  @override
+  String get btDeviceSilentSpeaker =>
+      'No sound: this device is marked as a speaker';
+
+  @override
+  String get btDeviceRegister => 'Mark as my earphone';
+
+  @override
+  String get btDevicesTitle => 'Bluetooth audio devices';
+
+  @override
+  String get btDevicesEmpty =>
+      'Connect a Bluetooth device and open the app to see it here';
+
+  @override
+  String get btDeviceUnnamed => 'Unnamed device';
 }

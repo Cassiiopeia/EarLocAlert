@@ -77,6 +77,7 @@ class SettingsLockScreenAlarm {
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     required this.onOpenVolumeSettings,
+    required this.onOpenBluetoothDevices,
     required this.onOpenVibrationSettings,
     required this.onOpenVibrationPatternSettings,
     required this.onOpenDiagnostics,
@@ -122,6 +123,9 @@ class SettingsScreen extends StatelessWidget {
   final VoidCallback? onUnlockPro;
 
   final VoidCallback onOpenVolumeSettings;
+
+  /// 블루투스 소리 기기 (#516). 시트는 app 계층이 연다
+  final VoidCallback onOpenBluetoothDevices;
 
   /// 진동 세기 (이슈 #103)
   final VoidCallback onOpenVibrationSettings;

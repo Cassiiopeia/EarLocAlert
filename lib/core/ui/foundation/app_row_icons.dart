@@ -11,6 +11,7 @@ abstract final class AppRowIcons {
   static const IconData vibrationIntensity = Icons.vibration_outlined;
   static const IconData vibrationPattern = Icons.graphic_eq_outlined;
   static const IconData alertVolume = Icons.tune_outlined;
+  static const IconData bluetoothDevices = Icons.headphones_outlined;
   static const IconData alertSoundSwitch = Icons.volume_up_outlined;
   static const IconData alertSound = Icons.music_note_outlined;
   static const IconData lockScreenAlarm = Icons.alarm_outlined;

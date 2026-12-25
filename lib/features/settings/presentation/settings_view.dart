@@ -44,6 +44,11 @@ extension _SettingsView on SettingsScreen {
                   title: context.l10n.settingsVolumeTitle,
                   onTap: onOpenVolumeSettings,
                 ),
+                GroupedListRow.navigation(
+                  icon: AppRowIcons.bluetoothDevices,
+                  title: context.l10n.btDevicesTitle,
+                  onTap: onOpenBluetoothDevices,
+                ),
                 // 화면이 꺼진 채 도착했을 때 무엇이 보이는지를 정하는 항목이라 알림 묶음에 둔다
                 if (lockScreenAlarm != null)
                   _LockScreenAlarmTile(alarm: lockScreenAlarm!),

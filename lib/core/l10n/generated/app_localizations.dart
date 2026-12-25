@@ -4067,6 +4067,66 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{count}가지'**
   String proValueColorCount(int count);
+
+  /// No description provided for @btDeviceQuestionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기는 내 이어폰인가요?'**
+  String get btDeviceQuestionTitle;
+
+  /// No description provided for @btDeviceQuestionBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어폰으로 등록한 블루투스 기기에서만 알림음을 내요. 스피커라면 진동만 울려요.'**
+  String get btDeviceQuestionBody;
+
+  /// No description provided for @btDeviceEarphone.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어폰이에요'**
+  String get btDeviceEarphone;
+
+  /// No description provided for @btDeviceSpeaker.
+  ///
+  /// In ko, this message translates to:
+  /// **'스피커예요'**
+  String get btDeviceSpeaker;
+
+  /// No description provided for @btDeviceSilentUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어폰인지 몰라 소리를 내지 않았어요'**
+  String get btDeviceSilentUnknown;
+
+  /// No description provided for @btDeviceSilentSpeaker.
+  ///
+  /// In ko, this message translates to:
+  /// **'스피커로 등록한 기기라 소리를 내지 않았어요'**
+  String get btDeviceSilentSpeaker;
+
+  /// No description provided for @btDeviceRegister.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 이어폰으로 등록'**
+  String get btDeviceRegister;
+
+  /// No description provided for @btDevicesTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'블루투스 소리 기기'**
+  String get btDevicesTitle;
+
+  /// No description provided for @btDevicesEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'블루투스 기기를 연결하고 앱을 열면 여기에 나와요'**
+  String get btDevicesEmpty;
+
+  /// No description provided for @btDeviceUnnamed.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 없는 기기'**
+  String get btDeviceUnnamed;
 }
 
 class _AppLocalizationsDelegate

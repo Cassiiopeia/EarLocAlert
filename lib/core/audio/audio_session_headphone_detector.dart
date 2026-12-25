@@ -1,5 +1,7 @@
 import 'package:audio_session/audio_session.dart';
+import 'bluetooth_device_registry.dart';
 import 'headphone_detector.dart';
+import 'headphone_policy.dart';
 
 /// `audio_session` 으로 출력 장치를 확인한다 (docs/10-DECISIONS.md 018)
 ///
@@ -7,7 +9,11 @@ import 'headphone_detector.dart';
 /// 써야 하는데, 목록이 두 곳에 복사되면 언젠가 어긋나고 그 방향이
 /// "새 장치가 한쪽에만 추가됨" 이라 스피커로 새는 사고가 된다.
 class AudioSessionHeadphoneDetector implements HeadphoneDetector {
-  const AudioSessionHeadphoneDetector();
+  const AudioSessionHeadphoneDetector({
+    this.registry = const BluetoothDeviceRegistry(),
+  });
+
+  final BluetoothDeviceRegistry registry;
 
   /// 본인 귀로만 들어가는 출력.
   ///
@@ -30,9 +36,26 @@ class AudioSessionHeadphoneDetector implements HeadphoneDetector {
   };
 
   @override
-  Future<bool> isConnected() async {
+  Future<bool> isConnected() async =>
+      canPlaySound(await outputs(), await registry.read());
+
+  /// 지금 연결된 출력 장치
+  Future<List<AudioOutput>> outputs() async {
     final session = await AudioSession.instance;
     final devices = await session.getDevices(includeInputs: false);
-    return devices.any((device) => headphoneTypes.contains(device.type));
+    return [
+      for (final device in devices)
+        (kind: _kindOf(device.type), name: device.name),
+    ];
+  }
+
+  static OutputKind _kindOf(AudioDeviceType type) {
+    if (!headphoneTypes.contains(type)) return OutputKind.other;
+    return switch (type) {
+      AudioDeviceType.bluetoothA2dp ||
+      AudioDeviceType.bluetoothLe => OutputKind.bluetoothMedia,
+      AudioDeviceType.bluetoothSco => OutputKind.bluetoothCall,
+      _ => OutputKind.personal,
+    };
   }
 }

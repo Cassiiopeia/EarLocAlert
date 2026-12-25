@@ -2143,4 +2143,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String proValueColorCount(int count) {
     return '$count色';
   }
+
+  @override
+  String get btDeviceQuestionTitle => 'この機器はあなたのイヤホンですか？';
+
+  @override
+  String get btDeviceQuestionBody =>
+      'イヤホンとして登録したBluetooth機器でのみ通知音を鳴らします。スピーカーの場合は振動のみです。';
+
+  @override
+  String get btDeviceEarphone => 'イヤホンです';
+
+  @override
+  String get btDeviceSpeaker => 'スピーカーです';
+
+  @override
+  String get btDeviceSilentUnknown => 'イヤホンか分からないため、音を鳴らしませんでした';
+
+  @override
+  String get btDeviceSilentSpeaker => 'スピーカーとして登録した機器のため、音を鳴らしませんでした';
+
+  @override
+  String get btDeviceRegister => '自分のイヤホンとして登録';
+
+  @override
+  String get btDevicesTitle => 'Bluetoothオーディオ機器';
+
+  @override
+  String get btDevicesEmpty => 'Bluetooth機器を接続してアプリを開くと、ここに表示されます';
+
+  @override
+  String get btDeviceUnnamed => '名前のない機器';
 }

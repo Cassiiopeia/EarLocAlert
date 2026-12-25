@@ -772,5 +772,15 @@
   "proRowRingsOnce": "一度だけ鳴らす",
   "proRowAccent": "アクセントカラー",
   "proValueDefaultAccent": "ミント",
-  "proValueColorCount": "{count}色"
+  "proValueColorCount": "{count}色",
+  "btDeviceQuestionTitle": "この機器はあなたのイヤホンですか？",
+  "btDeviceQuestionBody": "イヤホンとして登録したBluetooth機器でのみ通知音を鳴らします。スピーカーの場合は振動のみです。",
+  "btDeviceEarphone": "イヤホンです",
+  "btDeviceSpeaker": "スピーカーです",
+  "btDeviceSilentUnknown": "イヤホンか分からないため、音を鳴らしませんでした",
+  "btDeviceSilentSpeaker": "スピーカーとして登録した機器のため、音を鳴らしませんでした",
+  "btDeviceRegister": "自分のイヤホンとして登録",
+  "btDevicesTitle": "Bluetoothオーディオ機器",
+  "btDevicesEmpty": "Bluetooth機器を接続してアプリを開くと、ここに表示されます",
+  "btDeviceUnnamed": "名前のない機器"
 }
