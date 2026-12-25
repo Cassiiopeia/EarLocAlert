@@ -61,7 +61,9 @@
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules">
         <!-- showWhenLocked·turnScreenOn (이슈 #74) — 전체화면 알림과 감시
              서비스가 이 액티비티를 띄운다. 잠긴 화면 뒤에서 조용히 실행만
              되면 알림이 아니다. API 27 미만은 속성을 무시하며 그 경우

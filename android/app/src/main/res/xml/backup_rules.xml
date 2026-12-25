@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위치 좌표가 든 진단 기록만 백업에서 뺌 (#516). 장소 DB·음원·설정은 그대로 백업됨.
+     파일 이름은 Dart DiagnosticLogSource 와 같아야 함. 와일드카드는 지원되지 않음 -->
+<full-backup-content>
+    <exclude domain="file" path="diagnostic.log" />
+    <exclude domain="file" path="diagnostic.1.log.gz" />
+    <exclude domain="file" path="diagnostic.app.log" />
+    <exclude domain="file" path="diagnostic.app.1.log.gz" />
+    <exclude domain="file" path="diagnostic.bg.log" />
+    <exclude domain="file" path="diagnostic.bg.1.log.gz" />
+</full-backup-content>
