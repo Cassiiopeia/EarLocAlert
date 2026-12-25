@@ -37,7 +37,10 @@ enum AlertSuppression {
   ///
   /// 직전 측정 대비 이동 속도가 비현실적이다. OS 측위가 흔들리면
   /// 1km 떨어진 곳에서 진입 이벤트가 오고 몇 초 뒤 되돌아간다.
-  implausibleJump;
+  implausibleJump,
+
+  /// 이탈 여유 안쪽에서 OS 가 이탈·진입을 오간 것 (#516). 나간 적이 없으므로 다시 울리지 않음
+  boundaryBounce;
 
   /// 로그에 남길 고정 영문 토큰. **여기가 단일 출처다** —
   /// 호출부에서 문자열을 조립하면 표현이 갈린다.
@@ -49,6 +52,7 @@ enum AlertSuppression {
     directionMismatch => 'direction_mismatch',
     outsideSchedule => 'outside_schedule',
     implausibleJump => 'location_jump',
+    boundaryBounce => 'boundary_bounce',
   };
 }
 

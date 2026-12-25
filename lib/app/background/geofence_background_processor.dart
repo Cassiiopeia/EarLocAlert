@@ -91,6 +91,13 @@ class GeofenceBackgroundProcessor {
   static const Duration _baselineRecoveryAfter = Duration(seconds: 30);
   final DateTime Function() _clock;
 
+  /// 이탈 여유(규칙 1) 안쪽 좌표로 OS 이탈이 온 장소와 그 시각 (#516).
+  /// 메모리에만 둠: 프로세스가 새로 뜨면 비어 있어 울리는 쪽으로 틀림
+  final Map<String, DateTime> _boundaryExits = {};
+
+  /// 이 시간 안의 재진입은 경계 왕복으로 봄
+  static const Duration _boundaryBounceWindow = Duration(minutes: 10);
+
   /// OS 지오펜스 이벤트 하나를 처리하고 **알림까지 발행한다.**
   ///
   /// [latitude]/[longitude] 는 이벤트 시점 기기 좌표 — Android 만 주고
@@ -203,6 +210,19 @@ class GeofenceBackgroundProcessor {
       );
     }
 
+    if (evaluation.transition == GeofenceTransition.exited &&
+        latitude != null &&
+        longitude != null &&
+        _isWithinExitMargin(
+          place.toGeofenceTarget(),
+          latitude: latitude,
+          longitude: longitude,
+        )) {
+      _boundaryExits[placeId] = _clock().toUtc();
+    } else if (evaluation.transition == GeofenceTransition.exited) {
+      _boundaryExits.remove(placeId);
+    }
+
     final decision = _decide(
       place: place,
       target: place.toGeofenceTarget(),
@@ -272,6 +292,13 @@ class GeofenceBackgroundProcessor {
         current: current,
         sample: sample,
       );
+
+      // 정밀 측정이 여유 밖을 확인하면 진짜로 나간 것
+      if (evaluation.transition != GeofenceTransition.deferred &&
+          sample.distanceToMeters(target.latitude, target.longitude) >
+              target.radiusMeters + _evaluator.exitMarginFor(target)) {
+        _boundaryExits.remove(place.id);
+      }
 
       await _states.updateState(place.id, evaluation.state);
       _logTransitionIfChanged(
@@ -402,11 +429,19 @@ class GeofenceBackgroundProcessor {
     // **왜 안 울렸는지가 이 앱에서 가장 자주 묻는 질문이다** (이슈 #127).
     // 여섯 가지 사유를 갈라 남긴다 — 특히 정확도 부족(deferred)은
     // "움직이지 않아서"와 구분되어야 한다.
-    final suppression = suppressionOf(
+    var suppression = suppressionOf(
       target: target,
       transition: transition,
       scheduleActive: isScheduleActive(target.schedules, now.toLocal()),
     );
+    if (transition == GeofenceTransition.entered) {
+      final exitedAt = _boundaryExits.remove(target.placeId);
+      if (suppression == null &&
+          exitedAt != null &&
+          now.toUtc().difference(exitedAt) < _boundaryBounceWindow) {
+        suppression = AlertSuppression.boundaryBounce;
+      }
+    }
 
     if (logQuietDecision || suppression != AlertSuppression.noTransition) {
       Diagnostics.log(
@@ -456,6 +491,21 @@ class GeofenceBackgroundProcessor {
               radiusMeters: place.radiusMeters,
             ),
     );
+  }
+
+  /// OS 이탈 좌표가 아직 이탈 여유 안쪽인가
+  bool _isWithinExitMargin(
+    GeofenceTarget target, {
+    required double latitude,
+    required double longitude,
+  }) {
+    final distance = PositionSample(
+      latitude: latitude,
+      longitude: longitude,
+      accuracyMeters: 0,
+      timestamp: _clock().toUtc(),
+    ).distanceToMeters(target.latitude, target.longitude);
+    return distance <= target.radiusMeters + _evaluator.exitMarginFor(target);
   }
 
   /// 판단 결과 저장: 이력 기록 > 울린 한 번만 장소 끄기
