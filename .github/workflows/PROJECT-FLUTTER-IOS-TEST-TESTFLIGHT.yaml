@@ -124,7 +124,7 @@ jobs:
       # Fetched from the default branch — the merge ref of a PR closed event may already be gone
       - name: Check out the message catalog
         continue-on-error: true
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           sparse-checkout: |
             .github/scripts/i18n
@@ -144,7 +144,7 @@ jobs:
 
       - name: Check that the branch exists
         id: verify_branch
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BRANCH_NAME: ${{ github.event.client_payload.branch_name }}
         with:
@@ -204,7 +204,7 @@ jobs:
         id: progress
         if: github.event.client_payload.pr_number != ''
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BRANCH_NAME: ${{ github.event.client_payload.branch_name }}
         with:
@@ -252,7 +252,7 @@ jobs:
       - name: Update progress - cancelled (notify job)
         if: cancelled() && github.event_name == 'repository_dispatch' && steps.progress.outputs.comment_id != ''
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           COMMENT_ID: ${{ steps.progress.outputs.comment_id }}
           START_TIME: ${{ steps.progress.outputs.start_time }}
@@ -351,7 +351,7 @@ jobs:
       # Fetched from the default branch — the merge ref of a PR closed event may already be gone
       - name: Check out the message catalog
         continue-on-error: true
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           sparse-checkout: |
             .github/scripts/i18n
@@ -370,7 +370,7 @@ jobs:
           rm -rf .projectops-messages
 
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.branch_name || github.ref }}
@@ -583,7 +583,7 @@ jobs:
           echo "----------------------------------------"
 
       - name: Upload release notes
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-notes
           # Release notes are created in APP_ROOT, but artifact actions use the repo root, so the prefix is needed
@@ -591,7 +591,7 @@ jobs:
           retention-days: 1
 
       - name: Upload project files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: project-files
           # Artifact actions ignore defaults (working-directory) and always use the repo root, so the APP_ROOT prefix is needed
@@ -610,7 +610,7 @@ jobs:
       # Progress update - preparation failed
       - name: Update progress - preparation failed
         if: failure() && github.event_name == 'repository_dispatch' && github.event.client_payload.pr_number != '' && needs.notify-start.outputs.comment_id != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BRANCH_NAME: ${{ github.event.client_payload.branch_name }}
         with:
@@ -660,7 +660,7 @@ jobs:
       - name: Update progress - cancelled (prepare job)
         if: cancelled() && github.event_name == 'repository_dispatch' && needs.notify-start.outputs.comment_id != ''
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           COMMENT_ID: ${{ needs.notify-start.outputs.comment_id }}
           START_TIME: ${{ needs.notify-start.outputs.start_time }}
@@ -746,7 +746,7 @@ jobs:
       # Fetched from the default branch — the merge ref of a PR closed event may already be gone
       - name: Check out the message catalog
         continue-on-error: true
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           sparse-checkout: |
             .github/scripts/i18n
@@ -768,7 +768,7 @@ jobs:
       - name: Update progress - preparation done
         id: progress_step1
         if: github.event_name == 'repository_dispatch' && github.event.client_payload.pr_number != '' && needs.notify-start.outputs.comment_id != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BRANCH_NAME: ${{ github.event.client_payload.branch_name }}
           # Reason text may contain quotes or backticks, so read it from env instead of inlining it in script source
@@ -835,7 +835,7 @@ jobs:
       # Check out the SHA pinned by the prep job. Checking out by branch name would mix in commits pushed meanwhile,
       # and the commit shown in the comment would differ from the code built, so no pull either.
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ needs.prepare-test-build.outputs.commit_sha }}
@@ -872,7 +872,7 @@ jobs:
           done
 
       - name: Download project files
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: project-files
           path: .
@@ -899,7 +899,7 @@ jobs:
           cache: true
 
       - name: Cache Flutter dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.pub-cache
           key: ${{ runner.os }}-flutter-pub-${{ hashFiles('**/pubspec.lock') }}
@@ -999,7 +999,7 @@ jobs:
           echo "ASC_KEY_PATH=$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8" >> "$GITHUB_ENV"
 
       - name: Download release notes
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-notes
           # ⚠️ When the upload path is a single file, upload-artifact flattens the path.
@@ -1047,7 +1047,7 @@ jobs:
       - name: Update progress - IPA build done
         id: progress_step2
         if: success() && github.event_name == 'repository_dispatch' && github.event.client_payload.pr_number != '' && needs.notify-start.outputs.comment_id != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BRANCH_NAME: ${{ github.event.client_payload.branch_name }}
           VERSION_CHANGED: ${{ needs.prepare-test-build.outputs.version_changed }}
@@ -1116,7 +1116,7 @@ jobs:
       # so it judges by build_phase, which already has a result, instead of upload_phase, which has not run yet.
       - name: Update progress comment on build failure
         if: failure() && steps.build_phase.outcome != 'success' && github.event_name == 'repository_dispatch' && github.event.client_payload.pr_number != '' && needs.notify-start.outputs.comment_id != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BRANCH_NAME: ${{ github.event.client_payload.branch_name }}
           VERSION_CHANGED: ${{ needs.prepare-test-build.outputs.version_changed }}
@@ -1266,7 +1266,7 @@ jobs:
       # Final progress update - success
       - name: Final progress update - success
         if: success() && github.event_name == 'repository_dispatch' && github.event.client_payload.pr_number != '' && needs.notify-start.outputs.comment_id != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BRANCH_NAME: ${{ github.event.client_payload.branch_name }}
           VERSION_CHANGED: ${{ needs.prepare-test-build.outputs.version_changed }}
@@ -1342,7 +1342,7 @@ jobs:
       # Final progress update - failure (when the upload stage failed)
       - name: Final progress update - failure
         if: failure() && steps.upload_phase.outcome == 'failure' && github.event_name == 'repository_dispatch' && github.event.client_payload.pr_number != '' && needs.notify-start.outputs.comment_id != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           BRANCH_NAME: ${{ github.event.client_payload.branch_name }}
           VERSION_CHANGED: ${{ needs.prepare-test-build.outputs.version_changed }}
@@ -1418,7 +1418,7 @@ jobs:
       - name: Update progress - cancelled (build job)
         if: cancelled() && github.event_name == 'repository_dispatch' && needs.notify-start.outputs.comment_id != ''
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           COMMENT_ID: ${{ needs.notify-start.outputs.comment_id }}
           START_TIME: ${{ needs.notify-start.outputs.start_time }}
@@ -1492,7 +1492,7 @@ jobs:
       checks: read
     steps:
       - name: Checkout scripts
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           sparse-checkout: .github/scripts
 

@@ -1,3 +1,4 @@
 {
-  "ios": { "deploy_mode": "store_submit", "auto_submit_on_push": false }
+  "ios": { "deploy_mode": "store_submit", "auto_submit_on_push": false },
+  "android": { "wait_for_review": true }
 }
