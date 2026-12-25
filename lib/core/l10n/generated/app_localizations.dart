@@ -3987,7 +3987,7 @@ abstract class AppLocalizations {
   /// No description provided for @accentSheetHint.
   ///
   /// In ko, this message translates to:
-  /// **'버튼과 선택 표시에 쓰는 색이에요. 알림 화면은 항상 민트예요'**
+  /// **'선택 표시에 쓰는 색이에요. 알림 화면은 항상 민트예요'**
   String get accentSheetHint;
 
   /// No description provided for @accentMint.

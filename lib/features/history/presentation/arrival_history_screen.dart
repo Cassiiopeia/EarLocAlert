@@ -12,7 +12,6 @@ import '../../../core/ui/components/locked_content_blur.dart';
 import '../../../core/ui/feedback/empty_state_message.dart';
 import '../../../core/ui/foundation/alert_direction_appearance.dart';
 import '../../../core/ui/foundation/app_color_palette.dart';
-import '../../../core/ui/foundation/app_semantic_colors.dart';
 import '../../../core/ui/foundation/app_spacing.dart';
 import '../domain/arrival_record.dart';
 
@@ -127,7 +126,6 @@ class _ArrivalHistoryScreenState extends State<ArrivalHistoryScreen> {
   }
 
   List<Widget> _daySections(BuildContext context, List<ArrivalRecord> records) {
-    final semantic = Theme.of(context).extension<AppSemanticColors>()!;
     final l10n = context.l10n;
     return [
       for (final day in groupArrivalsByLocalDay(records))
@@ -139,7 +137,6 @@ class _ArrivalHistoryScreenState extends State<ArrivalHistoryScreen> {
               for (final record in day.records)
                 GroupedListRow.value(
                   icon: record.direction.outlinedIcon,
-                  iconColor: record.direction.colorFrom(semantic),
                   title: record.placeName ?? l10n.historyDeletedPlace,
                   subtitle: record.direction == AlertDirection.exit
                       ? l10n.historyDeparted

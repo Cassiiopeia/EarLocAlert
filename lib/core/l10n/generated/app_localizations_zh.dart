@@ -2082,7 +2082,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAccentTitle => '强调色';
 
   @override
-  String get accentSheetHint => '用于按钮和选中状态。提醒界面始终为薄荷色';
+  String get accentSheetHint => '用于选中状态。提醒界面始终为薄荷色';
 
   @override
   String get accentMint => '薄荷绿';

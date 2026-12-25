@@ -2195,7 +2195,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accentSheetHint =>
-      'Used for buttons and selections. The alert screen stays mint';
+      'Used for selection highlights. The alert screen stays mint';
 
   @override
   String get accentMint => 'Mint';

@@ -182,7 +182,9 @@ class _AddRoutineChip extends StatelessWidget {
       tooltip: tooltip,
       avatar: chipLabel == null ? null : plusIcon,
       label: chipLabel ?? plusIcon,
-      labelStyle: TextStyle(color: colors.textSecondary),
+      labelStyle: context.appTextStyles.caption.copyWith(
+        color: colors.textSecondary,
+      ),
       onPressed: onPressed,
     );
   }
