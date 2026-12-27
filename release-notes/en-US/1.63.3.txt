@@ -1,0 +1,5 @@
+- Arrival alerts resume after you turn location off and on
+- You're told when alerts can't ring
+- Reaching the next place during an alert is no longer missed
+- New Bluetooth devices make sound only after you confirm they're earphones
+- More reliable location checks
