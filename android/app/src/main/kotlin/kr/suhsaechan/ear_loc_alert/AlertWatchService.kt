@@ -100,6 +100,8 @@ class AlertWatchService : Service() {
         // 알림을 눌러 앱을 열 때 "다시 켜기"를 바로 실행하라는 표시 (MainActivity 가 읽음)
         const val EXTRA_LAUNCH_ACTION = "launch_action"
         const val LAUNCH_ACTION_RESTART_WATCH = "restart_watch"
+        // 권한 알림을 누름: MainActivity 가 이 앱의 설정 화면을 엶
+        const val LAUNCH_ACTION_LOCATION_SETTINGS = "open_location_settings"
 
         /**
          * 진동을 무한정 돌리지 않는 안전판.
@@ -326,7 +328,8 @@ class AlertWatchService : Service() {
             }
         }
 
-        checkBackgroundLocation("service_started")
+        // 등록 요청은 바로 뒤에서 등록하므로 여기서 다시 등록하지 않음
+        checkBackgroundLocation(if (intent?.action == ACTION_SYNC_GEOFENCES) "sync" else "service_started")
 
         // 감시 알림은 어떤 경로로 들어와도 유지한다
         if (!startWatchForeground()) {
@@ -392,12 +395,6 @@ class AlertWatchService : Service() {
             DiagnosticLog.write(this, "watch", "foreground promotion failed $error")
             false
         }
-    }
-
-    /** 권한이 낮아졌으면 알림. 알림을 낼 채널을 먼저 만든다 (#473) */
-    internal fun checkBackgroundLocation(reason: String): Boolean {
-        watchNotifications.createChannel()
-        return BackgroundLocationGuard.check(this, WATCH_CHANNEL_ID, reason)
     }
 
     // ---------------------------------------------------------------- 알림 발화

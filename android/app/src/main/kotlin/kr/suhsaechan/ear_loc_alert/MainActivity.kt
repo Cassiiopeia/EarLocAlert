@@ -34,8 +34,28 @@ class MainActivity : FlutterActivity() {
 
     private fun captureLaunchAction(intent: Intent?) {
         val action = intent?.getStringExtra(AlertWatchService.EXTRA_LAUNCH_ACTION) ?: return
-        pendingLaunchAction = action
         DiagnosticLog.write(this, "app", "launch action received action=$action")
+        // 설정 화면은 네이티브에서 바로 엶 (온보딩 화면이어도 동작)
+        if (action == AlertWatchService.LAUNCH_ACTION_LOCATION_SETTINGS) {
+            intent.removeExtra(AlertWatchService.EXTRA_LAUNCH_ACTION)
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+            )
+            return
+        }
+        pendingLaunchAction = action
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 설정에서 권한을 고치고 돌아온 순간 다시 확인 (감시 서비스가 살아 있을 때)
+        if (AlertWatchService.isRunning) {
+            startService(
+                Intent(this, AlertWatchService::class.java)
+                    .setAction(AlertWatchService.ACTION_START_WATCH)
+                    .putExtra(AlertWatchService.EXTRA_START_REASON, "app_resumed"),
+            )
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
