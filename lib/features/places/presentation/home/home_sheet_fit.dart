@@ -13,7 +13,7 @@ extension _HomeSheetFit on _PlaceMapHomeScreenState {
     final fitted = _sheet
         .pixelsToSize(_sheet.pixels - viewport + content)
         .clamp(
-          _PlaceMapHomeScreenState._sheetInitial,
+          _PlaceMapHomeScreenState._sheetMaxFloor,
           _PlaceMapHomeScreenState._sheetMax,
         );
     // 지금 값이 아니라 마지막 요청 값과 비교 (반영 전에 온 두 번째 측정이 버려지지 않게)

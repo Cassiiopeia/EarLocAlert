@@ -139,8 +139,7 @@ extension _HomeMapView on _PlaceMapHomeScreenState {
                     sheetStops: [
                       if (places.isNotEmpty) _PlaceMapHomeScreenState._sheetMin,
                       _PlaceMapHomeScreenState._sheetInitial,
-                      if (sheetMaxSize > _PlaceMapHomeScreenState._sheetInitial)
-                        sheetMaxSize,
+                      sheetMaxSize,
                     ],
                     places: places,
                     onContentMeasured: _fitSheetMaxSize,

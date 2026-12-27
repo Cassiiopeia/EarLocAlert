@@ -192,8 +192,10 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
   // "장소 등록" 버튼 아래쪽이 잘렸다
   static const _sheetInitial = 0.34;
   static const _sheetMax = 0.85;
+  // 내용이 짧아도 여기까지는 올라감 (끌어도 반응이 없으면 고장으로 보임)
+  static const _sheetMaxFloor = 0.55;
 
-  /// 범위: [_sheetInitial] ~ [_sheetMax]
+  /// 범위: [_sheetMaxFloor] ~ [_sheetMax]
   final _sheetMaxSize = ValueNotifier<double>(_sheetMax);
   double _sheetFitTarget = _sheetMax;
 
