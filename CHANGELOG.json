@@ -1,14 +1,47 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-25T02:00:28Z",
-    "currentVersion": "1.63.2",
+    "lastUpdated": "2026-12-27T08:57:27Z",
+    "currentVersion": "1.63.3",
     "projectType": "flutter",
-    "totalReleases": 152,
+    "totalReleases": 153,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.63.3",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-27",
+      "pr_number": 540,
+      "raw_summary": "## 릴리스 노트\n\n* **버그 수정**\n  * 위치를 껐다 켜도 도착 알림이 다시 이어져요\n  * 알림이 울릴 수 없는 상태면 미리 알려 드려요\n  * 알림 중에 다음 장소에 도착해도 놓치지 않아요\n\n* **개선**\n  * 처음 연결한 블루투스 기기는 이어폰인지 물어본 뒤에 소리를 내요\n  * 위치 판정을 더 정확하게 다듬었어요",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "위치를 껐다 켜도 도착 알림이 다시 이어져요",
+            "알림이 울릴 수 없는 상태면 미리 알려 드려요",
+            "알림 중에 다음 장소에 도착해도 놓치지 않아요"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "처음 연결한 블루투스 기기는 이어폰인지 물어본 뒤에 소리를 내요",
+            "위치 판정을 더 정확하게 다듬었어요"
+          ]
+        }
+      },
+      "parse_method": "markdown",
+      "store_notes": {
+        "en-US": "- Arrival alerts resume after you turn location off and on\n- You're told when alerts can't ring\n- Reaching the next place during an alert is no longer missed\n- New Bluetooth devices make sound only after you confirm they're earphones\n- More reliable location checks",
+        "ja-JP": "- 位置情報をオフにしてオンに戻しても到着アラートが再開します\n- アラートが鳴らせない状態になったらお知らせします\n- アラート中に次の場所に着いても見逃しません\n- 初めて接続する Bluetooth 機器は、イヤホンか確認してから音を鳴らします\n- 位置の判定をより確かにしました",
+        "zh-CN": "- 关闭定位再开启后，到达提醒会自动恢复\n- 提醒无法响起时会通知您\n- 提醒响起时到达下一个地点也不会漏掉\n- 新连接的蓝牙设备，确认是耳机后才会发出声音\n- 位置判断更可靠"
+      }
+    },
     {
       "version": "1.63.2",
       "project_type": "flutter",
