@@ -61,7 +61,7 @@ class AppColorPalette extends ThemeExtension<AppColorPalette> {
   /// 떠 있는 조작부·선택 칸의 1px 테두리. 판 사이 선([separator])보다 한 단계 진함
   final Color outline;
 
-  /// 금색 채움: 추가(+) 버튼과 켜진 스위치에만 (#491)
+  /// 금색 채움: 추가(+) 버튼, 켜진 스위치, 켜진 칩(옅게)에만 (#491)
   final Color highlight;
   final Color onHighlight;
 
