@@ -158,7 +158,10 @@ class _ProOfferSheetState extends ConsumerState<_ProOfferSheet> {
 
     return BottomSheetWithHeaderLayout(
       title: _headlineOf(l10n, widget.highlight),
-      headerTrailing: const PlanLabel(isPro: true),
+      headerTrailing: const PlanLabel(
+        isPro: true,
+        size: AppPlanBadgeSize.header,
+      ),
       // 구매 계정은 스토어마다 다름 (Play > Google, App Store > Apple)
       description: store == ProPurchaseStore.appStore
           ? l10n.proSheetSubtitleApple

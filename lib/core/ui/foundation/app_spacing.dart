@@ -54,6 +54,27 @@ abstract final class AppControlSize {
   static const double primaryButton = 56;
 }
 
+/// 등급 표시(PRO·FREE) 알약 크기 2종: 머리(시트 제목·홈 상단) · 줄 옆(설정·목록·칩 안)
+///
+/// 높이는 글자 크기 + 상하 여백. 좌우 여백은 상하의 약 1.9배
+enum AppPlanBadgeSize {
+  header(fontSize: 13, horizontalPadding: 13, verticalPadding: 7),
+  inline(fontSize: 11, horizontalPadding: 9, verticalPadding: 5);
+
+  const AppPlanBadgeSize({
+    required this.fontSize,
+    required this.horizontalPadding,
+    required this.verticalPadding,
+  });
+
+  final double fontSize;
+  final double horizontalPadding;
+  final double verticalPadding;
+
+  /// 테두리 굵기 (PRO 그라데이션 선)
+  static const double strokeWidth = 1.5;
+}
+
 /// 모서리 토큰 (docs/06-UX.md)
 abstract final class AppRadius {
   /// 줄·입력·작은 조작부

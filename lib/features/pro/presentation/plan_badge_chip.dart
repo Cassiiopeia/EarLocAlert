@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,52 +20,101 @@ class PlanBadgeChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final access = ref.watch(featureAccessControllerProvider);
     if (!access.isPaywallEnabled) return const SizedBox.shrink();
-    final chip = PlanLabel(isPro: access.isPro);
+    final chip = PlanLabel(isPro: access.isPro, size: AppPlanBadgeSize.header);
     if (access.isPro) return chip;
     return Semantics(
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => showProOfferSheet(context, entry: entry),
-        // 칩은 작아서 주변까지 탭을 받는다
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xs / 2),
-          child: chip,
+        // 알약은 작아서 최소 터치 크기까지 탭을 받는다
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: AppControlSize.floating,
+            minHeight: AppControlSize.floating,
+          ),
+          child: Center(widthFactor: 1, heightFactor: 1, child: chip),
         ),
       ),
     );
   }
 }
 
-/// FREE / PRO 글자 배지 (회색 / 민트)
+/// PRO / FREE 알약: PRO 는 강조색 > 금색 테두리, FREE 는 회색 1px 선
 class PlanLabel extends StatelessWidget {
-  const PlanLabel({super.key, required this.isPro});
+  const PlanLabel({
+    super.key,
+    required this.isPro,
+    this.size = AppPlanBadgeSize.inline,
+  });
 
   final bool isPro;
+  final AppPlanBadgeSize size;
+
+  // 대문자 사이 자간
+  static const double _letterSpacing = 0.6;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: isPro ? colors.elevated : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.tag),
-        border: Border.all(color: colors.outline),
+    final label = Padding(
+      // 자간은 마지막 글자 뒤에도 붙어 왼쪽에 같은 만큼 더함 (좌우 가운데)
+      padding: EdgeInsets.fromLTRB(
+        size.horizontalPadding + _letterSpacing,
+        size.verticalPadding,
+        size.horizontalPadding,
+        size.verticalPadding,
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-          vertical: AppSpacing.xs / 4,
-        ),
-        child: Text(
-          isPro ? context.l10n.proChipPro : context.l10n.proChipFree,
-          style: context.appTextStyles.caption.copyWith(
-            color: isPro ? colors.textPrimary : colors.textSecondary,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.8,
-          ),
+      child: Text(
+        isPro ? context.l10n.proChipPro : context.l10n.proChipFree,
+        maxLines: 1,
+        style: context.appTextStyles.caption.copyWith(
+          fontSize: size.fontSize,
+          color: isPro ? colors.textPrimary : colors.textSecondary,
+          fontWeight: FontWeight.w700,
+          letterSpacing: _letterSpacing,
+          // 줄 높이를 글자 크기로: 위아래 여백이 고르게
+          height: 1,
+          leadingDistribution: TextLeadingDistribution.even,
         ),
       ),
     );
+    if (isPro) {
+      return CustomPaint(
+        painter: _ProOutlinePainter([colors.accent, colors.highlight]),
+        child: label,
+      );
+    }
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: StadiumBorder(side: BorderSide(color: colors.outline)),
+      ),
+      child: label,
+    );
   }
+}
+
+/// PRO 알약의 그라데이션 테두리
+class _ProOutlinePainter extends CustomPainter {
+  const _ProOutlinePainter(this.gradientColors);
+
+  final List<Color> gradientColors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = (Offset.zero & size).deflate(
+      AppPlanBadgeSize.strokeWidth / 2,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(bounds, const Radius.circular(AppRadius.pill)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = AppPlanBadgeSize.strokeWidth
+        ..shader = LinearGradient(colors: gradientColors).createShader(bounds),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ProOutlinePainter oldDelegate) =>
+      !listEquals(oldDelegate.gradientColors, gradientColors);
 }
