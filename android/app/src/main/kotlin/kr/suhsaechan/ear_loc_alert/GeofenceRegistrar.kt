@@ -115,8 +115,7 @@ class GeofenceRegistrar(private val context: Context) {
                     // 못하는데 예전에는 그 사실조차 알 수 없었다 (이슈 #95)
                     registered = emptySet()
                     onFailure()
-                    // 권한이 낮아진 경우는 BackgroundLocationGuard 가 따로 알림
-                    if (BackgroundLocationGuard.isGranted(context)) WatchStoppedNotice.post(context)
+                    BackgroundLocationGuard.reportRegistrationFailure(context)
                     DiagnosticLog.write(context, "registrar", "geofence registration failed $error")
                 }
                 .addOnSuccessListener {
@@ -132,6 +131,7 @@ class GeofenceRegistrar(private val context: Context) {
             // 배경 위치 권한이 없다 — 온보딩이 받아야 한다.
             // 권한을 받은 뒤 다음 장소 목록 변경에서 재시도된다.
             onFailure()
+            BackgroundLocationGuard.reportRegistrationFailure(context)
             DiagnosticLog.write(context, "registrar", "location permission missing, registration unavailable $error")
         }
     }

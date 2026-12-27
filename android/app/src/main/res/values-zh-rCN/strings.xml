@@ -15,6 +15,13 @@
     <string name="watch_notification_text_permission_lowered">“始终允许”已关闭，可能收不到提醒</string>
     <string name="permission_lowered_title">请检查位置权限</string>
     <string name="permission_lowered_body">“始终允许”已关闭，可能收不到提醒。点按即可重新开启。</string>
+    <string name="permission_missing_body">位置权限已关闭，提醒不会响起。点按即可重新开启。</string>
+    <string name="watch_notification_text_permission_missing">位置权限已关闭，提醒不会响起</string>
+    <string name="permission_precise_off_body">“使用确切位置”已关闭，可能收不到提醒。点按即可重新开启。</string>
+    <string name="permission_missing_never_on_body">请开启位置权限，否则提醒不会响起。点按进行设置。</string>
+    <string name="permission_background_never_on_body">请开启“始终允许”，否则可能收不到提醒。点按进行设置。</string>
+    <string name="permission_precise_never_on_body">请开启“使用确切位置”，否则可能收不到提醒。点按进行设置。</string>
+    <string name="watch_notification_text_precise_off">“使用确切位置”已关闭，可能收不到提醒</string>
     <string name="watch_stopped_title">到达提醒目前不会响起</string>
     <string name="watch_stopped_body">定位已关闭或无法开始监控。请开启定位后打开应用。</string>
     <string name="arrival_channel_name">到达与离开提醒</string>

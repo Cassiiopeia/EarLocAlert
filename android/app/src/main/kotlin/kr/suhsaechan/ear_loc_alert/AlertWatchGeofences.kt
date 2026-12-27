@@ -28,6 +28,25 @@ internal fun AlertWatchService.handleSyncGeofences(intent: Intent) {
     applyGeofences(fences)
 }
 
+/** 권한 확인 > 다시 갖춰졌으면 저장된 장소를 한 번 재등록 (#473, #516) */
+internal fun AlertWatchService.checkBackgroundLocation(reason: String): Boolean {
+    val isChanged = BackgroundLocationGuard.check(this, reason)
+    // 생성 중에는 엔진이, 등록 중(sync)에는 지금 호출이 등록함
+    val isRestored = isChanged && reason != "service_created" && reason != "sync" &&
+        BackgroundLocationGuard.read(this) == BackgroundLocationGuard.Access.OK
+    if (isRestored) restoreGeofences("permission_restored")
+    return isChanged
+}
+
+/** 저장된 장소를 다시 등록하고 지금 위치로 한 번 맞춤 (이미 안인 장소는 inside → inside 라 다시 안 울림) */
+internal fun AlertWatchService.restoreGeofences(reason: String) {
+    val fences = WatchState.loadFences(this)
+    if (fences.isEmpty()) return
+    DiagnosticLog.write(this, "sync", "registering geofences again reason=$reason places=${fences.size}")
+    applyGeofences(fences)
+    checkNow(reason)
+}
+
 /**
  * 등록 목록을 OS 에 반영한다.
  *
@@ -71,6 +90,9 @@ internal fun AlertWatchService.applyGeofences(fences: List<Map<String, Any?>>) {
 
     // 등록 대상이 사라지면 정밀 감시도 의미가 없다
     if (fences.isEmpty()) stopPreciseTracking("no_places")
+
+    // 처음부터 대략 위치만 허용한 경우: 장소가 생긴 지금 알림 (#516)
+    checkBackgroundLocation("sync")
 }
 
 /**

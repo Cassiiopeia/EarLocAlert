@@ -36,11 +36,7 @@ internal class WatchNotifications(private val context: Context) {
             .setContentTitle(text.getString(R.string.watch_notification_title))
             .setContentText(
                 text.getString(
-                    if (BackgroundLocationGuard.isGranted(context)) {
-                        R.string.watch_notification_text
-                    } else {
-                        R.string.watch_notification_text_permission_lowered
-                    },
+                    BackgroundLocationGuard.read(context).watchTextId,
                 ),
             )
             .setSmallIcon(context.applicationInfo.icon)
