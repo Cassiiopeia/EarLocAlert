@@ -90,6 +90,14 @@ List<SettingsPermissionRow> _iosNotificationRows(
   ];
 }
 
+/// 홈 경고 항목에 위치 권한이 있는가
+bool _hasLocationGap(List<ReliabilityGap> gaps) =>
+    gaps.any((gap) => gap.isLocation);
+
+/// 이 앱의 시스템 설정 화면
+void _openSystemSettings(WidgetRef ref) =>
+    unawaited(ref.read(permissionControllerProvider.notifier).openSettings());
+
 /// iOS 홈 경고를 눌렀을 때 (이슈 #237, #301).
 ///
 /// 알림 허용·잠금 화면·진동 중 하나라도 있으면 진동 점검 시트 — 앞의 둘은 시트가 읽고

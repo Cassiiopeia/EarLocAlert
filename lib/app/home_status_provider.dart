@@ -1,9 +1,12 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/diagnostics/diagnostics.dart';
 import '../features/permission/presentation/permission_controller.dart';
+import 'background/alert_watch_channel.dart';
 import 'background/decision_failure_status.dart';
 import 'background/decision_failure_streak_store.dart';
 import 'geofence_providers.dart';
@@ -168,11 +171,22 @@ Future<HomeStatus> homeStatus(Ref ref) async {
   // 읽는 중이면 비어 있다 — 권한과 같은 이유로 모르는 상태에서 경고하지 않는다.
   // Android 에서는 늘 비어 있다
   final iosGaps = iosReadiness.valueOrNull ?? const <ReliabilityGap>[];
-  final reliable = (snapshot?.canAlertReliably ?? true) && iosGaps.isEmpty;
+  // Android 위치 권한: 감시 알림과 같은 네이티브 판단 (#516)
+  final locationGaps = Platform.isAndroid
+      ? androidLocationGaps(
+          await const AlertWatchChannel().readLocationAccess(),
+        )
+      : const <ReliabilityGap>[];
+  final reliable =
+      (snapshot?.canAlertReliably ?? true) &&
+      iosGaps.isEmpty &&
+      locationGaps.isEmpty;
 
   // 켜지지 않은 것만 골라 종류로 담는다 — 이름은 화면이 설정 화면의
   // 항목명과 같은 말로 붙인다
   final missing = <ReliabilityGap>[
+    // 위치가 먼저: 이것이 빠지면 도착 자체를 모른다
+    ...locationGaps,
     if (snapshot != null) ...[
       if (!snapshot.survivesDoze) ReliabilityGap.batteryOptimization,
       if (!snapshot.canCoverScreen) ReliabilityGap.overlay,

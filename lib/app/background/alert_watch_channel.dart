@@ -42,6 +42,18 @@ class AlertWatchChannel implements AlertWatchService {
     }
   }
 
+  /// 지오펜스에 필요한 위치 권한 상태 (BackgroundLocationGuard.Access 이름, 못 읽으면 null)
+  Future<String?> readLocationAccess() async {
+    try {
+      return await _channel.invokeMethod<String>('locationAccess');
+    } on MissingPluginException {
+      return null;
+    } on Object catch (error) {
+      Diagnostics.log('watch', 'location access read failed error=$error');
+      return null;
+    }
+  }
+
   @override
   Future<void> syncGeofences(List<Map<String, Object?>> geofences) =>
       _invoke('syncGeofences', {'geofences': geofences});
