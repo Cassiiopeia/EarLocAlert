@@ -49,11 +49,13 @@
 <tr><th>Item</th><th>Purpose</th><th>Retention</th></tr>
 <tr><td>Current location (latitude/longitude)</td><td>Determine arrival at or departure from registered places</td><td>Only while needed for matching; not stored separately</td></tr>
 <tr><td>Registered places (name, coordinates, radius, alert settings)</td><td>Manage alert targets</td><td>Until you delete them</td></tr>
-<tr><td>Arrival/departure history</td><td>Prevent duplicate alerts, review past alerts</td><td>Deleted automatically after 90 days</td></tr>
+<tr><td>Arrival/departure history</td><td>Prevent duplicate alerts, review past alerts</td><td>Deleted once older than 90 days (when the app or background monitoring runs; up to version 1.63.2, when you open the app)</td></tr>
 <tr><td>Activity log (diagnostics)</td><td>Investigate why an alert did not arrive</td><td>Up to 2 MB; oldest entries removed beyond that</td></tr>
 <tr><td>App settings (alert volume, vibration strength)</td><td>Preserve your preferences</td><td>Until you uninstall the app</td></tr>
 <tr><td>Email of the connected Google account (when sync is on)</td><td>Show which account is connected in Settings</td><td>Until you disconnect or uninstall the app</td></tr>
 </table>
+
+<p>Your registered places and app settings may be included in your device's automatic backup or in a transfer to a new device. From version 1.63.3, arrival/departure history and diagnostic logs are not included.</p>
 
 <p class="muted">The activity log includes the coordinates used for matching. It is stored in the app's private storage where other apps cannot read it, and leaves the device <strong>only when you tap "Export" yourself</strong> — in which case you choose the destination.</p>
 
@@ -108,7 +110,7 @@ On iPhone, manage tracking permission in Settings → Privacy &amp; Security →
 <ul>
 <li><strong>Registered places</strong> — delete individually in the app</li>
 <li><strong>Activity log</strong> — Settings → Activity log → Clear</li>
-<li><strong>Everything</strong> — uninstalling the app removes all stored information on the device</li>
+<li><strong>Everything</strong> — uninstalling the app removes all stored information on the device. If your device's automatic backup is on, the list of places and settings stored in the backup may remain for as long as the backup service keeps it, even after you uninstall the app</li>
 <li><strong>Places saved in Google Drive</strong> — Settings → Google Drive sync → Disconnect, then choose to delete the places stored in Drive. If you already removed the app, delete the app's hidden data in Google Drive on the web → Settings → Manage apps, and revoke access in <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Account → Third-party connections</a></li>
 </ul>
 <p class="muted">Because the app keeps nothing on the developer's servers, there is no other data held by the developer to request deletion of.</p>
@@ -126,7 +128,7 @@ On iPhone, manage tracking permission in Settings → Privacy &amp; Security →
 <tr><th>Contact</th><td><code>chan4760@gmail.com</code></td></tr>
 </table>
 
-<p class="updated">Last updated: November 7, 2026<br>
+<p class="updated">Last updated: December 27, 2026<br>
   EarLocAlert · Saechan Suh</p>
   </div>
 </main>
