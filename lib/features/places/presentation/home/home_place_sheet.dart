@@ -8,6 +8,7 @@ class _PlaceSheet extends ConsumerWidget {
     required this.scrollController,
     required this.sheetController,
     required this.sheetStops,
+    required this.onContentMeasured,
     required this.places,
     required this.loading,
     required this.failed,
@@ -27,6 +28,9 @@ class _PlaceSheet extends ConsumerWidget {
 
   /// 시트가 붙는 단계 (작은 값부터)
   final List<double> sheetStops;
+
+  /// 목록 내용 높이·보이는 높이 (논리 픽셀)
+  final void Function(double content, double viewport) onContentMeasured;
 
   final List<AlertPlace> places;
   final bool loading;
@@ -126,12 +130,11 @@ class _PlaceSheet extends ConsumerWidget {
     );
 
     if (failed) {
-      return ListView(
-        controller: scrollController,
+      return _fittedList(
         padding: messagePadding,
-        children: [
+        sliver: SliverToBoxAdapter(
           // 실패 문구만 두면 앱을 다시 켜는 것 말고 할 일이 없다 — 다시 읽기 버튼 (#396)
-          EmptyStateMessage(
+          child: EmptyStateMessage(
             title: context.l10n.placeHomeLoadFailed,
             actionLabel: context.l10n.commonRetry,
             onAction: () {
@@ -139,60 +142,80 @@ class _PlaceSheet extends ConsumerWidget {
               ref.invalidate(placeListProvider);
             },
           ),
-        ],
+        ),
       );
     }
 
     if (loading && places.isEmpty) {
-      return ListView(
-        controller: scrollController,
+      return _fittedList(
         padding: messagePadding,
-        children: const [
-          Padding(
+        sliver: const SliverToBoxAdapter(
+          child: Padding(
             padding: EdgeInsets.all(AppSpacing.md),
             child: CenteredLoadingIndicator(),
           ),
-        ],
+        ),
       );
     }
 
     if (places.isEmpty) {
       // 스크롤 가능해야 시트를 끌어내릴 수 있다
-      return ListView(
-        controller: scrollController,
+      return _fittedList(
         padding: messagePadding,
-        children: [PlaceEmptyState(onAddPlace: onAddPlace, compact: true)],
+        sliver: SliverToBoxAdapter(
+          child: PlaceEmptyState(onAddPlace: onAddPlace, compact: true),
+        ),
       );
     }
 
-    return ListView.separated(
-      controller: scrollController,
+    return _fittedList(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      itemCount: places.length + (onUnlockPro == null ? 0 : 1),
-      separatorBuilder: (context, _) =>
-          Divider(height: AppStroke.line, color: context.appColors.separator),
-      itemBuilder: (context, index) {
-        final unlock = onUnlockPro;
-        if (unlock != null && index == places.length) {
-          return _LockedPlacePreview(
-            onUnlock: unlock,
-            alertCount: unlockNudgeAlertCount,
+      sliver: SliverList.separated(
+        itemCount: places.length + (onUnlockPro == null ? 0 : 1),
+        separatorBuilder: (context, _) =>
+            Divider(height: AppStroke.line, color: context.appColors.separator),
+        itemBuilder: (context, index) {
+          final unlock = onUnlockPro;
+          if (unlock != null && index == places.length) {
+            return _LockedPlacePreview(
+              onUnlock: unlock,
+              alertCount: unlockNudgeAlertCount,
+            );
+          }
+          final place = places[index];
+          return PlaceCard(
+            // 지우거나 되돌릴 때 카드가 자리를 옮긴다 — 장소로 짝지어야 상태가
+            // 다른 카드로 넘어가지 않는다 (#274)
+            key: ValueKey(place.id),
+            place: place,
+            selected: place.id == selectedPlaceId,
+            onTap: () => onEditPlace?.call(place),
+            onToggle: (enabled) => ref
+                .read(placeActionsProvider.notifier)
+                .setEnabled(place.id, enabled: enabled),
+            onDelete: () => deletePlaceWithUndo(context, ref, place),
           );
-        }
-        final place = places[index];
-        return PlaceCard(
-          // 지우거나 되돌릴 때 카드가 자리를 옮긴다 — 장소로 짝지어야 상태가
-          // 다른 카드로 넘어가지 않는다 (#274)
-          key: ValueKey(place.id),
-          place: place,
-          selected: place.id == selectedPlaceId,
-          onTap: () => onEditPlace?.call(place),
-          onToggle: (enabled) => ref
-              .read(placeActionsProvider.notifier)
-              .setEnabled(place.id, enabled: enabled),
-          onDelete: () => deletePlaceWithUndo(context, ref, place),
-        );
-      },
+        },
+      ),
+    );
+  }
+
+  /// 시트 목록: 끝에서 앞 내용 높이를 재서 시트 최대 단계에 알림
+  Widget _fittedList({required EdgeInsets padding, required Widget sliver}) {
+    return CustomScrollView(
+      controller: scrollController,
+      slivers: [
+        SliverPadding(padding: padding, sliver: sliver),
+        SliverLayoutBuilder(
+          builder: (context, constraints) {
+            onContentMeasured(
+              constraints.precedingScrollExtent,
+              constraints.viewportMainAxisExtent,
+            );
+            return const SliverToBoxAdapter();
+          },
+        ),
+      ],
     );
   }
 }

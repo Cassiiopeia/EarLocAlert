@@ -43,6 +43,7 @@ part 'home/home_weak_alert_capsule.dart';
 part 'home/home_map_controls.dart';
 part 'home/home_place_sheet.dart';
 part 'home/home_sheet_drag_area.dart';
+part 'home/home_sheet_fit.dart';
 part 'home/home_map_camera.dart';
 part 'home/home_map_view.dart';
 
@@ -192,6 +193,10 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
   static const _sheetInitial = 0.34;
   static const _sheetMax = 0.85;
 
+  /// 범위: [_sheetInitial] ~ [_sheetMax]
+  final _sheetMaxSize = ValueNotifier<double>(_sheetMax);
+  double _sheetFitTarget = _sheetMax;
+
   GoogleMapController? _map;
   final _sheet = DraggableScrollableController();
 
@@ -277,6 +282,7 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
     WidgetsBinding.instance.removeObserver(this);
     _sheet.dispose();
     _sheetExtent.dispose();
+    _sheetMaxSize.dispose();
     _map?.dispose();
     super.dispose();
   }
