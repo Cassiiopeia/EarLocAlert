@@ -17,6 +17,10 @@ abstract final class AppTheme {
   /// (스낵바 등)는 이 값을 직접 받아야 글꼴이 빠지지 않는다
   static const _fontFamily = AppTypography.fontFamily;
 
+  /// 켜진 칩 바탕의 금색 비율 (판 색 위), 테두리 두께 (논리 픽셀)
+  static const _selectedChipTint = 0.22;
+  static const _selectedChipLineWidth = 1.5;
+
   /// [accent] 는 강조 색 (#329). 알림 화면은 인자 없이 불러 늘 민트
   static ThemeData dark({
     AppAccentPreference accent = AppAccentPreference.mint,
@@ -225,11 +229,31 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: p.surface,
-        selectedColor: p.elevated,
-        checkmarkColor: p.textPrimary,
-        labelStyle: TextStyle(fontFamily: _fontFamily, color: p.textPrimary),
-        side: controlLine,
+        // 켜짐은 금색 바탕·테두리, 체크 표시 없음 (아이콘 위에 겹쳐 뭉개짐)
+        showCheckmark: false,
+        color: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Color.alphaBlend(
+                  p.highlight.withValues(alpha: _selectedChipTint),
+                  p.surface,
+                )
+              : p.surface,
+        ),
+        labelStyle: TextStyle(
+          fontFamily: _fontFamily,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? p.textSecondary
+                : p.textPrimary,
+          ),
+        ),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? line
+              : states.contains(WidgetState.selected)
+              ? BorderSide(color: p.warning, width: _selectedChipLineWidth)
+              : controlLine,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.small),
         ),

@@ -131,7 +131,15 @@ class _RoutineChipRow extends StatelessWidget {
               children: [
                 for (final routine in routines) ...[
                   FilterChip(
-                    avatar: const Icon(Icons.route_outlined),
+                    avatar: Icon(
+                      Icons.route_outlined,
+                      // 켜짐은 아이콘도 금색, 못 누름은 흐리게
+                      color: routine.placesIn(places).isEmpty
+                          ? context.appColors.textSecondary
+                          : routine.isOnFor(places)
+                          ? context.appColors.warning
+                          : context.appColors.textPrimary,
+                    ),
                     label: Text(routine.name),
                     selected: routine.isOnFor(places),
                     // 묶인 장소가 다 지워진 루틴은 누를 수 없음

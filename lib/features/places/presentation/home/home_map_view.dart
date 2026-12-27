@@ -118,39 +118,44 @@ extension _HomeMapView on _PlaceMapHomeScreenState {
                 _sheetExtent.value = notification.extent;
                 return false;
               },
-              child: DraggableScrollableSheet(
-                controller: _sheet,
-                initialChildSize: _PlaceMapHomeScreenState._sheetInitial,
-                // 장소가 없으면 접지 않는다 — 접으면 "장소 등록" 버튼이 반쯤 잘려 보인다
-                minChildSize: places.isEmpty
-                    ? _PlaceMapHomeScreenState._sheetInitial
-                    : _PlaceMapHomeScreenState._sheetMin,
-                maxChildSize: _PlaceMapHomeScreenState._sheetMax,
-                snap: true,
-                snapSizes: const [_PlaceMapHomeScreenState._sheetInitial],
-                builder: (context, scrollController) => _PlaceSheet(
-                  key: _placeSheetKey,
-                  scrollController: scrollController,
-                  sheetController: _sheet,
-                  // 장소가 없으면 접힘 단계 없음
-                  sheetStops: [
-                    if (places.isNotEmpty) _PlaceMapHomeScreenState._sheetMin,
-                    _PlaceMapHomeScreenState._sheetInitial,
-                    _PlaceMapHomeScreenState._sheetMax,
-                  ],
-                  places: places,
-                  loading: placesAsync.isLoading,
-                  failed: placesAsync.hasError,
-                  selectedPlaceId: _selectedPlaceId,
-                  onAddPlace: widget.onAddPlace,
-                  onEditPlace: widget.onEditPlace,
-                  onUnlockPro: widget.isPlaceAddLocked
-                      ? widget.onUnlockPro
-                      : null,
-                  unlockNudgeAlertCount: widget.unlockNudgeAlertCount,
-                  onManageRoutines: widget.onManageRoutines,
-                  onAddRoutine: widget.onAddRoutine,
-                  routineAddLockedBadge: widget.routineAddLockedBadge,
+              // 내용 높이에 맞춘 최대 단계가 바뀔 때만 다시 그림
+              child: ValueListenableBuilder<double>(
+                valueListenable: _sheetMaxSize,
+                builder: (context, sheetMaxSize, _) => DraggableScrollableSheet(
+                  controller: _sheet,
+                  initialChildSize: _PlaceMapHomeScreenState._sheetInitial,
+                  // 장소가 없으면 접지 않는다 — 접으면 "장소 등록" 버튼이 반쯤 잘려 보인다
+                  minChildSize: places.isEmpty
+                      ? _PlaceMapHomeScreenState._sheetInitial
+                      : _PlaceMapHomeScreenState._sheetMin,
+                  maxChildSize: sheetMaxSize,
+                  snap: true,
+                  snapSizes: const [_PlaceMapHomeScreenState._sheetInitial],
+                  builder: (context, scrollController) => _PlaceSheet(
+                    key: _placeSheetKey,
+                    scrollController: scrollController,
+                    sheetController: _sheet,
+                    // 장소가 없으면 접힘 단계 없음
+                    sheetStops: [
+                      if (places.isNotEmpty) _PlaceMapHomeScreenState._sheetMin,
+                      _PlaceMapHomeScreenState._sheetInitial,
+                      sheetMaxSize,
+                    ],
+                    places: places,
+                    onContentMeasured: _fitSheetMaxSize,
+                    loading: placesAsync.isLoading,
+                    failed: placesAsync.hasError,
+                    selectedPlaceId: _selectedPlaceId,
+                    onAddPlace: widget.onAddPlace,
+                    onEditPlace: widget.onEditPlace,
+                    onUnlockPro: widget.isPlaceAddLocked
+                        ? widget.onUnlockPro
+                        : null,
+                    unlockNudgeAlertCount: widget.unlockNudgeAlertCount,
+                    onManageRoutines: widget.onManageRoutines,
+                    onAddRoutine: widget.onAddRoutine,
+                    routineAddLockedBadge: widget.routineAddLockedBadge,
+                  ),
                 ),
               ),
             ),
