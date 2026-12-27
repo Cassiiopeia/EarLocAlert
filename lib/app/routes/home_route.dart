@@ -131,7 +131,10 @@ class _HomeRouteState extends ConsumerState<_HomeRoute>
       unlockNudgeAlertCount: _proNudgeDismissCount(ref),
       onEditPlace: (place) => context.push(AppRoutes.placeEdit, extra: place),
       // 감시가 꺼져 있으면 권한 화면이 유일한 해결 경로다
-      onFixMonitoring: () => context.go(AppRoutes.onboarding),
+      // Android 에서 위치 권한이 원인이면 설정 화면이 먼저 (정확한 위치는 온보딩이 못 고침, #516)
+      onFixMonitoring: () => _hasLocationGap(status.missingReliability)
+          ? _openSystemSettings(ref)
+          : context.go(AppRoutes.onboarding),
       // 신뢰성 권한(#74)을 다시 권한다. 한 번 거절했다는 기록을 지워야
       // 온보딩이 그 단계를 다시 보여준다 — 사용자가 스스로 찾아온 것이므로
       // 기록이 길을 막으면 안 된다.
@@ -139,7 +142,9 @@ class _HomeRouteState extends ConsumerState<_HomeRoute>
       // iOS 는 온보딩에 신뢰성 단계가 없다 (이슈 #237) — 빠진 것에 맞는 곳으로 바로 보낸다
       onFixReliability: Platform.isIOS
           ? () => _fixIosReliability(context, ref, status.missingReliability)
-          : () => _reofferReliability(context, ref),
+          : () => _hasLocationGap(status.missingReliability)
+                ? _openSystemSettings(ref)
+                : _reofferReliability(context, ref),
       onOpenSettings: () => context.push(AppRoutes.settings),
       // 루틴 칩 줄 관리 버튼 (#315)
       onManageRoutines: () => context.push(AppRoutes.routines),

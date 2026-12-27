@@ -212,6 +212,8 @@ class MainActivity : FlutterActivity() {
                     sendToWatchService(AlertWatchService.ACTION_START_WATCH)
                     result.success(null)
                 }
+                // 홈 안내용: 알림과 같은 판단을 씀 (#516)
+                "locationAccess" -> result.success(BackgroundLocationGuard.read(this).name)
                 "stopWatch" -> {
                     sendToWatchService(AlertWatchService.ACTION_STOP_WATCH)
                     result.success(null)

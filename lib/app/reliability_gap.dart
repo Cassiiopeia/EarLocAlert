@@ -22,7 +22,7 @@ enum ReliabilityGap {
   /// 진동 시험에서 "느껴지지 않았다"고 답했다
   vibration,
 
-  // iOS 위치 권한 (#516)
+  // 위치 권한 (#516, Android·iOS)
 
   /// "정확한 위치"가 꺼져 있다 — 영역 감시를 쓸 수 없다
   preciseLocation,
@@ -30,7 +30,7 @@ enum ReliabilityGap {
   /// "항상"이 아니다 — 앱을 닫으면 위치를 받지 못할 수 있다
   alwaysLocation;
 
-  /// iOS 시스템 설정 앱에서 고치는 항목인가. 진동은 안내 시트가 따로 있다
+  /// 시스템 설정 앱에서 고치는 항목인가. 진동은 안내 시트가 따로 있다
   bool get fixedInSystemSettings =>
       this == notifications ||
       this == lockScreen ||
@@ -40,3 +40,10 @@ enum ReliabilityGap {
   /// 위치 권한 항목 — 진동 시험보다 먼저 고쳐야 함
   bool get isLocation => this == preciseLocation || this == alwaysLocation;
 }
+
+/// Android 위치 권한 상태 > 홈 안내 항목 (MISSING·BACKGROUND_OFF 는 "항상" 허용으로 함께 고침)
+List<ReliabilityGap> androidLocationGaps(String? access) => switch (access) {
+  'PRECISE_OFF' => const [ReliabilityGap.preciseLocation],
+  'MISSING' || 'BACKGROUND_OFF' => const [ReliabilityGap.alwaysLocation],
+  _ => const [],
+};
