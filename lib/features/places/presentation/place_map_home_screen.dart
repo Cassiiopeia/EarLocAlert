@@ -130,7 +130,7 @@ class PlaceMapHomeScreen extends ConsumerStatefulWidget {
 
   /// 알림이 약할 때 신뢰성 권한을 다시 권하는 경로 (이슈 #74).
   ///
-  /// 온보딩에서 "나중에 하기"를 누른 사용자에게 **유일한 재진입 경로**다.
+  /// 온보딩에서 선택 권한을 건너뛴 사용자의 **유일한 재진입 경로** (결정 092).
   final VoidCallback? onFixReliability;
 
   /// 현재 위치 조회 (이슈 #98) — "내 위치" 버튼이 쓴다.
