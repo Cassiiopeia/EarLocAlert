@@ -65,7 +65,10 @@ class _ProInfoSheetState extends ConsumerState<_ProInfoSheet> {
 
     return BottomSheetWithHeaderLayout(
       title: l10n.proInfoTitle,
-      headerTrailing: const PlanLabel(isPro: true),
+      headerTrailing: const PlanLabel(
+        isPro: true,
+        size: AppPlanBadgeSize.header,
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
