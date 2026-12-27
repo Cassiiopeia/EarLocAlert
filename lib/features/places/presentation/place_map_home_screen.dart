@@ -42,6 +42,7 @@ part 'home/home_status_card.dart';
 part 'home/home_weak_alert_capsule.dart';
 part 'home/home_map_controls.dart';
 part 'home/home_place_sheet.dart';
+part 'home/home_sheet_drag_area.dart';
 part 'home/home_map_camera.dart';
 part 'home/home_map_view.dart';
 
@@ -189,6 +190,7 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
   // 0.3 에서 올렸다 (이슈 #191). 하단 배너가 시트가 쓸 높이를 줄여서, 빈 목록의
   // "장소 등록" 버튼 아래쪽이 잘렸다
   static const _sheetInitial = 0.34;
+  static const _sheetMax = 0.85;
 
   GoogleMapController? _map;
   final _sheet = DraggableScrollableController();

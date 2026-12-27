@@ -395,6 +395,8 @@
   "placeHomeAddPlace": "장소 추가",
   "placeHomeLoadFailed": "장소를 불러오지 못했어요",
   "placeHomeSettings": "설정",
+  "placeHomeSheetExpand": "장소 목록 올리기",
+  "placeHomeSheetCollapse": "장소 목록 내리기",
   "scheduleTitle": "알림 시간대",
   "scheduleAlways": "항상 알림",
   "scheduleAlwaysHint": "지금은 항상 울려요. 시간대를 넣으면 그 시간에만 울려요",

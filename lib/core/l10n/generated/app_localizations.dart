@@ -1230,6 +1230,18 @@ abstract class AppLocalizations {
   /// **'설정'**
   String get placeHomeSettings;
 
+  /// No description provided for @placeHomeSheetExpand.
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 목록 올리기'**
+  String get placeHomeSheetExpand;
+
+  /// No description provided for @placeHomeSheetCollapse.
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 목록 내리기'**
+  String get placeHomeSheetCollapse;
+
   /// No description provided for @scheduleTitle.
   ///
   /// In ko, this message translates to:

@@ -188,6 +188,8 @@
   "placeHomeAddPlace": "添加地点",
   "placeHomeLoadFailed": "无法加载地点",
   "placeHomeSettings": "设置",
+  "placeHomeSheetExpand": "展开地点列表",
+  "placeHomeSheetCollapse": "收起地点列表",
   "scheduleTitle": "提醒时段",
   "scheduleAlways": "始终提醒",
   "scheduleAlwaysHint": "始终提醒，添加时段后仅在该时段响起",

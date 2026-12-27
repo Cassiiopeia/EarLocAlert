@@ -650,6 +650,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeHomeSettings => 'Settings';
 
   @override
+  String get placeHomeSheetExpand => 'Expand place list';
+
+  @override
+  String get placeHomeSheetCollapse => 'Collapse place list';
+
+  @override
   String get scheduleTitle => 'Alert schedule';
 
   @override

@@ -625,6 +625,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get placeHomeSettings => '설정';
 
   @override
+  String get placeHomeSheetExpand => '장소 목록 올리기';
+
+  @override
+  String get placeHomeSheetCollapse => '장소 목록 내리기';
+
+  @override
   String get scheduleTitle => '알림 시간대';
 
   @override

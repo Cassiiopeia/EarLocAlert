@@ -125,12 +125,19 @@ extension _HomeMapView on _PlaceMapHomeScreenState {
                 minChildSize: places.isEmpty
                     ? _PlaceMapHomeScreenState._sheetInitial
                     : _PlaceMapHomeScreenState._sheetMin,
-                maxChildSize: 0.85,
+                maxChildSize: _PlaceMapHomeScreenState._sheetMax,
                 snap: true,
                 snapSizes: const [_PlaceMapHomeScreenState._sheetInitial],
                 builder: (context, scrollController) => _PlaceSheet(
                   key: _placeSheetKey,
                   scrollController: scrollController,
+                  sheetController: _sheet,
+                  // 장소가 없으면 접힘 단계 없음
+                  sheetStops: [
+                    if (places.isNotEmpty) _PlaceMapHomeScreenState._sheetMin,
+                    _PlaceMapHomeScreenState._sheetInitial,
+                    _PlaceMapHomeScreenState._sheetMax,
+                  ],
                   places: places,
                   loading: placesAsync.isLoading,
                   failed: placesAsync.hasError,
