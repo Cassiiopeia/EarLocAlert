@@ -60,7 +60,9 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        captureLaunchAction(intent)
+        // 종료 뒤 최근 앱에서 돌아올 때는 지난 알림의 동작을 다시 실행하지 않음
+        val isFromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !isFromRecents) captureLaunchAction(intent)
 
         // 잠금화면 위에 뜨고 화면을 깨운다 (이슈 #74).
         //

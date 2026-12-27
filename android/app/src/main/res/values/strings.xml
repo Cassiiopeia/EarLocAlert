@@ -18,6 +18,9 @@
     <string name="permission_missing_body">Location permission is off. Alerts will not ring. Tap to turn it back on.</string>
     <string name="watch_notification_text_permission_missing">Location permission is off, so alerts will not ring</string>
     <string name="permission_precise_off_body">\"Precise location\" is off. Alerts may not arrive. Tap to turn it back on.</string>
+    <string name="permission_missing_never_on_body">Turn on location permission. Alerts will not ring. Tap to set it up.</string>
+    <string name="permission_background_never_on_body">Turn on \"Allow all the time\". Alerts may not arrive. Tap to set it up.</string>
+    <string name="permission_precise_never_on_body">Turn on \"Precise location\". Alerts may not arrive. Tap to set it up.</string>
     <string name="watch_notification_text_precise_off">\"Precise location\" is off, so alerts may not arrive</string>
     <string name="watch_stopped_title">Arrival alerts are not working</string>
     <string name="watch_stopped_body">Location is off or places could not be watched. Turn location on, then open the app.</string>
