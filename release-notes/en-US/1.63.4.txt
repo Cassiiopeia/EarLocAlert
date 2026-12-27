@@ -1,0 +1,2 @@
+- The home sheet now opens when you drag or tap its top
+- A cleaner look for the Pro badge
