@@ -6,6 +6,8 @@ part of '../place_map_home_screen.dart';
 class _PlaceSheet extends ConsumerWidget {
   const _PlaceSheet({
     required this.scrollController,
+    required this.sheetController,
+    required this.sheetStops,
     required this.places,
     required this.loading,
     required this.failed,
@@ -21,6 +23,11 @@ class _PlaceSheet extends ConsumerWidget {
   });
 
   final ScrollController scrollController;
+  final DraggableScrollableController sheetController;
+
+  /// 시트가 붙는 단계 (작은 값부터)
+  final List<double> sheetStops;
+
   final List<AlertPlace> places;
   final bool loading;
   final bool failed;
@@ -61,29 +68,49 @@ class _PlaceSheet extends ConsumerWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
+      child: Stack(
         children: [
-          // 손잡이 — 이 시트가 끌어올려진다는 유일한 단서다
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.appColors.outline,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+          Column(
+            children: [
+              // 손잡이 + 루틴 칩 줄: 목록 밖이라 끌기를 직접 받음
+              _SheetDragArea(
+                controller: sheetController,
+                stops: sheetStops,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 손잡이 + 칩 줄 빈 곳: 끌면 따라 움직이고 누르면 한 단계 (칩은 제 기능)
+                    _SheetHandle(
+                      controller: sheetController,
+                      stops: sheetStops,
+                    ),
+                    // 루틴 칩 줄 (#315, #394) — 묶을 장소가 있으면 루틴이 없어도, 장소 목록 바로 위
+                    if (manageRoutines != null && places.isNotEmpty)
+                      PlaceRoutineChipBar(
+                        places: places,
+                        onManageRoutines: manageRoutines,
+                        onAddRoutine: onAddRoutine,
+                        addLockedBadge: routineAddLockedBadge,
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(child: _buildPlaceListOrEmptyState(context, ref)),
+            ],
+          ),
+          // 칩 줄이 없으면 손잡이 높이가 낮음 > 잡는 높이만 넓힘 (겉모양 그대로)
+          if (manageRoutines == null || places.isEmpty)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: _sheetGrabHeightPixels,
+              child: _SheetDragArea(
+                controller: sheetController,
+                stops: sheetStops,
+                behavior: HitTestBehavior.translucent,
               ),
             ),
-          ),
-          // 루틴 칩 줄 (#315, #394) — 묶을 장소가 있으면 루틴이 없어도, 장소 목록 바로 위
-          if (manageRoutines != null && places.isNotEmpty)
-            PlaceRoutineChipBar(
-              places: places,
-              onManageRoutines: manageRoutines,
-              onAddRoutine: onAddRoutine,
-              addLockedBadge: routineAddLockedBadge,
-            ),
-          Expanded(child: _buildPlaceListOrEmptyState(context, ref)),
         ],
       ),
     );

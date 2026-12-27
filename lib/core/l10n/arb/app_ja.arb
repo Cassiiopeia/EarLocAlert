@@ -188,6 +188,8 @@
   "placeHomeAddPlace": "場所を追加",
   "placeHomeLoadFailed": "場所を読み込めませんでした",
   "placeHomeSettings": "設定",
+  "placeHomeSheetExpand": "場所リストを広げる",
+  "placeHomeSheetCollapse": "場所リストを閉じる",
   "scheduleTitle": "アラートの時間帯",
   "scheduleAlways": "常にアラート",
   "scheduleAlwaysHint": "常にアラート。時間帯を追加すると、その時間だけ鳴ります",

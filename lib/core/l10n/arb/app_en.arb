@@ -188,6 +188,8 @@
   "placeHomeAddPlace": "Add place",
   "placeHomeLoadFailed": "Couldn't load places",
   "placeHomeSettings": "Settings",
+  "placeHomeSheetExpand": "Expand place list",
+  "placeHomeSheetCollapse": "Collapse place list",
   "scheduleTitle": "Alert schedule",
   "scheduleAlways": "Always alert",
   "scheduleAlwaysHint": "Alerts at any time. Add a time range to limit them",

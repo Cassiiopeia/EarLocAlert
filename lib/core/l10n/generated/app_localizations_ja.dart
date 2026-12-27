@@ -625,6 +625,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeHomeSettings => '設定';
 
   @override
+  String get placeHomeSheetExpand => '場所リストを広げる';
+
+  @override
+  String get placeHomeSheetCollapse => '場所リストを閉じる';
+
+  @override
   String get scheduleTitle => 'アラートの時間帯';
 
   @override

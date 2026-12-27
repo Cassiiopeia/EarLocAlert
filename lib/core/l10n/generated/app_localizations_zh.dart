@@ -621,6 +621,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get placeHomeSettings => '设置';
 
   @override
+  String get placeHomeSheetExpand => '展开地点列表';
+
+  @override
+  String get placeHomeSheetCollapse => '收起地点列表';
+
+  @override
   String get scheduleTitle => '提醒时段';
 
   @override
