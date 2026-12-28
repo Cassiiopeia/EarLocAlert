@@ -1,14 +1,46 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-27T23:17:32Z",
-    "currentVersion": "1.63.4",
+    "lastUpdated": "2026-12-28T01:12:15Z",
+    "currentVersion": "1.64.0",
     "projectType": "flutter",
-    "totalReleases": 154,
+    "totalReleases": 155,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.64.0",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-28",
+      "pr_number": 551,
+      "raw_summary": "## 릴리스 노트\n\n* **개선**\n  * 켜 둔 루틴이 금색으로 또렷하게 보여요\n  * 장소가 적을 때 목록 아래에 빈 공간이 크게 남지 않아요\n  * iPhone: 시트 위쪽을 잡고 끌거나 눌러도 올라와요\n  * iPhone: 프로 표시를 보기 좋게 다듬었어요\n  * iPhone: 위치를 껐다 켜도 도착 알림이 다시 이어져요\n  * iPhone: 알림이 울릴 수 없는 상태면 미리 알려 드려요\n  * iPhone: 알림 중에 다음 장소에 도착해도 놓치지 않아요\n  * iPhone: 처음 연결한 블루투스 기기는 이어폰인지 물어본 뒤에 소리를 내요\n  * iPhone: 위치 판정을 더 정확하게 다듬었어요",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "켜 둔 루틴이 금색으로 또렷하게 보여요",
+            "장소가 적을 때 목록 아래에 빈 공간이 크게 남지 않아요",
+            "iPhone: 시트 위쪽을 잡고 끌거나 눌러도 올라와요",
+            "iPhone: 프로 표시를 보기 좋게 다듬었어요",
+            "iPhone: 위치를 껐다 켜도 도착 알림이 다시 이어져요",
+            "iPhone: 알림이 울릴 수 없는 상태면 미리 알려 드려요",
+            "iPhone: 알림 중에 다음 장소에 도착해도 놓치지 않아요",
+            "iPhone: 처음 연결한 블루투스 기기는 이어폰인지 물어본 뒤에 소리를 내요",
+            "iPhone: 위치 판정을 더 정확하게 다듬었어요"
+          ]
+        }
+      },
+      "parse_method": "markdown",
+      "store_notes": {
+        "en-US": "- Routines you turn on now stand out in gold\n- No more large empty space under the list when you have few places\n- iPhone: The home sheet now opens when you drag or tap its top\n- iPhone: A cleaner look for the Pro badge\n- iPhone: Arrival alerts resume after you turn location off and on\n- iPhone: You're told when alerts can't ring\n- iPhone: Reaching the next place during an alert is no longer missed\n- iPhone: New Bluetooth devices make sound only after you confirm they're earphones\n- iPhone: More reliable location checks",
+        "ja-JP": "- オンにしたルーティンが金色ではっきり分かります\n- 場所が少ないとき、一覧の下に大きな余白が残らなくなりました\n- iPhone: シートの上部をドラッグやタップしても開くようになりました\n- iPhone: プロの表示を見やすく整えました\n- iPhone: 位置情報をオフにしてオンに戻しても到着アラートが再開します\n- iPhone: アラートが鳴らせない状態になったらお知らせします\n- iPhone: アラート中に次の場所に着いても見逃しません\n- iPhone: 初めて接続する Bluetooth 機器は、イヤホンか確認してから音を鳴らします\n- iPhone: 位置の判定をより確かにしました",
+        "zh-CN": "- 已开启的例程会以金色清晰显示\n- 地点较少时，列表下方不再留出大片空白\n- iPhone: 拖动或点按面板顶部也能展开了\n- iPhone: 优化了 Pro 标识的显示\n- iPhone: 关闭定位再开启后，到达提醒会自动恢复\n- iPhone: 提醒无法响起时会通知您\n- iPhone: 提醒响起时到达下一个地点也不会漏掉\n- iPhone: 新连接的蓝牙设备，确认是耳机后才会发出声音\n- iPhone: 位置判断更可靠"
+      }
+    },
     {
       "version": "1.63.4",
       "project_type": "flutter",
