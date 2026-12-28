@@ -1,1 +1,1 @@
-arrival,alert,wake,reminder,transit,metro,subway,train,shuttle,commute,station,silent,nap,headphone
+location,earphone,arrival,alert,reminder,transit,metro,subway,train,shuttle,commute,station,nap
