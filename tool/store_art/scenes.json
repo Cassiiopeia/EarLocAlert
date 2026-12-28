@@ -1,5 +1,5 @@
 {
-  "_comment": "스토어 홍보 이미지 장면 (#281). 순서가 스토어 노출 순서다. 문구는 언어별(ko·en·ja·zh). shot 은 언어별 원본 폴더 안 파일 이름. adBanner=true 인 화면만 하단 테스트 광고 배너를 덮는다. sub_ios 가 있으면 iOS 이미지에서 sub 대신 쓴다 — iOS 는 앱이 꺼져 있으면 알림 화면 대신 알림·진동(iOS 26+ 잠금화면 알람)으로 알린다",
+  "_comment": "스토어 홍보 이미지 장면 (#281, #555). 순서가 스토어 노출 순서. 문구는 언어별(ko·en·ja·zh). tone 은 바탕색(gold·mint·ink). shot 은 언어별 원본 폴더의 파일 이름. adBanner=true 는 하단 테스트 광고 덮음. pro=true 는 PRO 표시. 검색 결과에는 앞 3장만 작게 보임",
   "targets": {
     "ios": {
       "width": 1206,
@@ -9,7 +9,8 @@
     "android": {
       "width": 1080,
       "height": 1920,
-      "out": "docs/store/promo/{lang}/android-phone"
+      "out": "docs/store/promo/{lang}/android-phone",
+      "cropTop": 150
     }
   },
   "wide": {
@@ -20,161 +21,126 @@
       "zh": "耳机位置提醒"
     },
     "headline": {
-      "ko": "내릴 곳,<br><em>놓치지 않게</em>",
-      "en": "Never miss<br><em>your stop</em>",
-      "ja": "降りる場所を、<br><em>見逃さない</em>",
-      "zh": "到站提醒，<br><em>不再坐过站</em>"
+      "ko": "또 종점이야?",
+      "en": "Missed your stop?",
+      "ja": "また終点？",
+      "zh": "又坐到终点？"
     },
     "sub": {
-      "ko": "도착하면 진동으로, 이어폰으로만 조용히",
-      "en": "Vibration on arrival. Sound only through earphones.",
-      "ja": "到着したら振動で。音はイヤホンだけで。",
-      "zh": "到达时振动提醒，只通过耳机发声"
+      "ko": "졸아도 내릴 곳에서 진동으로 깨워요",
+      "en": "A buzz wakes you before your stop",
+      "ja": "寝ていても降りる場所で振動",
+      "zh": "睡着也会在下车点振动叫醒你"
     }
   },
   "scenes": [
     {
       "id": "01",
-      "shot": "01_alert_dark.png",
+      "shot": "01_alert.png",
+      "tone": "gold",
       "adBanner": false,
-      "eyebrow": {
-        "ko": "도착 알림",
-        "en": "Arrival alert",
-        "ja": "到着通知",
-        "zh": "到站提醒"
-      },
       "headline": {
-        "ko": "또 지나쳤어요?<br><em>이제 진동이 깨워요</em>",
-        "en": "Never miss<br><em>your stop</em>",
-        "ja": "降りる場所を、<br><em>見逃さない</em>",
-        "zh": "再也<br><em>不会坐过站</em>"
+        "ko": "또<br>종점이야?",
+        "en": "Slept past<br>your stop?",
+        "ja": "また<br>終点？",
+        "zh": "又坐到<br>终点站？"
       },
       "sub": {
-        "ko": "졸다 종점에서 눈 뜨기 전에, 내릴 곳에서 진동으로 깨워요",
-        "en": "Doze off on the bus — your phone buzzes when you arrive",
-        "ja": "バスで居眠りしても、到着したら振動で起こします",
-        "zh": "在公交上打瞌睡也没关系，到站就振动叫醒你"
-      },
-      "sub_ios": {
-        "ko": "졸다 종점에서 눈 뜨기 전에, 내릴 곳에서 알림과 진동으로 깨워요",
-        "en": "Doze off on the bus — a notification and vibration wake you on arrival",
-        "ja": "バスで居眠りしても、到着したら通知と振動で起こします",
-        "zh": "在公交上打瞌睡也没关系，到站就用通知和振动叫醒你"
+        "ko": "졸아도<br>내릴 곳에서 깨워요",
+        "en": "A buzz wakes you<br>before you miss it",
+        "ja": "寝ていても<br>降りる場所で起こします",
+        "zh": "睡着也能<br>在下车点叫醒你"
       }
     },
     {
       "id": "02",
-      "shot": "07_sound_dark.png",
+      "shot": "02_sound.png",
+      "tone": "gold",
       "adBanner": false,
-      "eyebrow": {
-        "ko": "조용한 알림",
-        "en": "Quiet by design",
-        "ja": "静かな通知",
-        "zh": "安静提醒"
-      },
       "headline": {
-        "ko": "이어폰으로만<br><em>울려요</em>",
-        "en": "Sound only<br><em>in your earphones</em>",
-        "ja": "鳴るのは<br><em>イヤホンだけ</em>",
-        "zh": "只在<br><em>耳机里响</em>"
+        "ko": "알람<br>소리에 다<br>쳐다봤죠?",
+        "en": "Alarm went<br>off out<br>loud?",
+        "ja": "アラーム音で<br>注目の<br>的？",
+        "zh": "闹铃一响<br>全车都<br>看你？"
       },
       "sub": {
-        "ko": "이어폰이 없으면 진동만. 스피커로는 절대 소리가 나지 않아요",
-        "en": "No earphones? Just vibration. Never through the speaker",
-        "ja": "イヤホンがなければ振動だけ。スピーカーからは鳴りません",
-        "zh": "没戴耳机就只振动，绝不会从扬声器外放"
+        "ko": "소리는 내 이어폰에서만",
+        "en": "Sound only in your earphones",
+        "ja": "音はイヤホンだけ",
+        "zh": "声音只在你的耳机里"
       }
     },
     {
       "id": "03",
-      "shot": "03_form_dark.png",
+      "shot": "03_picker.png",
+      "tone": "gold",
       "adBanner": true,
-      "eyebrow": {
-        "ko": "간단한 등록",
-        "en": "Easy setup",
-        "ja": "かんたん登録",
-        "zh": "轻松设置"
-      },
       "headline": {
-        "ko": "지도에서 찍고<br><em>반경만 정하면 끝</em>",
-        "en": "Pin it on the map,<br><em>set the radius</em>",
-        "ja": "地図で選んで<br><em>半径を決めるだけ</em>",
-        "zh": "地图上选点，<br><em>设好半径就行</em>"
+        "ko": "내릴 역,<br>찍어두고<br>자요",
+        "en": "Pin it,<br>then<br>nap",
+        "ja": "降りる駅を<br>選んで<br>おやすみ",
+        "zh": "选好下车点<br>安心<br>睡"
       },
       "sub": {
-        "ko": "50m부터 2km까지, 원을 보면서 정해요",
-        "en": "From 50 m to 2 km, shown as a circle",
-        "ja": "50mから2kmまで、円で見ながら",
-        "zh": "50 米到 2 公里，看着圆圈来设定"
+        "ko": "지도에서 한 번이면 끝",
+        "en": "One tap on the map",
+        "ja": "地図でワンタップ",
+        "zh": "地图上点一下就好"
       }
     },
     {
       "id": "04",
-      "shot": "04_home_dark.png",
-      "adBanner": true,
-      "eyebrow": {
-        "ko": "알림 시점",
-        "en": "When to alert",
-        "ja": "通知のタイミング",
-        "zh": "提醒时机"
-      },
+      "shot": "04_schedule.png",
+      "tone": "mint",
+      "adBanner": false,
       "headline": {
-        "ko": "도착 · 출발 · <em>둘 다</em>",
-        "en": "Arrive · Leave · <em>Both</em>",
-        "ja": "到着・出発・<em>両方</em>",
-        "zh": "到达 · 离开 · <em>都提醒</em>"
+        "ko": "출근길엔<br>알아서",
+        "en": "Your<br>commute,<br>handled",
+        "ja": "通勤は<br>おまかせ",
+        "zh": "通勤路上<br>自动提醒"
       },
       "sub": {
-        "ko": "장소마다 언제 알릴지 따로 정해요",
-        "en": "Choose for each place",
-        "ja": "場所ごとに通知タイミングを設定",
-        "zh": "每个地点单独设置"
+        "ko": "요일·시간을 정하면<br>그때만 알려요",
+        "en": "Pick days and hours,<br>get alerts only then",
+        "ja": "曜日と時間を決めれば<br>その時だけ",
+        "zh": "设好日期和时段<br>只在那时提醒"
       }
     },
     {
       "id": "05",
-      "shot": "05_schedule_dark.png",
-      "adBanner": false,
-      "eyebrow": {
-        "ko": "알림 시간대",
-        "en": "Active hours",
-        "ja": "通知する時間帯",
-        "zh": "提醒时段"
-      },
+      "shot": "05_routine.png",
+      "tone": "ink",
+      "adBanner": true,
       "headline": {
-        "ko": "평일 <em>출근 시간</em>에만",
-        "en": "Only on your<br><em>weekday commute</em>",
-        "ja": "平日の<br><em>通勤時間だけ</em>",
-        "zh": "只在<br><em>工作日通勤时</em>"
+        "ko": "집도 회사도<br>한 번에",
+        "en": "Home and<br>work at<br>once",
+        "ja": "家も会社も<br>まとめて",
+        "zh": "家和公司<br>一次搞定"
       },
       "sub": {
-        "ko": "요일과 시간대를 정해 두면 그때만 알려요",
-        "en": "Set days and hours, get alerts only then",
-        "ja": "曜日と時間帯を決めておけばその時だけ",
-        "zh": "设好日期和时段，只在那时提醒"
-      }
+        "ko": "장소를 묶어 루틴으로<br>켜고 꺼요",
+        "en": "Group places into<br>one routine",
+        "ja": "場所をまとめて<br>ルーティンに",
+        "zh": "把地点组成日程<br>一键开关"
+      },
+      "pro": true
     },
     {
       "id": "06",
-      "shot": "06_settings_light.png",
-      "adBanner": true,
-      "eyebrow": {
-        "ko": "내 방식대로",
-        "en": "Your way",
-        "ja": "自分好みに",
-        "zh": "随心设置"
-      },
+      "shot": "06_watch.png",
+      "tone": "mint",
+      "adBanner": false,
       "headline": {
-        "ko": "라이트 · 다크,<br><em>워치까지</em>",
-        "en": "Light, dark,<br><em>and your watch</em>",
-        "ja": "ライト・ダーク、<br><em>ウォッチにも</em>",
-        "zh": "浅色 · 深色，<br><em>手表也能收到</em>"
+        "ko": "손목에서도<br>드르륵",
+        "en": "Buzz on<br>your wrist<br>too",
+        "ja": "手首にも<br>ブルッと",
+        "zh": "手腕上<br>也震动"
       },
       "sub": {
-        "ko": "화면 모드를 고르고 스마트워치로도 받아요",
-        "en": "Pick a theme and get alerts on your smartwatch",
-        "ja": "画面モードを選んで、スマートウォッチでも受け取れます",
-        "zh": "选择显示模式，智能手表也能收到提醒"
+        "ko": "스마트워치로<br>알림을 받아요",
+        "en": "Get alerts on your<br>smartwatch",
+        "ja": "スマートウォッチでも<br>受け取れます",
+        "zh": "智能手表<br>也能收到"
       }
     }
   ]
