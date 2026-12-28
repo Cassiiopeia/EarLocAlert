@@ -1,0 +1,2 @@
+- Routines you turn on now stand out in gold
+- No more large empty space under the list when you have few places
