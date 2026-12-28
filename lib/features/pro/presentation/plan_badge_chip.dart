@@ -20,7 +20,14 @@ class PlanBadgeChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final access = ref.watch(featureAccessControllerProvider);
     if (!access.isPaywallEnabled) return const SizedBox.shrink();
-    final chip = PlanLabel(isPro: access.isPro, size: AppPlanBadgeSize.header);
+    // 지도 위 알약: 바탕이 없으면 지도 글자가 비침 (#542)
+    final chip = DecoratedBox(
+      decoration: ShapeDecoration(
+        color: context.appColors.surface,
+        shape: const StadiumBorder(),
+      ),
+      child: PlanLabel(isPro: access.isPro, size: AppPlanBadgeSize.header),
+    );
     if (access.isPro) return chip;
     return Semantics(
       button: true,
