@@ -1,14 +1,38 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-28T01:12:15Z",
-    "currentVersion": "1.64.0",
+    "lastUpdated": "2026-12-28T08:30:03Z",
+    "currentVersion": "1.64.1",
     "projectType": "flutter",
-    "totalReleases": 155,
+    "totalReleases": 156,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.64.1",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-28",
+      "pr_number": 554,
+      "raw_summary": "## 릴리스 노트\n\n* **개선**\n  * 지도 위 PRO·FREE 표시가 지도 글자에 묻히지 않고 또렷해요",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "지도 위 PRO·FREE 표시가 지도 글자에 묻히지 않고 또렷해요"
+          ]
+        }
+      },
+      "parse_method": "markdown",
+      "store_notes": {
+        "en-US": "- The Pro and Free badge on the map is easier to read",
+        "ja-JP": "- 地図上の Pro・Free 表示が読みやすくなりました",
+        "zh-CN": "- 地图上的 Pro / Free 标识看得更清楚了"
+      }
+    },
     {
       "version": "1.64.0",
       "project_type": "flutter",
