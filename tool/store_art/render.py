@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
-def prepare_shot(src: Path, dst: Path, banner_top: int | None, crop_top: int = 0) -> float:
+def prepare_shot(src: Path, dst: Path, banner_top: int | None, crop_top: int = 0, focus: float = 0) -> float:
     """배너를 덮은 사본을 만들고 화면 비율(가로/세로)을 돌려준다."""
     image = Image.open(src).convert("RGB")
     if banner_top is not None:
@@ -34,6 +34,7 @@ def prepare_shot(src: Path, dst: Path, banner_top: int | None, crop_top: int = 0
         ImageDraw.Draw(image).rectangle(
             [0, banner_top - 3, image.width, image.height], fill=background
         )
+    crop_top = max(crop_top, int(image.height * focus))
     if crop_top:
         image = image.crop((0, crop_top, image.width, image.height))
     image.save(dst)
@@ -144,6 +145,8 @@ def main() -> None:
     target = config["targets"][args.platform]
     work = Path(tempfile.mkdtemp())
     for scene in config["scenes"]:
+        # 플랫폼별 덮어쓰기 (예: Play 는 다른 화면·문구)
+        scene = {**scene, **scene.get(args.platform, {})}
         src = args.shots / scene["shot"]
         if not src.exists():
             print(f"건너뜀 — 원본 없음: {src}")
@@ -151,7 +154,7 @@ def main() -> None:
         shot = work / scene["shot"]
         # 배너는 홈·폼·설정처럼 하단에 광고 자리가 있는 화면에만 있다
         banner = args.banner_top if scene.get("adBanner") else None
-        aspect = prepare_shot(src, shot, banner, target.get("cropTop", 0))
+        aspect = prepare_shot(src, shot, banner, target.get("cropTop", 0), scene.get("focus", 0))
         out = ROOT / target["out"].format(lang=args.lang) / f"{scene['id']}.png"
         render_scene(target, scene, args.lang, args.platform, shot, aspect, out)
         print(f"만듦 {out.relative_to(ROOT)}")
