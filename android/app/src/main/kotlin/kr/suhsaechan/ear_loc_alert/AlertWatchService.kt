@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.ResultReceiver
 import android.os.SystemClock
 import android.provider.Settings
 
@@ -64,6 +65,10 @@ class AlertWatchService : Service() {
         const val ACTION_CANCEL_SNOOZE = "kr.suhsaechan.ear_loc_alert.CANCEL_SNOOZE"
         const val ACTION_SNOOZE_DUE = "kr.suhsaechan.ear_loc_alert.SNOOZE_DUE"
         const val EXTRA_SNOOZE = "snooze"
+        // 예약 결과를 돌려받는 곳 (ResultReceiver), 성공 코드
+        const val EXTRA_SNOOZE_REPLY = "snooze_reply"
+        const val SNOOZE_SCHEDULED = 1
+        const val SNOOZE_FAILED = 0
 
         // 시각 도래로 보는 오차 · 늦게 살아났을 때 그래도 울리는 한도 (Dart SnoozeCoordinator 와 같은 값)
         private const val SNOOZE_EARLY_MS = 5_000L
@@ -358,6 +363,7 @@ class AlertWatchService : Service() {
 
         // 감시 알림은 어떤 경로로 들어와도 유지한다
         if (!startWatchForeground()) {
+            if (intent?.action == ACTION_SCHEDULE_SNOOZE) replySnooze(intent, false)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -366,13 +372,15 @@ class AlertWatchService : Service() {
             ACTION_SCHEDULE_SNOOZE -> {
                 @Suppress("DEPRECATION")
                 val payload = intent.getSerializableExtra(EXTRA_SNOOZE) as? Map<*, *>
-                if (payload != null) {
+                // 감시할 장소 없이 이 예약 때문에 뜬 서비스는 끝나면 내림
+                if (places.isEmpty()) isStopDeferred = true
+                val isScheduled = payload != null && snooze.schedule(payload)
+                // 예약이 된 뒤에만 지금 알람을 끔: 실패하면 계속 울림
+                if (isScheduled) {
                     endAlert()
                     arrivalNotification.cancel()
-                    snooze.schedule(payload)
-                    // 감시할 장소 없이 이 예약 때문에 뜬 서비스는 끝나면 내림
-                    if (places.isEmpty()) isStopDeferred = true
                 }
+                replySnooze(intent, isScheduled)
             }
             ACTION_SNOOZE_DUE -> fireSnoozeIfDue()
             ACTION_GEOFENCE_EVENT -> handleGeofenceEvent(intent)
@@ -382,10 +390,7 @@ class AlertWatchService : Service() {
         if (intent?.action == ACTION_SYNC_GEOFENCES || intent?.action == ACTION_START_WATCH) {
             isStopDeferred = false
         }
-        if (isStopDeferred && !snooze.isWaiting && !alerting) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
+        if (stopIfDeferred()) return START_NOT_STICKY
 
         // 프로세스가 죽어도 OS 가 되살린다 — 감시가 조용히 사라지면 안 된다
         return START_STICKY
@@ -445,6 +450,19 @@ class AlertWatchService : Service() {
 
     // ---------------------------------------------------------------- 다시 깨우기
 
+    /** 미뤄 둔 감시 종료: 예약도 알람도 없으면 내림. 알람·예약이 끝나는 모든 곳에서 부름 */
+    private fun stopIfDeferred(): Boolean {
+        if (!isStopDeferred || snooze.isWaiting || alerting) return false
+        stopSelf()
+        return true
+    }
+
+    private fun replySnooze(intent: Intent, isScheduled: Boolean) {
+        @Suppress("DEPRECATION")
+        val reply = intent.getParcelableExtra<ResultReceiver>(EXTRA_SNOOZE_REPLY)
+        reply?.send(if (isScheduled) SNOOZE_SCHEDULED else SNOOZE_FAILED, null)
+    }
+
     private fun cancelSnooze() {
         if (!snooze.isWaiting) return
         DiagnosticLog.write(this, "snooze", "cancelled")
@@ -467,6 +485,7 @@ class AlertWatchService : Service() {
             DiagnosticLog.write(this, "snooze", "missed reason=too_late")
             snooze.clear()
             snooze.showMissed(payload)
+            stopIfDeferred()
             return
         }
         isSnoozeFiring = true
@@ -549,6 +568,7 @@ class AlertWatchService : Service() {
             DiagnosticLog.write(this, "alert", "alert timed out, vibration stopped, notification kept")
             arrivalNotification.release(lastDecision)
         }
+        stopIfDeferred()
     }
 
     /**

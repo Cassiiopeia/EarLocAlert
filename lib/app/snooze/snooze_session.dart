@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/diagnostics/diagnostics.dart';
@@ -19,6 +19,7 @@ import '../background/pending_alert.dart';
 import 'snooze_coordinator.dart';
 import 'snooze_platform.dart';
 import 'snooze_record.dart';
+import 'snooze_state.dart';
 import 'snooze_store.dart';
 
 final snoozeStoreProvider = Provider<SnoozeStore>((ref) => SnoozeStore());
@@ -57,6 +58,9 @@ class SnoozeSession {
   /// 기다리는 예약 (화면이 읽음)
   final waiting = ValueNotifier<SnoozeRecord?>(null);
 
+  /// 예약 알림으로 이미 알린 건 (iPhone): 진동 없이 화면만
+  final delivered = ValueNotifier<SnoozeRecord?>(null);
+
   /// iPhone 에서 시각이 되면 부름: 첫 알람과 같은 전달 (app 이 넣음)
   Future<void> Function(PendingAlert alert)? deliver;
 
@@ -67,6 +71,7 @@ class SnoozeSession {
   static const _placeLookupLimit = Duration(seconds: 1);
   // 두 번 누르면 횟수가 처음으로 돌아감
   bool _isScheduling = false;
+  bool _isHandlingDue = false;
 
   late final _coordinator = SnoozeCoordinator(
     store: _ref.read(snoozeStoreProvider),
@@ -74,28 +79,33 @@ class SnoozeSession {
 
   Future<int> countFor(String placeId) => _coordinator.countFor(placeId);
 
-  /// 지금 알림을 끄고 N분 뒤를 예약. 횟수를 다 썼으면 아무것도 하지 않음
-  Future<void> snooze(
+  /// N분 뒤를 예약하고 성공하면 지금 알람을 끔. 실패하면 알람은 계속 울림
+  Future<SnoozeOutcome> snooze(
     AlertSession session,
     Future<SnoozeTexts> Function(int minutes) textsFor,
   ) async {
-    if (_isScheduling) return;
+    if (_isScheduling) return SnoozeOutcome.unavailable;
     _isScheduling = true;
     try {
-      await _snooze(session, textsFor);
+      return await _snooze(session, textsFor);
+    } on Object catch (error) {
+      // 값 읽기 실패: 아직 아무것도 끄지 않음
+      Diagnostics.log('snooze', 'schedule failed $error');
+      return SnoozeOutcome.failed;
     } finally {
       _isScheduling = false;
     }
   }
 
-  Future<void> _snooze(
+  Future<SnoozeOutcome> _snooze(
     AlertSession session,
     Future<SnoozeTexts> Function(int minutes) textsFor,
   ) async {
+    // 필요한 값을 모두 읽은 뒤에 예약
     final place = await _findPlace(
       session.placeId,
     ).timeout(_placeLookupLimit, onTimeout: () => null);
-    final record = await _coordinator.schedule(
+    final record = await _coordinator.prepare(
       PendingAlert(
         placeId: session.placeId,
         placeName: session.placeName,
@@ -109,27 +119,35 @@ class SnoozeSession {
         radiusMeters: session.radiusMeters,
       ),
     );
-    if (record == null) return;
-    // 화면이 홈으로 넘어가지 않게 해제보다 먼저
-    waiting.value = record;
-    await _ref.read(activeAlertProvider.notifier).dismiss();
-
+    if (record == null) return SnoozeOutcome.unavailable;
     final minutes = await _ref.read(snoozeStoreProvider).minutes();
     final texts = await textsFor(minutes);
-    await _platform.schedule(
-      record,
-      SnoozePlatformRequest(
-        title: record.alert.placeName,
-        waitingText: texts.waitingText,
-        missedText: texts.missedText,
-        stopLabel: texts.stopLabel,
-        openLabel: texts.openLabel,
-        alarmTitle: '${record.alert.placeName} · ${texts.arrivedLabel}',
-        intensity: await PrefsVibrationIntensityStore().intensity(),
-        pattern: record.alert.vibrationPattern ?? await _defaultPattern(),
-      ),
+    final request = SnoozePlatformRequest(
+      title: record.alert.placeName,
+      waitingText: texts.waitingText,
+      missedText: texts.missedText,
+      stopLabel: texts.stopLabel,
+      openLabel: texts.openLabel,
+      alarmTitle: '${record.alert.placeName} · ${texts.arrivedLabel}',
+      intensity: await PrefsVibrationIntensityStore().intensity(),
+      pattern: record.alert.vibrationPattern ?? await _defaultPattern(),
     );
-    _startTimer(record);
+
+    return _coordinator.commit(
+      record,
+      scheduleNative: () => _platform.schedule(record, request),
+      cancelNative: _platform.cancel,
+      isStillRinging: () =>
+          _ref.read(alertControllerProvider).current?.placeId ==
+          session.placeId,
+      silence: () async {
+        // 화면이 홈으로 넘어가지 않게 해제보다 먼저
+        delivered.value = null;
+        waiting.value = record;
+        await _ref.read(activeAlertProvider.notifier).dismiss();
+        _startTimer(record);
+      },
+    );
   }
 
   /// 끄기: 예약·횟수를 지움. 네이티브는 기다리는 예약이 있을 때만 건드림
@@ -137,6 +155,7 @@ class SnoozeSession {
     final hadWaiting = await _coordinator.waiting() != null;
     _timer?.cancel();
     waiting.value = null;
+    delivered.value = null;
     await _coordinator.clear();
     if (hadWaiting) await _platform.cancel();
   }
@@ -151,7 +170,13 @@ class SnoozeSession {
           !Platform.isIOS &&
           DateTime.now().toUtc().difference(record.dueAt) > _staleAfter;
       waiting.value = isStale ? null : record;
-      if (record != null) _startTimer(record);
+      if (record == null) return;
+      // iPhone: 지난 예약은 화면을 정하기 전에 바로 판단
+      if (Platform.isIOS && !record.dueAt.isAfter(DateTime.now().toUtc())) {
+        await _onDue();
+      } else {
+        _startTimer(record);
+      }
     } on Object catch (error) {
       Diagnostics.log('snooze', 'restore failed $error');
     }
@@ -169,9 +194,42 @@ class SnoozeSession {
   }
 
   Future<void> _onDue() async {
+    // 타이머와 앱 복귀가 함께 부를 수 있음
+    if (_isHandlingDue) return;
+    _isHandlingDue = true;
+    try {
+      await _handleDue();
+    } finally {
+      _isHandlingDue = false;
+    }
+  }
+
+  Future<void> _handleDue() async {
     // 다른 알람이 울리는 중이면 이미 깨우는 중
     if (_ref.read(alertControllerProvider).current != null) {
       await cancel();
+      return;
+    }
+    final record = await _coordinator.waiting();
+    if (record == null) {
+      waiting.value = null;
+      return;
+    }
+    // 너무 늦게 살아남: 화면도 남기지 않음
+    final late = DateTime.now().toUtc().difference(record.dueAt);
+    if (late > SnoozeCoordinator.lateLimit) {
+      await cancel();
+      return;
+    }
+    final action = SnoozeCoordinator.judgeDue(
+      await _platform.state(),
+      isForeground:
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+    );
+    Diagnostics.log('snooze', 'due action=${action.name}');
+    if (action != SnoozeDueAction.ring) {
+      await cancel();
+      if (action == SnoozeDueAction.showOnly) delivered.value = record;
       return;
     }
     final alert = await _coordinator.takeDue();
@@ -215,5 +273,6 @@ class SnoozeSession {
   void dispose() {
     _timer?.cancel();
     waiting.dispose();
+    delivered.dispose();
   }
 }

@@ -16,11 +16,19 @@ class _AlertRoute extends ConsumerWidget {
     final snooze = ref.read(snoozeSessionProvider);
     if (session == null) {
       // 다시 깨우기를 기다리는 동안은 남은 시간 화면 (#562)
-      return ValueListenableBuilder(
-        valueListenable: snooze.waiting,
-        builder: (context, record, _) => record == null
-            ? _emptyRedirect(context)
-            : wrapWithAlwaysDarkAlertTheme(_waitingView(ref, record)),
+      return ListenableBuilder(
+        listenable: Listenable.merge([snooze.waiting, snooze.delivered]),
+        builder: (context, _) {
+          final record = snooze.waiting.value ?? snooze.delivered.value;
+          if (record == null) return _emptyRedirect(context);
+          return wrapWithAlwaysDarkAlertTheme(
+            _waitingView(
+              ref,
+              record,
+              isDelivered: snooze.waiting.value == null,
+            ),
+          );
+        },
       );
     }
 
@@ -98,13 +106,20 @@ class _AlertRoute extends ConsumerWidget {
     return alwaysDarkEmptyAlertPlaceholder();
   }
 
-  Widget _waitingView(WidgetRef ref, SnoozeRecord record) => Builder(
+  Widget _waitingView(
+    WidgetRef ref,
+    SnoozeRecord record, {
+    required bool isDelivered,
+  }) => Builder(
     builder: (context) => FutureBuilder<bool>(
       future: ref.read(snoozeSessionProvider).mayMiss(),
       builder: (context, mayMiss) => SnoozeWaitingView(
         placeName: record.alert.placeName,
         dueAt: record.dueAt,
-        warning: mayMiss.data == true ? context.l10n.snoozeMayMiss : null,
+        isDelivered: isDelivered,
+        warning: !isDelivered && mayMiss.data == true
+            ? context.l10n.snoozeMayMiss
+            : null,
         onStop: () {
           final router = GoRouter.of(context);
           unawaited(ref.read(snoozeSessionProvider).cancel());

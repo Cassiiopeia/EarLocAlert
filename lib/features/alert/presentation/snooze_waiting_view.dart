@@ -6,6 +6,7 @@ class SnoozeWaitingView extends StatefulWidget {
     required this.placeName,
     required this.dueAt,
     required this.onStop,
+    this.isDelivered = false,
     this.warning,
     super.key,
   });
@@ -15,6 +16,9 @@ class SnoozeWaitingView extends StatefulWidget {
   /// UTC
   final DateTime dueAt;
   final VoidCallback onStop;
+
+  /// 예약 알림으로 이미 알린 뒤: 남은 시간 대신 시간이 됐다고 표시
+  final bool isDelivered;
   final String? warning;
 
   @override
@@ -69,7 +73,9 @@ class _SnoozeWaitingViewState extends State<SnoozeWaitingView> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        context.l10n.snoozeCountdown(_remaining),
+                        widget.isDelivered
+                            ? context.l10n.snoozeDelivered
+                            : context.l10n.snoozeCountdown(_remaining),
                         style: context.appTextStyles.displayLarge,
                         textAlign: TextAlign.center,
                       ),

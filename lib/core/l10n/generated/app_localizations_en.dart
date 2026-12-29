@@ -2323,4 +2323,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String snoozeMinutesOption(int minutes) {
     return '$minutes min';
   }
+
+  @override
+  String get snoozeFailed => 'Couldn\'t set the wake-again alarm';
+
+  @override
+  String get snoozeDelivered => 'Time to wake up again';
 }

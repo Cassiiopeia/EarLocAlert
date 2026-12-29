@@ -8,6 +8,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.os.Handler
+import android.os.Looper
+import android.os.ResultReceiver
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -221,19 +224,26 @@ class MainActivity : FlutterActivity() {
                 // 다시 깨우기 (#562): 떠 있는 감시 서비스에 맡김
                 "scheduleSnooze" -> {
                     val payload = (call.arguments as? Map<*, *>)?.let { HashMap(it) }
+                    // 서비스가 저장·타이머까지 마친 뒤에 답함
+                    val reply = object : ResultReceiver(Handler(Looper.getMainLooper())) {
+                        override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
+                            result.success(resultCode == AlertWatchService.SNOOZE_SCHEDULED)
+                        }
+                    }
                     val intent = Intent(this, AlertWatchService::class.java)
                         .setAction(AlertWatchService.ACTION_SCHEDULE_SNOOZE)
                         .putExtra(AlertWatchService.EXTRA_SNOOZE, payload)
+                        .putExtra(AlertWatchService.EXTRA_SNOOZE_REPLY, reply)
                     try {
                         startForegroundService(intent)
                     } catch (error: Exception) {
                         DiagnosticLog.write(this, "snooze", "service start failed $error")
+                        result.success(false)
                     }
-                    result.success(null)
                 }
                 "cancelSnooze" -> {
                     sendToWatchService(AlertWatchService.ACTION_CANCEL_SNOOZE)
-                    result.success(null)
+                    result.success(true)
                 }
                 "stopAlert" -> {
                     sendToWatchService(AlertWatchService.ACTION_STOP_ALERT)

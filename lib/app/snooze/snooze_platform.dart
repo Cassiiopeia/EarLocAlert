@@ -7,12 +7,17 @@ import '../../core/platform/channel_names.dart';
 import '../../features/alert/domain/vibration_intensity.dart';
 import '../../features/alert/domain/vibration_waveform.dart';
 import 'snooze_record.dart';
+import 'snooze_state.dart';
 
 /// 앱이 죽어도 남는 예약 (#562). 어떤 호출도 던지지 않음
 abstract interface class SnoozePlatform {
-  Future<void> schedule(SnoozeRecord record, SnoozePlatformRequest request);
+  /// 네이티브가 예약을 마쳤으면 true
+  Future<bool> schedule(SnoozeRecord record, SnoozePlatformRequest request);
 
   Future<void> cancel();
+
+  /// iPhone 예약의 지금 상태
+  Future<SnoozeNativeState> state();
 }
 
 /// 네이티브에 함께 넘기는 값: 문구(앱 언어)와 진동(첫 알람과 같은 계산)
@@ -48,7 +53,7 @@ class ChannelSnoozePlatform implements SnoozePlatform {
   MethodChannel get _channel => Platform.isIOS ? _iosChannel : _androidChannel;
 
   @override
-  Future<void> schedule(
+  Future<bool> schedule(
     SnoozeRecord record,
     SnoozePlatformRequest request,
   ) async {
@@ -56,7 +61,7 @@ class ChannelSnoozePlatform implements SnoozePlatform {
       request.pattern,
       request.intensity,
     );
-    await _invoke('scheduleSnooze', {
+    return _invoke('scheduleSnooze', {
       'dueAtMs': record.dueAt.millisecondsSinceEpoch,
       'placeId': record.alert.placeId,
       'placeName': record.alert.placeName,
@@ -76,14 +81,29 @@ class ChannelSnoozePlatform implements SnoozePlatform {
   }
 
   @override
-  Future<void> cancel() => _invoke('cancelSnooze');
+  Future<void> cancel() async {
+    await _invoke('cancelSnooze');
+  }
 
-  Future<void> _invoke(String method, [Object? arguments]) async {
+  @override
+  Future<SnoozeNativeState> state() async {
     try {
-      await _channel.invokeMethod<void>(method, arguments);
+      final name = await _iosChannel.invokeMethod<String>('snoozeState');
+      return SnoozeNativeState.values.asNameMap()[name] ??
+          SnoozeNativeState.unknown;
     } on Object catch (error) {
-      // 앱 안 타이머·화면은 계속 동작
+      Diagnostics.log('snooze', 'state read failed $error');
+      return SnoozeNativeState.unknown;
+    }
+  }
+
+  // 예약은 네이티브가 true 를 답해야 성공
+  Future<bool> _invoke(String method, [Object? arguments]) async {
+    try {
+      return await _channel.invokeMethod<bool>(method, arguments) ?? false;
+    } on Object catch (error) {
       Diagnostics.log('snooze', 'channel failed method=$method error=$error');
+      return false;
     }
   }
 }

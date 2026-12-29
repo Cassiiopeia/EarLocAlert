@@ -2226,4 +2226,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String snoozeMinutesOption(int minutes) {
     return '$minutes분';
   }
+
+  @override
+  String get snoozeFailed => '다시 깨우기를 예약하지 못했어요';
+
+  @override
+  String get snoozeDelivered => '다시 깨울 시간이에요';
 }

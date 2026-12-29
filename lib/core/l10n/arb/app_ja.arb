@@ -795,5 +795,7 @@
   "snoozeMayMiss": "アプリが終了すると通知は1回だけで、気づかないことがあります",
   "snoozeSettingTitle": "再アラームの時間",
   "snoozeSettingHint": "到着アラートのボタンで使います",
-  "snoozeMinutesOption": "{minutes}分"
+  "snoozeMinutesOption": "{minutes}分",
+  "snoozeFailed": "再アラームを設定できませんでした",
+  "snoozeDelivered": "もう一度起きる時間です"
 }

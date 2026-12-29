@@ -1210,5 +1210,7 @@
   "snoozeSettingTitle": "다시 깨우기 시간",
   "snoozeSettingHint": "도착 알림에서 누르면 이 시간 뒤에 다시 깨워요",
   "snoozeMinutesOption": "{minutes}분",
-  "@snoozeMinutesOption": {"placeholders": {"minutes": {"type": "int"}}}
+  "@snoozeMinutesOption": {"placeholders": {"minutes": {"type": "int"}}},
+  "snoozeFailed": "다시 깨우기를 예약하지 못했어요",
+  "snoozeDelivered": "다시 깨울 시간이에요"
 }

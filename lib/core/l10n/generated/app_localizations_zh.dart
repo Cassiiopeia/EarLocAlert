@@ -2203,4 +2203,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String snoozeMinutesOption(int minutes) {
     return '$minutes分钟';
   }
+
+  @override
+  String get snoozeFailed => '未能设置再次叫醒';
+
+  @override
+  String get snoozeDelivered => '到了再次叫醒的时间';
 }

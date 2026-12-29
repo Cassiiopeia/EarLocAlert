@@ -29,15 +29,21 @@ internal class AlertSnooze(
 
     val isWaiting: Boolean get() = store.contains(KEY_PAYLOAD)
 
-    fun schedule(payload: Map<*, *>) {
+    /** 저장과 타이머까지 되면 true. 실패하면 아무것도 남기지 않음 */
+    fun schedule(payload: Map<*, *>): Boolean = try {
         val json = JSONObject()
         payload.forEach { (key, value) ->
             json.put(key.toString(), if (value is List<*>) JSONArray(value) else value)
         }
-        store.edit().putString(KEY_PAYLOAD, json.toString()).apply()
+        check(store.edit().putString(KEY_PAYLOAD, json.toString()).commit()) { "save failed" }
         cancelMissedNotification()
-        arm()
+        check(arm()) { "arm failed" }
         DiagnosticLog.write(context, "snooze", "scheduled")
+        true
+    } catch (error: Exception) {
+        DiagnosticLog.write(context, "snooze", "schedule failed $error")
+        clear()
+        false
     }
 
     /** 재부팅·앱 교체·서비스 재시작 뒤 다시 걺. 지난 시각은 바로 [onDue] 가 판단 */
@@ -88,9 +94,9 @@ internal class AlertSnooze(
         post(MISSED_NOTIFICATION_ID, notification)
     }
 
-    private fun arm() {
-        val payload = payload() ?: return
-        val dueAt = (payload["dueAtMs"] as? Number)?.toLong() ?: return
+    private fun arm(): Boolean {
+        val payload = payload() ?: return false
+        val dueAt = (payload["dueAtMs"] as? Number)?.toLong() ?: return false
         val delay = (dueAt - System.currentTimeMillis()).coerceAtLeast(0L)
 
         release()
@@ -106,6 +112,7 @@ internal class AlertSnooze(
             dueIntent(),
         )
         showWaiting(payload, dueAt)
+        return true
     }
 
     // 화면을 꺼도 남은 시간이 보이는 진행 알림 + 끄기

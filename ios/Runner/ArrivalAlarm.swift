@@ -67,11 +67,16 @@ final class ArrivalAlarm {
         self.stopAll(reason: (call.arguments as? [String: Any])?["reason"] as? String ?? "dart")
         result(nil)
       case "scheduleSnooze":
-        self.scheduleSnooze(call.arguments as? [String: Any] ?? [:])
-        result(nil)
+        self.scheduleSnooze(call.arguments as? [String: Any] ?? [:]) { isScheduled in
+          DispatchQueue.main.async { result(isScheduled) }
+        }
       case "cancelSnooze":
         self.cancelSnooze()
-        result(nil)
+        result(true)
+      case "snoozeState":
+        self.snoozeState { state in
+          DispatchQueue.main.async { result(state) }
+        }
       case "openSettings":
         if let url = URL(string: UIApplication.openSettingsURLString) {
           UIApplication.shared.open(url)
@@ -145,9 +150,15 @@ final class ArrivalAlarm {
 
   /// 앱이 죽어도 남는 예약. 알람 권한이 있으면 AlarmKit, 아니면 예약 알림 1번.
   /// 앱이 살아 있으면 Dart 타이머가 먼저 돌며 이 예약을 취소함
-  private func scheduleSnooze(_ args: [String: Any]) {
+  private func scheduleSnooze(
+    _ args: [String: Any],
+    completion: @escaping (Bool) -> Void
+  ) {
     cancelSnooze()
-    guard let dueAtMs = (args["dueAtMs"] as? NSNumber)?.doubleValue else { return }
+    guard let dueAtMs = (args["dueAtMs"] as? NSNumber)?.doubleValue else {
+      completion(false)
+      return
+    }
     // Dart 타이머에 취소할 틈을 줌
     let dueAt = Date(timeIntervalSince1970: dueAtMs / 1000).addingTimeInterval(3)
     let title = args["alarmTitle"] as? String ?? ""
@@ -159,15 +170,50 @@ final class ArrivalAlarm {
     {
       bridge.scheduleSnooze(at: dueAt, title: title, stopLabel: stopLabel, openLabel: openLabel) {
         [weak self] isScheduled in
-        if !isScheduled { self?.postSnoozeNotification(at: dueAt, title: title) }
+        if isScheduled {
+          completion(true)
+          return
+        }
+        // 알람이 안 되면 예약 알림. 그것도 안 되면 실패
+        self?.postSnoozeNotification(at: dueAt, title: title, completion: completion)
       }
       return
     }
     #endif
-    postSnoozeNotification(at: dueAt, title: title)
+    postSnoozeNotification(at: dueAt, title: title, completion: completion)
   }
 
-  private func postSnoozeNotification(at dueAt: Date, title: String) {
+  /// 시각이 지난 예약의 상태 (Dart `SnoozeNativeState` 이름)
+  private func snoozeState(completion: @escaping (String) -> Void) {
+    #if canImport(AlarmKit)
+    if #available(iOS 26.0, *), let bridge = bridge as? ArrivalAlarmKitBridge,
+      let state = bridge.snoozeState()
+    {
+      completion(state)
+      return
+    }
+    #endif
+    guard let fireAt = UserDefaults.standard.object(forKey: Self.snoozeFireAtKey) as? Date else {
+      completion("unknown")
+      return
+    }
+    UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
+      if delivered.contains(where: { $0.request.identifier == Self.snoozeNotificationId }) {
+        completion("delivered")
+      } else {
+        completion(fireAt <= Date() ? "cleared" : "pending")
+      }
+    }
+  }
+
+  // 예약 알림 방식일 때만 남는 값
+  private static let snoozeFireAtKey = "arrival_snooze_notification_fire_at"
+
+  private func postSnoozeNotification(
+    at dueAt: Date,
+    title: String,
+    completion: @escaping (Bool) -> Void
+  ) {
     let content = UNMutableNotificationContent()
     content.title = title
     // Dart 도착 알림과 같은 무음 파일·버튼 묶음 (소리는 내지 않고 진동만)
@@ -176,17 +222,32 @@ final class ArrivalAlarm {
     content.interruptionLevel = .timeSensitive
     let trigger = UNTimeIntervalNotificationTrigger(
       timeInterval: max(1, dueAt.timeIntervalSinceNow), repeats: false)
-    UNUserNotificationCenter.current().add(
-      UNNotificationRequest(
-        identifier: Self.snoozeNotificationId, content: content, trigger: trigger)
-    ) { error in
-      if let error {
-        NativeDiagnosticLog.write("snooze", "notification schedule failed error=\(error)")
+    let request = UNNotificationRequest(
+      identifier: Self.snoozeNotificationId, content: content, trigger: trigger)
+    let center = UNUserNotificationCenter.current()
+    center.getNotificationSettings { settings in
+      // 알림이 꺼져 있으면 add 가 성공해도 아무것도 뜨지 않음
+      guard settings.authorizationStatus == .authorized
+        || settings.authorizationStatus == .provisional
+      else {
+        NativeDiagnosticLog.write("snooze", "notification not allowed")
+        completion(false)
+        return
+      }
+      center.add(request) { error in
+        if let error {
+          NativeDiagnosticLog.write("snooze", "notification schedule failed error=\(error)")
+          completion(false)
+          return
+        }
+        UserDefaults.standard.set(dueAt, forKey: Self.snoozeFireAtKey)
+        completion(true)
       }
     }
   }
 
   private func cancelSnooze() {
+    UserDefaults.standard.removeObject(forKey: Self.snoozeFireAtKey)
     let center = UNUserNotificationCenter.current()
     center.removePendingNotificationRequests(withIdentifiers: [Self.snoozeNotificationId])
     center.removeDeliveredNotifications(withIdentifiers: [Self.snoozeNotificationId])
@@ -224,6 +285,9 @@ struct OpenArrivalAlertIntent: LiveActivityIntent {
   static var openAppWhenRun = true
   static var isDiscoverable = false
 
+  /// 마지막으로 "앱 열기"를 누른 알람 id
+  static let openedIdKey = "arrival_alarm_opened_id"
+
   @Parameter(title: "Alarm ID")
   var alarmID: String
 
@@ -236,6 +300,7 @@ struct OpenArrivalAlertIntent: LiveActivityIntent {
   }
 
   func perform() async throws -> some IntentResult {
+    UserDefaults.standard.set(alarmID, forKey: Self.openedIdKey)
     NativeDiagnosticLog.write("alarm", "open app tapped id=\(alarmID)")
     return .result()
   }
@@ -269,6 +334,24 @@ final class ArrivalAlarmKitBridge {
 
   private var snoozeId: UUID? {
     UserDefaults.standard.string(forKey: Self.snoozeIdKey).flatMap(UUID.init(uuidString:))
+  }
+
+  private static let snoozeFireAtKey = "arrival_snooze_alarm_fire_at"
+
+  /// 알람 방식 예약의 상태. 알람 방식이 아니면 nil
+  func snoozeState() -> String? {
+    guard let id = snoozeId,
+      let fireAt = UserDefaults.standard.object(forKey: Self.snoozeFireAtKey) as? Date
+    else { return nil }
+    // "앱 열기"를 누르면 알람이 사라져도 끈 것이 아님
+    if UserDefaults.standard.string(forKey: OpenArrivalAlertIntent.openedIdKey) == id.uuidString {
+      return "alerting"
+    }
+    guard let alarms = try? manager.alarms else { return "unknown" }
+    if let alarm = alarms.first(where: { $0.id == id }) {
+      return alarm.state == .alerting ? "alerting" : "pending"
+    }
+    return fireAt <= Date() ? "stopped" : "unknown"
   }
 
   init(onStopped: @escaping (UUID) -> Void) {
@@ -384,6 +467,7 @@ final class ArrivalAlarmKitBridge {
   ) {
     let id = UUID()
     UserDefaults.standard.set(id.uuidString, forKey: Self.snoozeIdKey)
+    UserDefaults.standard.set(dueAt, forKey: Self.snoozeFireAtKey)
     isSnoozeSeen = false
     let configuration = configuration(
       id: id, at: dueAt, title: title, stopLabel: stopLabel, openLabel: openLabel)
@@ -394,6 +478,9 @@ final class ArrivalAlarmKitBridge {
         completion(true)
       } catch {
         NativeDiagnosticLog.write("snooze", "alarm schedule failed error=\(error)")
+        // 알람 방식 기록을 남기지 않음 > 예약 알림이 대신
+        UserDefaults.standard.removeObject(forKey: Self.snoozeIdKey)
+        UserDefaults.standard.removeObject(forKey: Self.snoozeFireAtKey)
         completion(false)
       }
     }
@@ -402,6 +489,7 @@ final class ArrivalAlarmKitBridge {
   func cancelSnooze() {
     guard let id = snoozeId else { return }
     UserDefaults.standard.removeObject(forKey: Self.snoozeIdKey)
+    UserDefaults.standard.removeObject(forKey: Self.snoozeFireAtKey)
     try? manager.stop(id: id)
     try? manager.cancel(id: id)
   }
@@ -443,7 +531,9 @@ final class ArrivalAlarmKitBridge {
     if let id = snoozeId {
       if current[id] != nil {
         isSnoozeSeen = true
-      } else if isSnoozeSeen {
+      } else if isSnoozeSeen,
+        UserDefaults.standard.string(forKey: OpenArrivalAlertIntent.openedIdKey) != id.uuidString
+      {
         isSnoozeSeen = false
         UserDefaults.standard.removeObject(forKey: Self.snoozeIdKey)
         onSnoozeStopped?()

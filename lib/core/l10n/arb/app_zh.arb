@@ -795,5 +795,7 @@
   "snoozeMayMiss": "应用关闭后只会通知一次，可能会错过",
   "snoozeSettingTitle": "再次叫醒时间",
   "snoozeSettingHint": "用于到达提醒上的按钮",
-  "snoozeMinutesOption": "{minutes}分钟"
+  "snoozeMinutesOption": "{minutes}分钟",
+  "snoozeFailed": "未能设置再次叫醒",
+  "snoozeDelivered": "到了再次叫醒的时间"
 }

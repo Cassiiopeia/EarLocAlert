@@ -2222,4 +2222,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String snoozeMinutesOption(int minutes) {
     return '$minutes分';
   }
+
+  @override
+  String get snoozeFailed => '再アラームを設定できませんでした';
+
+  @override
+  String get snoozeDelivered => 'もう一度起きる時間です';
 }

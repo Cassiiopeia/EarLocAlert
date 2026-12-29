@@ -795,5 +795,7 @@
   "snoozeMayMiss": "If the app is closed you get one notification and may miss it",
   "snoozeSettingTitle": "Wake-again time",
   "snoozeSettingHint": "Used by the button on arrival alerts",
-  "snoozeMinutesOption": "{minutes} min"
+  "snoozeMinutesOption": "{minutes} min",
+  "snoozeFailed": "Couldn't set the wake-again alarm",
+  "snoozeDelivered": "Time to wake up again"
 }

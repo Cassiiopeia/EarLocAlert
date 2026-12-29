@@ -36,8 +36,9 @@ class _SnoozeSlotState extends ConsumerState<_SnoozeSlot> {
           // 해제로 화면이 바뀌기 전에 문구를 만들 재료를 붙잡음
           final l10n = context.l10n;
           final snooze = ref.read(snoozeSessionProvider);
-          unawaited(
-            snooze.snooze(
+          final messengerContext = context;
+          unawaited(() async {
+            final outcome = await snooze.snooze(
               widget.session,
               (minutes) async => SnoozeTexts(
                 arrivedLabel: l10n.alertScreenArrived,
@@ -46,8 +47,13 @@ class _SnoozeSlotState extends ConsumerState<_SnoozeSlot> {
                 stopLabel: l10n.alertScreenDismiss,
                 openLabel: l10n.alertAlarmOpenApp,
               ),
-            ),
-          );
+            );
+            if (outcome != SnoozeOutcome.failed) return;
+            // 알람은 계속 울리는 중
+            if (messengerContext.mounted) {
+              messengerContext.showToast(l10n.snoozeFailed);
+            }
+          }());
         },
       );
     },

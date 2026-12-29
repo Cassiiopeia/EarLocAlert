@@ -102,6 +102,16 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
   /// 도는 타이머라 이 간격이면 체감 지연이 없다.
   static const _pollInterval = Duration(seconds: 3);
 
+  /// 예약을 다시 읽고, 보일 것이 있으면 그 화면으로 (#562)
+  Future<void> _restoreSnooze() async {
+    final snooze = ref.read(snoozeSessionProvider);
+    await snooze.restore();
+    final hasScreen = (snooze.waiting.value ?? snooze.delivered.value) != null;
+    if (mounted && hasScreen && ref.read(activeAlertProvider) == null) {
+      _router.go(AppRoutes.alert);
+    }
+  }
+
   /// 다시 깨우기 시각 (#562, iPhone): 첫 알람과 같은 전달 (화면 있으면 승격, 없으면 알림 + 세션)
   Future<void> _deliverSnooze(PendingAlert alert) async {
     final foreground =
@@ -221,7 +231,7 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
     // 백그라운드 알림 뒤 앱을 열면(탭이든 직접이든) 풀 세션으로 잇는다
     if (state == AppLifecycleState.resumed) {
       // 알림에서 취소됐거나 시각이 지난 다시 깨우기를 다시 읽음 (#562)
-      unawaited(ref.read(snoozeSessionProvider).restore());
+      unawaited(_restoreSnooze());
       // 화면 없이 울리던 세션이면 알림 화면이 반복 알림을 대신한다 (이슈 #233)
       unawaited(_backgroundRinger.onForeground());
       // 확인 못 한 구매 마저 확인·환불 반영 (#294) — 엔진이 며칠 살아 있어도 3일 자동 환불 전에 닿게

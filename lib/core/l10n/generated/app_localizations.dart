@@ -4205,6 +4205,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{minutes}분'**
   String snoozeMinutesOption(int minutes);
+
+  /// No description provided for @snoozeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 깨우기를 예약하지 못했어요'**
+  String get snoozeFailed;
+
+  /// No description provided for @snoozeDelivered.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 깨울 시간이에요'**
+  String get snoozeDelivered;
 }
 
 class _AppLocalizationsDelegate
