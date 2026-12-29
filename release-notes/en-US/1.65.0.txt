@@ -1,0 +1,1 @@
+- No changes to how the app works. We refreshed the store page
