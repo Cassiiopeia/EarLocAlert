@@ -240,6 +240,13 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
     _scheduleCoachMarks();
   }
 
+  /// 위에 덮인 화면이 닫히면 미뤄 둔 코치마크를 다시 예약 (#566)
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.of(context)?.isCurrent ?? true) _scheduleCoachMarks();
+  }
+
   /// 새 요청이 있으면 지도와 시트가 자리 잡은 뒤 코치마크를 띄운다
   void _scheduleCoachMarks() {
     final requestId = widget.coachMarkRequestId;
@@ -249,6 +256,11 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
     _shownCoachMarkRequestId = requestId;
     Future<void>.delayed(const Duration(milliseconds: 900), () async {
       if (!mounted) return;
+      // 다른 화면이 덮고 있음 (첫 장소 정하기 등) > 홈으로 돌아온 뒤 다시 (#566)
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+        _shownCoachMarkRequestId = 0;
+        return;
+      }
       final l10n = context.l10n;
       final isCompleted = await showCoachMarks(
         context,
