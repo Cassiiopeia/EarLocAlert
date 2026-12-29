@@ -38,7 +38,7 @@ abstract final class ReportRedactor {
   // 이보다 짧은 이름은 본문 전체 치환에서 제외 (`name=` 자리만 가림)
   static const _minimumReplaceableNameLength = 2;
 
-  /// 계정 이메일 가리기 (위치 포함 여부와 무관, 처리방침: 기기 안에만 저장)
+  /// 계정 이메일 가리기 (문제 신고는 늘 적용, 처리방침: 기기 안에만 저장)
   static String redactAccount(String report) =>
       report.replaceAll(_email, _mask);
 

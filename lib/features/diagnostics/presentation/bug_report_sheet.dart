@@ -88,6 +88,8 @@ class _BugReportSheetState extends State<_BugReportSheet> {
         final report = await DebugReport.writeFile(
           appState: await widget.collectAppState(),
           isPlaceLocationIncluded: _isPlaceLocationIncluded,
+          // 계정 이메일은 스위치와 무관하게 개발자에게 보내지 않음
+          isAccountIncluded: false,
         );
         attachmentPath = report.path;
       } on Object catch (error) {

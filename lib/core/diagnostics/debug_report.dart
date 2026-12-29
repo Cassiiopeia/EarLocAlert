@@ -18,6 +18,7 @@ abstract final class DebugReport {
   static Future<String> compose({
     required String appState,
     bool isPlaceLocationIncluded = true,
+    bool isAccountIncluded = true,
     DateTime? now,
   }) async {
     final generatedAt = now ?? DateTime.now();
@@ -46,11 +47,12 @@ abstract final class DebugReport {
     for (final line in snapshot.lines) {
       buffer.writeln(line.toReportLine());
     }
-    final report = buffer.toString();
-    if (isPlaceLocationIncluded) return report;
-    return ReportRedactor.redactAccount(
-      ReportRedactor.redactPlaceLocation(report),
-    );
+    var report = buffer.toString();
+    if (!isPlaceLocationIncluded) {
+      report = ReportRedactor.redactPlaceLocation(report);
+    }
+    if (!isAccountIncluded) report = ReportRedactor.redactAccount(report);
+    return report;
   }
 
   /// 보고서를 캐시 디렉토리에 파일로 저장 (공유·메일 첨부용).
@@ -64,12 +66,14 @@ abstract final class DebugReport {
   static Future<File> writeFile({
     required String appState,
     bool isPlaceLocationIncluded = true,
+    bool isAccountIncluded = true,
     DateTime? now,
   }) async {
     final generatedAt = now ?? DateTime.now();
     final content = await compose(
       appState: appState,
       isPlaceLocationIncluded: isPlaceLocationIncluded,
+      isAccountIncluded: isAccountIncluded,
       now: generatedAt,
     );
     final dir = await getTemporaryDirectory();
