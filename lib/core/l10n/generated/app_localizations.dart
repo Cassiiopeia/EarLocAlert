@@ -2127,8 +2127,20 @@ abstract class AppLocalizations {
   /// No description provided for @reportAttachLogNote.
   ///
   /// In ko, this message translates to:
-  /// **'위치 좌표·장소·설정이 담긴 기록이 붙어요. 메일에서 확인한 뒤 직접 보낼 때만 전송돼요.'**
+  /// **'설정과 동작 기록이 붙어요. 메일에서 확인한 뒤 직접 보낼 때만 전송돼요.'**
   String get reportAttachLogNote;
+
+  /// No description provided for @reportIncludeLocation.
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 위치도 함께 보내기'**
+  String get reportIncludeLocation;
+
+  /// No description provided for @reportIncludeLocationNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록한 장소의 이름·좌표와 기록에 남은 위치 좌표가 첨부에 담겨요.'**
+  String get reportIncludeLocationNote;
 
   /// No description provided for @reportOpenMail.
   ///

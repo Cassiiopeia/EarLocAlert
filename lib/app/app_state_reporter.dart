@@ -173,7 +173,14 @@ class AppStateReporter {
     final keys = preferences.getKeys().toList()..sort();
     return [
       'count=${keys.length}',
-      for (final key in keys) '$key=${preferences.get(key)}',
+      for (final key in keys) '$key=${_preferenceText(preferences.get(key))}',
     ];
+  }
+
+  /// JSON 값(백업 서명·동기화 장부)은 길이만: 장소 이름·좌표가 통째로 들어 있음 (#524)
+  String _preferenceText(Object? value) {
+    final text = '$value';
+    final isJson = value is String && value.startsWith(RegExp(r'[\[{]'));
+    return isJson ? 'json(chars=${text.length})' : text;
   }
 }

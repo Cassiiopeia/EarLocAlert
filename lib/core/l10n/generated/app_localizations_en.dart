@@ -1151,7 +1151,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportAttachLogNote =>
-      'The log includes location coordinates, your saved places and settings. You can review it in the email before sending, and nothing is sent unless you send it.';
+      'Settings and the activity log are attached. Review them in the email; nothing is sent unless you send it.';
+
+  @override
+  String get reportIncludeLocation => 'Include place locations';
+
+  @override
+  String get reportIncludeLocationNote =>
+      'Adds your saved places\' names and coordinates, and the coordinates recorded in the log.';
 
   @override
   String get reportOpenMail => 'Open mail app';

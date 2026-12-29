@@ -53,6 +53,9 @@ class _BugReportSheetState extends State<_BugReportSheet> {
 
   /// 기록이 비어도 앱 상태는 늘 담기므로 기본으로 켠다 (이슈 #290)
   bool _attachLog = true;
+
+  /// 장소 이름·좌표를 첨부에 넣을지. 기본 끔, 시트를 열 때마다 새로 (#524)
+  bool _isPlaceLocationIncluded = false;
   bool _busy = false;
 
   Rect _origin() {
@@ -84,6 +87,7 @@ class _BugReportSheetState extends State<_BugReportSheet> {
       try {
         final report = await DebugReport.writeFile(
           appState: await widget.collectAppState(),
+          isPlaceLocationIncluded: _isPlaceLocationIncluded,
         );
         attachmentPath = report.path;
       } on Object catch (error) {
@@ -150,6 +154,25 @@ class _BugReportSheetState extends State<_BugReportSheet> {
               style: context.appTextStyles.caption,
             ),
           ),
+          if (_attachLog)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _isPlaceLocationIncluded,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(
+                      () => _isPlaceLocationIncluded = value ?? false,
+                    ),
+              title: Text(
+                l10n.reportIncludeLocation,
+                style: context.appTextStyles.body,
+              ),
+              subtitle: Text(
+                context.keepAllText(l10n.reportIncludeLocationNote),
+                style: context.appTextStyles.caption,
+              ),
+            ),
         ],
       ),
       primaryAction: FilledButton(

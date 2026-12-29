@@ -1090,8 +1090,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportAttachLog => '同时发送运行记录';
 
   @override
-  String get reportAttachLogNote =>
-      '记录中包含位置坐标、已保存的地点和设置。发送前可在邮件中查看，只有您自己发送时才会传出。';
+  String get reportAttachLogNote => '将附上设置和运行记录。可在邮件中查看，只有您自己发送时才会传出。';
+
+  @override
+  String get reportIncludeLocation => '同时发送地点位置';
+
+  @override
+  String get reportIncludeLocationNote => '附件将包含已保存地点的名称和坐标，以及记录中的位置坐标。';
 
   @override
   String get reportOpenMail => '打开邮件应用';

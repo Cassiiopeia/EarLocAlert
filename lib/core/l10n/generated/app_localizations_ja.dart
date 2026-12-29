@@ -1102,7 +1102,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reportAttachLogNote =>
-      '位置座標・登録した場所・設定を含むログが添付されます。送信前にメールで確認でき、ご自身で送信したときだけ送られます。';
+      '設定と動作ログが添付されます。メールで確認でき、ご自身で送信したときだけ送られます。';
+
+  @override
+  String get reportIncludeLocation => '場所の位置も一緒に送る';
+
+  @override
+  String get reportIncludeLocationNote => '登録した場所の名前と座標、ログに残った位置座標が添付されます。';
 
   @override
   String get reportOpenMail => 'メールアプリを開く';
