@@ -93,7 +93,10 @@ class _StatusBubbleState extends State<_StatusBubble>
   void didUpdateWidget(_StatusBubble oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isOpen == oldWidget.isOpen) return;
-    if (widget.isOpen) {
+    // 동작 줄이기: 펼침·접힘 없이 바로
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = widget.isOpen ? 1 : 0;
+    } else if (widget.isOpen) {
       unawaited(_controller.forward());
     } else {
       unawaited(_controller.reverse());

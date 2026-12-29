@@ -37,7 +37,18 @@ class _OnboardingReadyViewState extends State<OnboardingReadyView>
   late final AnimationController _entrance = AnimationController(
     vsync: this,
     duration: _entranceDuration,
-  )..forward();
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 동작 줄이기: 등장 연출 없이 끝 모습
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _entrance.value = 1;
+    } else if (!_entrance.isAnimating && !_entrance.isCompleted) {
+      _entrance.forward();
+    }
+  }
 
   @override
   void dispose() {

@@ -31,16 +31,26 @@ class _ActionButtonState extends State<_ActionButton>
   );
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.isHighlighted) _pulse.repeat();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
   }
 
   @override
   void didUpdateWidget(_ActionButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isHighlighted && !_pulse.isAnimating) _pulse.repeat();
-    if (!widget.isHighlighted) _pulse.stop();
+    _syncPulse();
+  }
+
+  // 강조 중이고 동작 줄이기가 꺼진 경우에만 맥박
+  void _syncPulse() {
+    if (!widget.isHighlighted || MediaQuery.disableAnimationsOf(context)) {
+      _pulse
+        ..stop()
+        ..value = 0;
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat();
+    }
   }
 
   @override
