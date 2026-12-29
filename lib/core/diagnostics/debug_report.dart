@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../text/two_digits.dart';
 import 'diagnostic_log_reader.dart';
+import 'report_redactor.dart';
 
 /// 디버그 보고서: 앱 상태 + 로그 파일 요약 + 전체 로그(오래된 것 먼저) (이슈 #290)
 ///
@@ -13,9 +14,11 @@ abstract final class DebugReport {
   // 구역 구분선 (검색·눈으로 찾기 쉬운 고정 문자열)
   static const _rule = '========================================';
 
-  /// 보고서 본문 조립 (앱 상태 > 로그 파일 요약 > 로그 전체)
+  /// 보고서 본문 조립 (앱 상태 > 로그 파일 요약 > 로그 전체 > 가리기)
   static Future<String> compose({
     required String appState,
+    bool isPlaceLocationIncluded = true,
+    bool isAccountIncluded = true,
     DateTime? now,
   }) async {
     final generatedAt = now ?? DateTime.now();
@@ -44,7 +47,12 @@ abstract final class DebugReport {
     for (final line in snapshot.lines) {
       buffer.writeln(line.toReportLine());
     }
-    return buffer.toString();
+    var report = buffer.toString();
+    if (!isPlaceLocationIncluded) {
+      report = ReportRedactor.redactPlaceLocation(report);
+    }
+    if (!isAccountIncluded) report = ReportRedactor.redactAccount(report);
+    return report;
   }
 
   /// 보고서를 캐시 디렉토리에 파일로 저장 (공유·메일 첨부용).
@@ -57,10 +65,17 @@ abstract final class DebugReport {
   /// 확장자 `.txt`: `.log` 는 알려진 MIME 이 없어 받는 앱이 열기를 꺼린다.
   static Future<File> writeFile({
     required String appState,
+    bool isPlaceLocationIncluded = true,
+    bool isAccountIncluded = true,
     DateTime? now,
   }) async {
     final generatedAt = now ?? DateTime.now();
-    final content = await compose(appState: appState, now: generatedAt);
+    final content = await compose(
+      appState: appState,
+      isPlaceLocationIncluded: isPlaceLocationIncluded,
+      isAccountIncluded: isAccountIncluded,
+      now: generatedAt,
+    );
     final dir = await getTemporaryDirectory();
     final file = File(
       '${dir.path}/earlocalert-debug-${_fileStamp(generatedAt)}.txt',

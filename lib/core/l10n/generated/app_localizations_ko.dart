@@ -1103,8 +1103,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reportAttachLog => '동작 기록 함께 보내기';
 
   @override
-  String get reportAttachLogNote =>
-      '위치 좌표·장소·설정이 담긴 기록이 붙어요. 메일에서 확인한 뒤 직접 보낼 때만 전송돼요.';
+  String get reportAttachLogNote => '설정과 동작 기록이 붙어요. 메일에서 확인한 뒤 직접 보낼 때만 전송돼요.';
+
+  @override
+  String get reportIncludeLocation => '장소 위치도 함께 보내기';
+
+  @override
+  String get reportIncludeLocationNote =>
+      '등록한 장소의 이름·좌표와 기록에 남은 위치 좌표가 첨부에 담겨요.';
 
   @override
   String get reportOpenMail => '메일 앱 열기';
