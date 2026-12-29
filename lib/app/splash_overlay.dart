@@ -157,7 +157,9 @@ class _SplashOverlayState extends ConsumerState<SplashOverlay>
       ((t - 0.55) / 0.45).clamp(0.0, 1.0),
     );
     // 아주 조금만 커진다. 눈에 띄면 잔잔한 것이 아니다
-    final scale = 1 + 0.06 * Curves.easeOutCubic.transform(t);
+    final scale = MediaQuery.disableAnimationsOf(context)
+        ? 1.0
+        : 1 + 0.06 * Curves.easeOutCubic.transform(t);
 
     final side = MediaQuery.sizeOf(context).shortestSide;
 
