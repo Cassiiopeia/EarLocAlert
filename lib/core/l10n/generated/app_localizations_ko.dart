@@ -2189,4 +2189,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get btDeviceUnnamed => '이름 없는 기기';
+
+  @override
+  String get settingsShareAppTitle => '친구에게 알려주기';
+
+  @override
+  String get shareAppIntroduction => '내릴 곳에 다 오면 이어폰과 진동으로 알려 주는 앱이에요.';
 }

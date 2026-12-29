@@ -83,6 +83,8 @@ import '../features/pro/domain/pro_offer_entry.dart';
 import '../features/pro/presentation/plan_badge_chip.dart';
 import '../features/pro/presentation/pro_offer_sheet.dart';
 import '../features/pro/presentation/pro_settings_card.dart';
+import 'package:share_plus/share_plus.dart';
+import '../core/legal/store_links.dart';
 
 // 라우트별 조립 코드는 파일을 나눴다 (아키텍처 검수 #276 — 한 파일 736줄)
 part 'routes/place_routes.dart';

@@ -2185,4 +2185,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get btDeviceUnnamed => '名前のない機器';
+
+  @override
+  String get settingsShareAppTitle => '友だちに教える';
+
+  @override
+  String get shareAppIntroduction => '降りる場所に着くと、イヤホンや振動で知らせてくれるアプリです。';
 }

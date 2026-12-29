@@ -786,5 +786,7 @@
   "btDeviceRegister": "Mark as my earphone",
   "btDevicesTitle": "Bluetooth audio devices",
   "btDevicesEmpty": "Connect a Bluetooth device and open the app to see it here",
-  "btDeviceUnnamed": "Unnamed device"
+  "btDeviceUnnamed": "Unnamed device",
+  "settingsShareAppTitle": "Tell a friend",
+  "shareAppIntroduction": "This app wakes you through your earphones or vibration when you reach your stop."
 }

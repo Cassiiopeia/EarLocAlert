@@ -786,5 +786,7 @@
   "btDeviceRegister": "自分のイヤホンとして登録",
   "btDevicesTitle": "Bluetoothオーディオ機器",
   "btDevicesEmpty": "Bluetooth機器を接続してアプリを開くと、ここに表示されます",
-  "btDeviceUnnamed": "名前のない機器"
+  "btDeviceUnnamed": "名前のない機器",
+  "settingsShareAppTitle": "友だちに教える",
+  "shareAppIntroduction": "降りる場所に着くと、イヤホンや振動で知らせてくれるアプリです。"
 }
