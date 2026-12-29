@@ -174,6 +174,18 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
     }
   }
 
+  /// 공유 창을 염. 취소·실패는 조용히 끝남
+  Future<void> _shareApp(BuildContext context, Rect origin) async {
+    try {
+      await Share.share(
+        StoreLinks.shareText(context.l10n.shareAppIntroduction),
+        sharePositionOrigin: origin,
+      );
+    } on Object catch (error) {
+      Diagnostics.log('app', 'share app failed error=$error');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final snapshot = ref.watch(permissionControllerProvider).valueOrNull;
@@ -181,7 +193,8 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
     return SettingsScreen(
       // 알림음 크기 (이슈 #86) — alert feature 의 시트를 app 이 잇는다
       onOpenVolumeSettings: () => showAlertVolumeSheet(context),
-      onOpenBluetoothDevices: () => unawaited(showBluetoothDevicesSheet(context)),
+      onOpenBluetoothDevices: () =>
+          unawaited(showBluetoothDevicesSheet(context)),
       // 진동 세기 (이슈 #103) — 이어폰이 없을 때 유일한 알림 수단이다
       onOpenVibrationSettings: () => showVibrationIntensitySheet(context),
       // 기본 진동 패턴 (#311) — 무료는 기본만, 나머지는 프로 안내
@@ -264,6 +277,8 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
         collectAppState: ref.read(appStateReporterProvider).collect,
       ),
       // 약관·방침 (이슈 #188) — 한국어는 한국어 문서, 나머지는 영어 문서
+      // 친구에게 알려주기 (#564)
+      onShareApp: (origin) => unawaited(_shareApp(context, origin)),
       onOpenTerms: () => _openLink(
         LegalLinks.terms(Localizations.localeOf(context).languageCode),
       ),

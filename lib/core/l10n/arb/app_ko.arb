@@ -1196,5 +1196,7 @@
   "btDeviceRegister": "내 이어폰으로 등록",
   "btDevicesTitle": "블루투스 소리 기기",
   "btDevicesEmpty": "블루투스 기기를 연결하고 앱을 열면 여기에 나와요",
-  "btDeviceUnnamed": "이름 없는 기기"
+  "btDeviceUnnamed": "이름 없는 기기",
+  "settingsShareAppTitle": "친구에게 알려주기",
+  "shareAppIntroduction": "내릴 곳에 다 오면 이어폰과 진동으로 알려 주는 앱이에요."
 }

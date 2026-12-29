@@ -2285,4 +2285,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get btDeviceUnnamed => 'Unnamed device';
+
+  @override
+  String get settingsShareAppTitle => 'Tell a friend';
+
+  @override
+  String get shareAppIntroduction =>
+      'This app wakes you through your earphones or vibration when you reach your stop.';
 }

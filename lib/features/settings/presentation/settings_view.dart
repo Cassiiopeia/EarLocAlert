@@ -148,6 +148,13 @@ extension _SettingsView on SettingsScreen {
             GroupedListSection(
               header: context.l10n.settingsSectionAbout,
               children: [
+                Builder(
+                  builder: (rowContext) => GroupedListRow.navigation(
+                    icon: AppRowIcons.shareApp,
+                    title: context.l10n.settingsShareAppTitle,
+                    onTap: () => onShareApp(_screenRectOf(rowContext)),
+                  ),
+                ),
                 GroupedListRow.navigation(
                   icon: AppRowIcons.terms,
                   title: context.l10n.settingsTermsTitle,
@@ -192,5 +199,14 @@ extension _SettingsView on SettingsScreen {
         ),
       ),
     );
+  }
+
+  Rect _screenRectOf(BuildContext context) {
+    final box = context.findRenderObject();
+    if (box is RenderBox && box.hasSize) {
+      return box.localToGlobal(Offset.zero) & box.size;
+    }
+    // 위치를 못 구해도 0 크기가 아닌 값 (iPad·iOS 26 은 기준이 없으면 예외)
+    return MediaQuery.sizeOf(context).center(Offset.zero) & const Size(1, 1);
   }
 }

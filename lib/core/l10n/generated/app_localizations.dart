@@ -4151,6 +4151,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이름 없는 기기'**
   String get btDeviceUnnamed;
+
+  /// No description provided for @settingsShareAppTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구에게 알려주기'**
+  String get settingsShareAppTitle;
+
+  /// No description provided for @shareAppIntroduction.
+  ///
+  /// In ko, this message translates to:
+  /// **'내릴 곳에 다 오면 이어폰과 진동으로 알려 주는 앱이에요.'**
+  String get shareAppIntroduction;
 }
 
 class _AppLocalizationsDelegate

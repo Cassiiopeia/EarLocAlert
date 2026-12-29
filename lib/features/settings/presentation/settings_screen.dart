@@ -100,6 +100,7 @@ class SettingsScreen extends StatelessWidget {
     this.onUnlockAccent,
     required this.appVersion,
     this.onCheckUpdate,
+    required this.onShareApp,
     required this.onOpenTerms,
     required this.onOpenPrivacy,
     this.onOpenAdPrivacy,
@@ -178,6 +179,9 @@ class SettingsScreen extends StatelessWidget {
   /// **null 이면 확인 버튼을 숨긴다** (이슈 #229). iOS 는 앱 내 업데이트가 없어
   /// 눌러도 아무 반응이 없었다 — 버전 글자만 남긴다
   final VoidCallback? onCheckUpdate;
+
+  /// 친구에게 알려주기 (#564). 인자 = 누른 줄의 화면 위치 (iPad 공유 창 기준)
+  final void Function(Rect origin) onShareApp;
 
   /// 이용약관·개인정보처리방침 (이슈 #188). 링크를 여는 일은 app 계층이 맡는다
   final VoidCallback onOpenTerms;
