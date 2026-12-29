@@ -2185,4 +2185,41 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get btDeviceUnnamed => '名前のない機器';
+
+  @override
+  String snoozeButton(int minutes) {
+    return '$minutes分後にもう一度起こす';
+  }
+
+  @override
+  String snoozeButtonLast(int minutes) {
+    return '$minutes分後にもう一度起こす（最後）';
+  }
+
+  @override
+  String snoozeCountdown(String time) {
+    return 'あと$timeでもう一度起こします';
+  }
+
+  @override
+  String snoozeWaitingBody(int minutes) {
+    return '$minutes分後にもう一度起こします';
+  }
+
+  @override
+  String get snoozeMissed => '再アラームを逃しました';
+
+  @override
+  String get snoozeMayMiss => 'アプリが終了すると通知は1回だけで、気づかないことがあります';
+
+  @override
+  String get snoozeSettingTitle => '再アラームの時間';
+
+  @override
+  String get snoozeSettingHint => '到着アラートのボタンで使います';
+
+  @override
+  String snoozeMinutesOption(int minutes) {
+    return '$minutes分';
+  }
 }

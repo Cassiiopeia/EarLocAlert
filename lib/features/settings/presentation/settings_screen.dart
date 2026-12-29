@@ -80,6 +80,8 @@ class SettingsScreen extends StatelessWidget {
     required this.onOpenBluetoothDevices,
     required this.onOpenVibrationSettings,
     required this.onOpenVibrationPatternSettings,
+    required this.snoozeMinutes,
+    required this.onOpenSnoozeSettings,
     required this.onOpenDiagnostics,
     required this.onReplayCoachMarks,
     required this.onOpenArrivalHistory,
@@ -132,6 +134,10 @@ class SettingsScreen extends StatelessWidget {
 
   /// 기본 진동 패턴 (#311)
   final VoidCallback onOpenVibrationPatternSettings;
+
+  /// 다시 깨우기 시간 (#562)
+  final int snoozeMinutes;
+  final VoidCallback onOpenSnoozeSettings;
   final VoidCallback onOpenDiagnostics;
 
   /// 홈 코치마크 다시 보기 (#326)

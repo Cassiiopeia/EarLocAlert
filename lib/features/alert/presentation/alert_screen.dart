@@ -20,6 +20,8 @@ import '../../../core/text/two_digits.dart';
 import '../../../core/map/marker_hue.dart';
 
 part 'alert_dismiss_button.dart';
+part 'snooze_button.dart';
+part 'snooze_waiting_view.dart';
 part 'alert_place_map_card.dart';
 
 /// 지도 카드 높이 = 화면 높이(안전 영역 안) x 비율, 위아래 한도 안 (이슈 #142, #303)
@@ -59,6 +61,7 @@ class AlertScreen extends StatelessWidget {
     required this.onDismiss,
     this.soundFailed = false,
     this.cardBuilder,
+    this.snoozeSlot,
     super.key,
   });
 
@@ -67,6 +70,9 @@ class AlertScreen extends StatelessWidget {
 
   /// 지도 자리를 바꿔 쓸 카드 (#516 블루투스 기기 질문). 받은 것은 지도(없으면 빈칸)
   final Widget Function(Widget map)? cardBuilder;
+
+  /// `알림 끄기` 위의 다시 깨우기 자리 (#562). 도착 알림에만
+  final Widget? snoozeSlot;
 
   /// 소리를 내려 했으나 실패해 진동으로 떨어졌는가
   final bool soundFailed;
@@ -123,6 +129,7 @@ class AlertScreen extends StatelessWidget {
               // **지도가 없으면 버튼이 원래 크기로 돌아간다.** 카드가 빠진
               // 자리에 회색 사각형이나 오류 문구를 두지 않는다 — 알림
               // 화면에서 사용자가 읽어야 할 것은 장소와 끄는 방법뿐이다.
+              ?snoozeSlot,
               _DismissButton(
                 onPressed: onDismiss,
                 height: session.hasMapLocation

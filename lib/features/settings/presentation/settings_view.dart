@@ -40,6 +40,12 @@ extension _SettingsView on SettingsScreen {
                   onTap: onOpenVibrationPatternSettings,
                 ),
                 GroupedListRow.navigation(
+                  icon: AppRowIcons.snooze,
+                  title: context.l10n.snoozeSettingTitle,
+                  subtitle: context.l10n.snoozeMinutesOption(snoozeMinutes),
+                  onTap: onOpenSnoozeSettings,
+                ),
+                GroupedListRow.navigation(
                   icon: AppRowIcons.alertVolume,
                   title: context.l10n.settingsVolumeTitle,
                   onTap: onOpenVolumeSettings,

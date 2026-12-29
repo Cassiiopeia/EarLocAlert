@@ -786,5 +786,14 @@
   "btDeviceRegister": "登记为我的耳机",
   "btDevicesTitle": "蓝牙音频设备",
   "btDevicesEmpty": "连接蓝牙设备后打开应用，就会显示在这里",
-  "btDeviceUnnamed": "未命名设备"
+  "btDeviceUnnamed": "未命名设备",
+  "snoozeButton": "{minutes}分钟后再叫醒我",
+  "snoozeButtonLast": "{minutes}分钟后再叫醒我（最后一次）",
+  "snoozeCountdown": "{time}后再次叫醒您",
+  "snoozeWaitingBody": "{minutes}分钟后再次叫醒您",
+  "snoozeMissed": "您错过了再次叫醒",
+  "snoozeMayMiss": "应用关闭后只会通知一次，可能会错过",
+  "snoozeSettingTitle": "再次叫醒时间",
+  "snoozeSettingHint": "用于到达提醒上的按钮",
+  "snoozeMinutesOption": "{minutes}分钟"
 }

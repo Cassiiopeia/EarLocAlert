@@ -2285,4 +2285,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get btDeviceUnnamed => 'Unnamed device';
+
+  @override
+  String snoozeButton(int minutes) {
+    return 'Wake me again in $minutes min';
+  }
+
+  @override
+  String snoozeButtonLast(int minutes) {
+    return 'Wake me again in $minutes min (last)';
+  }
+
+  @override
+  String snoozeCountdown(String time) {
+    return 'Waking you again in $time';
+  }
+
+  @override
+  String snoozeWaitingBody(int minutes) {
+    return 'Waking you again in $minutes min';
+  }
+
+  @override
+  String get snoozeMissed => 'You missed the second alarm';
+
+  @override
+  String get snoozeMayMiss =>
+      'If the app is closed you get one notification and may miss it';
+
+  @override
+  String get snoozeSettingTitle => 'Wake-again time';
+
+  @override
+  String get snoozeSettingHint => 'Used by the button on arrival alerts';
+
+  @override
+  String snoozeMinutesOption(int minutes) {
+    return '$minutes min';
+  }
 }

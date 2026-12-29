@@ -786,5 +786,14 @@
   "btDeviceRegister": "Mark as my earphone",
   "btDevicesTitle": "Bluetooth audio devices",
   "btDevicesEmpty": "Connect a Bluetooth device and open the app to see it here",
-  "btDeviceUnnamed": "Unnamed device"
+  "btDeviceUnnamed": "Unnamed device",
+  "snoozeButton": "Wake me again in {minutes} min",
+  "snoozeButtonLast": "Wake me again in {minutes} min (last)",
+  "snoozeCountdown": "Waking you again in {time}",
+  "snoozeWaitingBody": "Waking you again in {minutes} min",
+  "snoozeMissed": "You missed the second alarm",
+  "snoozeMayMiss": "If the app is closed you get one notification and may miss it",
+  "snoozeSettingTitle": "Wake-again time",
+  "snoozeSettingHint": "Used by the button on arrival alerts",
+  "snoozeMinutesOption": "{minutes} min"
 }

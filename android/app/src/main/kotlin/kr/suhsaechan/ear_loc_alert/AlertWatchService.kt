@@ -59,6 +59,18 @@ class AlertWatchService : Service() {
         var alertingNow: Boolean = false
             private set
 
+        /** 다시 깨우기 (#562): 예약, 취소, 시각 도래 */
+        const val ACTION_SCHEDULE_SNOOZE = "kr.suhsaechan.ear_loc_alert.SCHEDULE_SNOOZE"
+        const val ACTION_CANCEL_SNOOZE = "kr.suhsaechan.ear_loc_alert.CANCEL_SNOOZE"
+        const val ACTION_SNOOZE_DUE = "kr.suhsaechan.ear_loc_alert.SNOOZE_DUE"
+        const val EXTRA_SNOOZE = "snooze"
+
+        // 시각 도래로 보는 오차 · 늦게 살아났을 때 그래도 울리는 한도 (Dart SnoozeCoordinator 와 같은 값)
+        private const val SNOOZE_EARLY_MS = 5_000L
+        private const val SNOOZE_LATE_LIMIT_MS = 30 * 60 * 1000L
+        // 엔진이 답하지 않아도 울리기까지 기다리는 시간
+        private const val SNOOZE_ENGINE_WAIT_MS = 10_000L
+
         /** 지오펜스 이벤트 전달 (이슈 #93) */
         const val ACTION_GEOFENCE_EVENT = "kr.suhsaechan.ear_loc_alert.GEOFENCE_EVENT"
 
@@ -202,6 +214,10 @@ class AlertWatchService : Service() {
     private val locationState by lazy { LocationStateWatch(this) }
 
     private val timeoutTask = Runnable { endAlert(timedOut = true) }
+    private val snooze by lazy { AlertSnooze(this, handler) { fireSnoozeIfDue() } }
+    private var isSnoozeFiring = false
+    // 다시 깨우기 때문에 미룬 감시 종료
+    private var isStopDeferred = false
     internal val preciseTimeoutTask = Runnable { stopPreciseTracking("timeout") }
 
     /** 시간대 열림·닫힘 확인 (정밀·중간 단계 공통) — 위치를 받지 않는 메모리 판단 */
@@ -293,6 +309,8 @@ class AlertWatchService : Service() {
         )
         // 서비스가 막 떴다 = 그동안 놓친 이벤트가 있을 수 있다. 현재 위치로 한 번 맞춘다
         handler.post { checkNow("service_created") }
+        // 재부팅·앱 교체 뒤의 다시 깨우기 (#562)
+        handler.post { snooze.restore() }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -309,6 +327,11 @@ class AlertWatchService : Service() {
                 stopPreciseTracking("watch_stopped", shouldResumeMid = false)
                 outerPlaces.clear()
                 reconcileMid("watch_stopped")
+                // 다시 깨우기를 기다리면 서비스를 남김: 한 번만 알리는 장소는 도착 직후 감시가 꺼짐 (#562)
+                if (snooze.isWaiting) {
+                    isStopDeferred = true
+                    return START_STICKY
+                }
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -325,7 +348,9 @@ class AlertWatchService : Service() {
                 DiagnosticLog.write(this, "alert", "alert dismissed by the user from the notification")
                 endAlert()
                 arrivalNotification.cancel()
+                cancelSnooze()
             }
+            ACTION_CANCEL_SNOOZE -> cancelSnooze()
         }
 
         // 등록 요청은 바로 뒤에서 등록하므로 여기서 다시 등록하지 않음
@@ -338,8 +363,28 @@ class AlertWatchService : Service() {
         }
 
         when (intent?.action) {
+            ACTION_SCHEDULE_SNOOZE -> {
+                @Suppress("DEPRECATION")
+                val payload = intent.getSerializableExtra(EXTRA_SNOOZE) as? Map<*, *>
+                if (payload != null) {
+                    endAlert()
+                    arrivalNotification.cancel()
+                    snooze.schedule(payload)
+                    // 감시할 장소 없이 이 예약 때문에 뜬 서비스는 끝나면 내림
+                    if (places.isEmpty()) isStopDeferred = true
+                }
+            }
+            ACTION_SNOOZE_DUE -> fireSnoozeIfDue()
             ACTION_GEOFENCE_EVENT -> handleGeofenceEvent(intent)
             ACTION_SYNC_GEOFENCES -> handleSyncGeofences(intent)
+        }
+
+        if (intent?.action == ACTION_SYNC_GEOFENCES || intent?.action == ACTION_START_WATCH) {
+            isStopDeferred = false
+        }
+        if (isStopDeferred && !snooze.isWaiting && !alerting) {
+            stopSelf()
+            return START_NOT_STICKY
         }
 
         // 프로세스가 죽어도 OS 가 되살린다 — 감시가 조용히 사라지면 안 된다
@@ -366,6 +411,7 @@ class AlertWatchService : Service() {
             screenReceiverRegistered = false
         }
         locationState.unregister()
+        snooze.release()
         engine.stop()
         if (alerting) vibration.stop()
         alerting = false
@@ -395,6 +441,51 @@ class AlertWatchService : Service() {
             DiagnosticLog.write(this, "watch", "foreground promotion failed $error")
             false
         }
+    }
+
+    // ---------------------------------------------------------------- 다시 깨우기
+
+    private fun cancelSnooze() {
+        if (!snooze.isWaiting) return
+        DiagnosticLog.write(this, "snooze", "cancelled")
+        snooze.clear()
+        engine.cancelSnooze()
+    }
+
+    /** 시각 도래: 울리는 중이면 버림, 너무 늦으면 놓침 알림, 아니면 첫 알람과 같은 발화 */
+    private fun fireSnoozeIfDue() {
+        val payload = snooze.payload() ?: return
+        val dueAt = (payload["dueAtMs"] as? Number)?.toLong() ?: return
+        val lateMs = System.currentTimeMillis() - dueAt
+        if (lateMs < -SNOOZE_EARLY_MS || isSnoozeFiring) return
+        if (alerting) {
+            DiagnosticLog.write(this, "snooze", "dropped reason=already_ringing")
+            snooze.clear()
+            return
+        }
+        if (lateMs > SNOOZE_LATE_LIMIT_MS) {
+            DiagnosticLog.write(this, "snooze", "missed reason=too_late")
+            snooze.clear()
+            snooze.showMissed(payload)
+            return
+        }
+        isSnoozeFiring = true
+        // 저장 값은 실제로 울린 뒤에 지움: 그 전에 죽으면 다시 살아나서 울림
+        val stored = AlertDecision.fromMap(payload + ("shouldAlert" to true))
+        var isDone = false
+        val ring = { decision: AlertDecision ->
+            if (!isDone) {
+                isDone = true
+                isSnoozeFiring = false
+                // 그사이 끄기를 눌렀으면 울리지 않음
+                if (snooze.isWaiting) {
+                    snooze.clear()
+                    beginAlert(if (decision.shouldAlert) decision else stored)
+                }
+            }
+        }
+        handler.postDelayed({ ring(stored) }, SNOOZE_ENGINE_WAIT_MS)
+        engine.refireSnooze { decision -> ring(decision) }
     }
 
     // ---------------------------------------------------------------- 알림 발화

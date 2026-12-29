@@ -218,6 +218,23 @@ class MainActivity : FlutterActivity() {
                     sendToWatchService(AlertWatchService.ACTION_STOP_WATCH)
                     result.success(null)
                 }
+                // 다시 깨우기 (#562): 떠 있는 감시 서비스에 맡김
+                "scheduleSnooze" -> {
+                    val payload = (call.arguments as? Map<*, *>)?.let { HashMap(it) }
+                    val intent = Intent(this, AlertWatchService::class.java)
+                        .setAction(AlertWatchService.ACTION_SCHEDULE_SNOOZE)
+                        .putExtra(AlertWatchService.EXTRA_SNOOZE, payload)
+                    try {
+                        startForegroundService(intent)
+                    } catch (error: Exception) {
+                        DiagnosticLog.write(this, "snooze", "service start failed $error")
+                    }
+                    result.success(null)
+                }
+                "cancelSnooze" -> {
+                    sendToWatchService(AlertWatchService.ACTION_CANCEL_SNOOZE)
+                    result.success(null)
+                }
                 "stopAlert" -> {
                     sendToWatchService(AlertWatchService.ACTION_STOP_ALERT)
                     result.success(null)

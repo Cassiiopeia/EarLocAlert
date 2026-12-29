@@ -1,0 +1,89 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+import '../../core/diagnostics/diagnostics.dart';
+import '../../core/platform/channel_names.dart';
+import '../../features/alert/domain/vibration_intensity.dart';
+import '../../features/alert/domain/vibration_waveform.dart';
+import 'snooze_record.dart';
+
+/// 앱이 죽어도 남는 예약 (#562). 어떤 호출도 던지지 않음
+abstract interface class SnoozePlatform {
+  Future<void> schedule(SnoozeRecord record, SnoozePlatformRequest request);
+
+  Future<void> cancel();
+}
+
+/// 네이티브에 함께 넘기는 값: 문구(앱 언어)와 진동(첫 알람과 같은 계산)
+class SnoozePlatformRequest {
+  const SnoozePlatformRequest({
+    required this.title,
+    required this.waitingText,
+    required this.missedText,
+    required this.stopLabel,
+    required this.openLabel,
+    required this.alarmTitle,
+    required this.intensity,
+    required this.pattern,
+  });
+
+  final String title;
+  final String waitingText;
+  final String missedText;
+  final String stopLabel;
+  final String openLabel;
+  final String alarmTitle;
+  final VibrationIntensity intensity;
+  final VibrationPattern pattern;
+}
+
+/// Android: 감시 서비스 · iOS: AlarmKit 또는 예약 알림
+class ChannelSnoozePlatform implements SnoozePlatform {
+  const ChannelSnoozePlatform();
+
+  static const _androidChannel = MethodChannel(ChannelNames.alertWindow);
+  static const _iosChannel = MethodChannel(ChannelNames.arrivalAlarm);
+
+  MethodChannel get _channel => Platform.isIOS ? _iosChannel : _androidChannel;
+
+  @override
+  Future<void> schedule(
+    SnoozeRecord record,
+    SnoozePlatformRequest request,
+  ) async {
+    final waveform = VibrationWaveform.build(
+      request.pattern,
+      request.intensity,
+    );
+    await _invoke('scheduleSnooze', {
+      'dueAtMs': record.dueAt.millisecondsSinceEpoch,
+      'placeId': record.alert.placeId,
+      'placeName': record.alert.placeName,
+      'direction': record.alert.direction.name,
+      'soundEnabled': record.alert.soundEnabled,
+      'vibrationAmplitude': request.intensity.amplitude,
+      'vibrationPulseMs': request.intensity.pulseMs,
+      'vibrationTimings': waveform?.timingsMs ?? const <int>[],
+      'vibrationAmplitudes': waveform?.amplitudes ?? const <int>[],
+      'title': request.title,
+      'waitingText': request.waitingText,
+      'missedText': request.missedText,
+      'stopLabel': request.stopLabel,
+      'openLabel': request.openLabel,
+      'alarmTitle': request.alarmTitle,
+    });
+  }
+
+  @override
+  Future<void> cancel() => _invoke('cancelSnooze');
+
+  Future<void> _invoke(String method, [Object? arguments]) async {
+    try {
+      await _channel.invokeMethod<void>(method, arguments);
+    } on Object catch (error) {
+      // 앱 안 타이머·화면은 계속 동작
+      Diagnostics.log('snooze', 'channel failed method=$method error=$error');
+    }
+  }
+}

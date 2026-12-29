@@ -13,22 +13,15 @@ class _AlertRoute extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(activeAlertProvider);
 
+    final snooze = ref.read(snoozeSessionProvider);
     if (session == null) {
-      // 세션이 없는 상태로 들어왔다 — 홈으로 돌린다.
-      // 해제 직후에도 세션이 비어 여기로 온다. 그때는 해제 흐름이 이미 홈으로
-      // 옮겼으므로 덮어쓰면 안 된다 (이슈 #222).
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted) return;
-        final path = GoRouter.of(
-          context,
-        ).routerDelegate.currentConfiguration.uri.path;
-        if (shouldLeaveEmptyAlertRoute(path)) {
-          context.go(AppRoutes.home);
-        } else {
-          Diagnostics.log('alert', 'empty alert redirect skipped path=$path');
-        }
-      });
-      return alwaysDarkEmptyAlertPlaceholder();
+      // 다시 깨우기를 기다리는 동안은 남은 시간 화면 (#562)
+      return ValueListenableBuilder(
+        valueListenable: snooze.waiting,
+        builder: (context, record, _) => record == null
+            ? _emptyRedirect(context)
+            : wrapWithAlwaysDarkAlertTheme(_waitingView(ref, record)),
+      );
     }
 
     // 알림 화면은 화면 모드와 무관하게 다크다 (이슈 #272)
@@ -44,7 +37,12 @@ class _AlertRoute extends ConsumerWidget {
                 onAnswered: ref.read(alertControllerProvider).recheckAudio,
               )
             : null,
+        snoozeSlot: session.direction == AlertDirection.enter
+            ? _SnoozeSlot(key: ValueKey(session.placeId), session: session)
+            : null,
         onDismiss: () {
+          // 끄기는 다시 깨우기 예약·횟수도 지움 (#562)
+          unawaited(ref.read(snoozeSessionProvider).cancel());
           // 이 화면은 곧 사라진다 — 광고는 그 뒤에 시도되므로 화면의 ref·context 가
           // 아니라 앱 수명의 라우터·컨테이너를 붙잡는다
           final router = GoRouter.of(context);
@@ -80,6 +78,41 @@ class _AlertRoute extends ConsumerWidget {
       ),
     );
   }
+
+  // 세션도 예약도 없음
+  Widget _emptyRedirect(BuildContext context) {
+    // 세션이 없는 상태로 들어왔다 — 홈으로 돌린다.
+    // 해제 직후에도 세션이 비어 여기로 온다. 그때는 해제 흐름이 이미 홈으로
+    // 옮겼으므로 덮어쓰면 안 된다 (이슈 #222).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      final path = GoRouter.of(
+        context,
+      ).routerDelegate.currentConfiguration.uri.path;
+      if (shouldLeaveEmptyAlertRoute(path)) {
+        context.go(AppRoutes.home);
+      } else {
+        Diagnostics.log('alert', 'empty alert redirect skipped path=$path');
+      }
+    });
+    return alwaysDarkEmptyAlertPlaceholder();
+  }
+
+  Widget _waitingView(WidgetRef ref, SnoozeRecord record) => Builder(
+    builder: (context) => FutureBuilder<bool>(
+      future: ref.read(snoozeSessionProvider).mayMiss(),
+      builder: (context, mayMiss) => SnoozeWaitingView(
+        placeName: record.alert.placeName,
+        dueAt: record.dueAt,
+        warning: mayMiss.data == true ? context.l10n.snoozeMayMiss : null,
+        onStop: () {
+          final router = GoRouter.of(context);
+          unawaited(ref.read(snoozeSessionProvider).cancel());
+          router.go(AppRoutes.home);
+        },
+      ),
+    ),
+  );
 
   Future<void> _tryShowAd(ProviderContainer container) async {
     final coordinator = await container.read(alertAdCoordinatorProvider.future);
