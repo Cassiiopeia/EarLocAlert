@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
-def prepare_shot(src: Path, dst: Path, banner_top: int | None) -> float:
+def prepare_shot(src: Path, dst: Path, banner_top: int | None, crop_top: int = 0, focus: float = 0) -> float:
     """배너를 덮은 사본을 만들고 화면 비율(가로/세로)을 돌려준다."""
     image = Image.open(src).convert("RGB")
     if banner_top is not None:
@@ -34,6 +34,9 @@ def prepare_shot(src: Path, dst: Path, banner_top: int | None) -> float:
         ImageDraw.Draw(image).rectangle(
             [0, banner_top - 3, image.width, image.height], fill=background
         )
+    crop_top = max(crop_top, int(image.height * focus))
+    if crop_top:
+        image = image.crop((0, crop_top, image.width, image.height))
     image.save(dst)
     return image.width / image.height
 
@@ -42,7 +45,6 @@ def render_scene(target: dict, scene: dict, lang: str, platform: str, shot: Path
     template = (HERE / "template.html").read_text(encoding="utf-8")
     # 문구는 언어별 사전에서 고른다 — 없는 언어면 영어로 떨어진다
     pick = lambda field: scene[field].get(lang) or scene[field]["en"]
-    eyebrow = pick("eyebrow")
     values = {
         "lang": lang,
         "width": str(target["width"]),
@@ -53,8 +55,9 @@ def render_scene(target: dict, scene: dict, lang: str, platform: str, shot: Path
         # 문구는 scenes.json 에서 오는 신뢰된 값이다 — <br>·<em> 강조를 그대로 쓴다
         "headline": pick("headline"),
         # iOS 는 알림 방식이 달라 문구를 따로 둘 수 있다 (sub_ios)
-        "sub": html.escape(pick("sub_ios") if platform == "ios" and "sub_ios" in scene else pick("sub")),
-        "eyebrow_html": f'<div class="eyebrow">{html.escape(eyebrow)}</div>' if eyebrow else "",
+        "sub": pick("sub"),
+        "tone": scene["tone"],
+        "pro_html": '<div class="pro">PRO</div>' if scene.get("pro") else "",
     }
     for key, value in values.items():
         template = template.replace("{{" + key + "}}", value)
@@ -81,6 +84,9 @@ def render_scene(target: dict, scene: dict, lang: str, platform: str, shot: Path
         sys.exit(f"규격이 다르다: {out} {size}")
 
 
+# iPhone 원본의 상태 표시줄 높이 (Play 에 올리는 그림에서 잘라냄)
+STATUS_BAR_PIXELS = 150
+
 WIDE_TARGETS = {
     # Play Console 그래픽 이미지 — 배지·가격 문구를 넣지 않는다 (docs/store/README.md)
     "feature": {"width": 1024, "height": 500, "out": "docs/store/promo/{lang}/feature-graphic.png"},
@@ -89,13 +95,12 @@ WIDE_TARGETS = {
 }
 
 
-def render_wide(kind: str, lang: str, wide: dict, shots: Path, front: str, back: str, banner_top: int | None) -> None:
-    """가로형 이미지 — 왼쪽 문구, 오른쪽 휴대폰 두 대."""
+def render_wide(kind: str, lang: str, wide: dict, shots: Path, front: str) -> None:
+    """가로형 이미지 — 왼쪽 문구, 오른쪽 휴대폰."""
     target = WIDE_TARGETS[kind]
     work = Path(tempfile.mkdtemp())
-    front_shot, back_shot = work / "front.png", work / "back.png"
-    aspect = prepare_shot(shots / front, front_shot, None)
-    prepare_shot(shots / back, back_shot, banner_top)
+    front_shot = work / "front.png"
+    aspect = prepare_shot(shots / front, front_shot, None, STATUS_BAR_PIXELS)
     template = (HERE / "wide_template.html").read_text(encoding="utf-8")
     values = {
         "lang": lang, "width": str(target["width"]), "height": str(target["height"]),
@@ -104,7 +109,7 @@ def render_wide(kind: str, lang: str, wide: dict, shots: Path, front: str, back:
         "app_name": html.escape(wide["app_name"][lang]),
         "headline": wide["headline"][lang],
         "sub": html.escape(wide["sub"][lang]),
-        "shot_front": front_shot.as_uri(), "shot_back": back_shot.as_uri(),
+        "shot_front": front_shot.as_uri(),
         "shot_aspect": f"{aspect:.6f}",
     }
     for key, value in values.items():
@@ -127,8 +132,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--wide", choices=list(WIDE_TARGETS), help="가로형 이미지만 만든다")
     parser.add_argument("--lang", choices=["ko", "en", "ja", "zh"], default="ko", help="문구 언어")
-    parser.add_argument("--front", default="01_alert_dark.png", help="가로형 앞 화면")
-    parser.add_argument("--back", default="04_home_dark.png", help="가로형 뒤 화면")
+    parser.add_argument("--front", default="01_alert.png", help="가로형 화면")
     parser.add_argument("--platform", choices=["ios", "android"])
     parser.add_argument("--shots", type=Path, required=True, help="원본 화면 캡처 폴더")
     parser.add_argument("--banner-top", type=int, default=None, help="테스트 광고 배너 윗변 y(원본 픽셀). adBanner 인 장면에만 쓴다")
@@ -136,7 +140,7 @@ def main() -> None:
 
     config = json.loads((HERE / "scenes.json").read_text(encoding="utf-8"))
     if args.wide:
-        render_wide(args.wide, args.lang, config["wide"], args.shots, args.front, args.back, args.banner_top)
+        render_wide(args.wide, args.lang, config["wide"], args.shots, args.front)
         return
     if args.platform is None:
         parser.error("--platform 또는 --wide 중 하나가 필요하다")
@@ -144,6 +148,8 @@ def main() -> None:
     target = config["targets"][args.platform]
     work = Path(tempfile.mkdtemp())
     for scene in config["scenes"]:
+        # 플랫폼별 덮어쓰기 (예: Play 는 다른 화면·문구)
+        scene = {**scene, **scene.get(args.platform, {})}
         src = args.shots / scene["shot"]
         if not src.exists():
             print(f"건너뜀 — 원본 없음: {src}")
@@ -151,7 +157,7 @@ def main() -> None:
         shot = work / scene["shot"]
         # 배너는 홈·폼·설정처럼 하단에 광고 자리가 있는 화면에만 있다
         banner = args.banner_top if scene.get("adBanner") else None
-        aspect = prepare_shot(src, shot, banner)
+        aspect = prepare_shot(src, shot, banner, target.get("cropTop", 0), scene.get("focus", 0))
         out = ROOT / target["out"].format(lang=args.lang) / f"{scene['id']}.png"
         render_scene(target, scene, args.lang, args.platform, shot, aspect, out)
         print(f"만듦 {out.relative_to(ROOT)}")
