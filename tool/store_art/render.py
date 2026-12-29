@@ -84,6 +84,9 @@ def render_scene(target: dict, scene: dict, lang: str, platform: str, shot: Path
         sys.exit(f"규격이 다르다: {out} {size}")
 
 
+# iPhone 원본의 상태 표시줄 높이 (Play 에 올리는 그림에서 잘라냄)
+STATUS_BAR_PIXELS = 150
+
 WIDE_TARGETS = {
     # Play Console 그래픽 이미지 — 배지·가격 문구를 넣지 않는다 (docs/store/README.md)
     "feature": {"width": 1024, "height": 500, "out": "docs/store/promo/{lang}/feature-graphic.png"},
@@ -97,7 +100,7 @@ def render_wide(kind: str, lang: str, wide: dict, shots: Path, front: str) -> No
     target = WIDE_TARGETS[kind]
     work = Path(tempfile.mkdtemp())
     front_shot = work / "front.png"
-    aspect = prepare_shot(shots / front, front_shot, None)
+    aspect = prepare_shot(shots / front, front_shot, None, STATUS_BAR_PIXELS)
     template = (HERE / "wide_template.html").read_text(encoding="utf-8")
     values = {
         "lang": lang, "width": str(target["width"]), "height": str(target["height"]),
