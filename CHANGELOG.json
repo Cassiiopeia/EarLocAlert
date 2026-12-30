@@ -1,14 +1,51 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-29T00:29:04Z",
-    "currentVersion": "1.65.0",
+    "lastUpdated": "2026-12-30T04:14:37Z",
+    "currentVersion": "1.66.0",
     "projectType": "flutter",
-    "totalReleases": 157,
+    "totalReleases": 158,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.66.0",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-30",
+      "pr_number": 569,
+      "raw_summary": "## 릴리스 노트\n\n* **새 기능**\n  * 설정에서 친구에게 앱을 알려줄 수 있어요\n\n* **개선**\n  * 문제 신고에는 장소 위치를 켤 때만 담아요\n  * 동작 줄이기를 켜면 화면 움직임도 줄어요\n\n* **버그 수정**\n  * 첫 장소를 정할 때 사용법 안내가 겹쳐 뜨던 문제를 고쳤어요",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "설정에서 친구에게 앱을 알려줄 수 있어요"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "문제 신고에는 장소 위치를 켤 때만 담아요",
+            "동작 줄이기를 켜면 화면 움직임도 줄어요"
+          ]
+        },
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "첫 장소를 정할 때 사용법 안내가 겹쳐 뜨던 문제를 고쳤어요"
+          ]
+        }
+      },
+      "parse_method": "markdown",
+      "store_notes": {
+        "en-US": "- You can now tell friends about the app from Settings\n- Problem reports include place locations only if you turn it on\n- Reduce Motion now also calms on-screen animations\n- Fixed the guide overlapping the screen when adding your first place",
+        "ja-JP": "- 設定から友だちにアプリを紹介できるようになりました\n- 不具合の報告には、オンにした場合だけ場所の位置を添付します\n- 「視差効果を減らす」で画面の動きも抑えます\n- 最初の場所を登録する画面に使い方ガイドが重なる問題を直しました",
+        "zh-CN": "- 现在可以在设置中把应用推荐给朋友\n- 问题反馈仅在开启后才附带地点位置\n- 开启“减弱动态效果”后，界面动画也会减弱\n- 修复了设置第一个地点时使用指南遮挡画面的问题"
+      }
+    },
     {
       "version": "1.65.0",
       "project_type": "flutter",
