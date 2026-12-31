@@ -960,7 +960,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vibrationCheckGuideFocusTitle => '집중 모드에서 이 앱 허용';
 
   @override
-  String get vibrationCheckGuideFocusHint => '집중 모드를 쓰지 않는다면 넘어가도 돼요.';
+  String get vibrationCheckGuideFocusHint =>
+      '\'긴급한 알림\'을 켜도 도착을 알 수 있어요. 집중 모드를 안 쓰면 넘어가세요.';
 
   @override
   String get vibrationCheckGuideOpenSettingsHint =>
@@ -1088,10 +1089,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '꺼져 있으면 화면이 꺼진 채 도착했을 때 아무것도 보이지 않아요';
 
   @override
-  String get settingsTimeSensitiveTitle => '시간 민감 알림';
+  String get settingsTimeSensitiveTitle => '긴급한 알림';
 
   @override
-  String get settingsTimeSensitiveDesc => '꺼져 있으면 집중 모드에서 도착 알림이 막힐 수 있어요';
+  String get settingsTimeSensitiveDesc =>
+      '집중 모드에서는 이 앱을 허용하거나 모드의 \'긴급한 알림\'을 켜야 도착을 알 수 있어요';
 
   @override
   String get notificationActionDismiss => '알림 끄기';

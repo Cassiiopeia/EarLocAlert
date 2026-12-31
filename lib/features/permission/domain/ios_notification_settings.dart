@@ -78,7 +78,7 @@ class IosNotificationSettings {
   /// 소리 — 꺼지면 무음 파일로 붙인 시스템 진동도 함께 빠진다 (이슈 #221)
   final IosNotificationSetting sound;
 
-  /// 시간 민감 알림 — 집중 모드를 뚫는다. 아직 권한(entitlement)이 없어 참고만 한다
+  /// 시간 민감 알림(앱 단위 설정). 집중 모드 쪽 스위치는 읽을 수 없음 (#580)
   final IosNotificationSetting timeSensitive;
 
   /// 알림이 아예 막혔는가. 모르는 값(unknown)은 막힌 것으로 보지 않는다

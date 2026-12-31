@@ -1003,7 +1003,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vibrationCheckGuideFocusHint =>
-      'Skip this if you don\'t use Focus.';
+      'Turning on Time Sensitive Notifications works too. Skip this if you don\'t use a Focus.';
 
   @override
   String get vibrationCheckGuideOpenSettingsHint =>
@@ -1134,11 +1134,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'When off, nothing shows if you arrive with the screen off';
 
   @override
-  String get settingsTimeSensitiveTitle => 'Time Sensitive notifications';
+  String get settingsTimeSensitiveTitle => 'Time Sensitive Notifications';
 
   @override
   String get settingsTimeSensitiveDesc =>
-      'When off, a Focus can block your arrival alert';
+      'With a Focus on, allow this app or turn on Time Sensitive Notifications for that Focus';
 
   @override
   String get notificationActionDismiss => 'Turn off alert';
