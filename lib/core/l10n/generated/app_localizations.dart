@@ -1851,7 +1851,7 @@ abstract class AppLocalizations {
   /// No description provided for @vibrationCheckGuideFocusHint.
   ///
   /// In ko, this message translates to:
-  /// **'집중 모드를 쓰지 않는다면 넘어가도 돼요.'**
+  /// **'\'긴급한 알림\'을 켜도 도착을 알 수 있어요. 집중 모드를 안 쓰면 넘어가세요.'**
   String get vibrationCheckGuideFocusHint;
 
   /// No description provided for @vibrationCheckGuideOpenSettingsHint.
@@ -2097,13 +2097,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTimeSensitiveTitle.
   ///
   /// In ko, this message translates to:
-  /// **'시간 민감 알림'**
+  /// **'긴급한 알림'**
   String get settingsTimeSensitiveTitle;
 
   /// No description provided for @settingsTimeSensitiveDesc.
   ///
   /// In ko, this message translates to:
-  /// **'꺼져 있으면 집중 모드에서 도착 알림이 막힐 수 있어요'**
+  /// **'집중 모드에서는 이 앱을 허용하거나 모드의 \'긴급한 알림\'을 켜야 도착을 알 수 있어요'**
   String get settingsTimeSensitiveDesc;
 
   /// No description provided for @notificationActionDismiss.

@@ -950,7 +950,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vibrationCheckGuideFocusTitle => '在专注模式中允许此应用';
 
   @override
-  String get vibrationCheckGuideFocusHint => '如果不使用专注模式,可以跳过。';
+  String get vibrationCheckGuideFocusHint => '开启“时效性通知”也可以收到到达提醒。不使用专注模式可以跳过。';
 
   @override
   String get vibrationCheckGuideOpenSettingsHint =>
@@ -1078,7 +1078,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsTimeSensitiveTitle => '时效性通知';
 
   @override
-  String get settingsTimeSensitiveDesc => '关闭时，专注模式可能会拦截到达提醒';
+  String get settingsTimeSensitiveDesc => '专注模式开启时，请允许此应用，或在该模式中开启“时效性通知”';
 
   @override
   String get notificationActionDismiss => '关闭提醒';

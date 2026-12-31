@@ -960,7 +960,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vibrationCheckGuideFocusTitle => '集中モードでこのアプリを許可';
 
   @override
-  String get vibrationCheckGuideFocusHint => '集中モードを使っていなければ飛ばして大丈夫です。';
+  String get vibrationCheckGuideFocusHint =>
+      '「即時通知」をオンにしても到着に気づけます。集中モードを使っていなければ飛ばして大丈夫です。';
 
   @override
   String get vibrationCheckGuideOpenSettingsHint =>
@@ -1089,7 +1090,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTimeSensitiveTitle => '即時通知';
 
   @override
-  String get settingsTimeSensitiveDesc => 'オフだと、集中モード中は到着の通知が届かないことがあります';
+  String get settingsTimeSensitiveDesc =>
+      '集中モード中は、このアプリを許可するか、モードの「即時通知」をオンにすると到着に気づけます';
 
   @override
   String get notificationActionDismiss => 'アラートを止める';
