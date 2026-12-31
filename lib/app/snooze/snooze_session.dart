@@ -65,6 +65,7 @@ class SnoozeSession {
   Future<void> Function(PendingAlert alert)? deliver;
 
   Timer? _timer;
+  StreamSubscription<List<AlertPlace>>? _placeChanges;
 
   static const _staleAfter = Duration(minutes: 1);
   // 장소 조회를 기다리는 한도: 그동안 알람이 계속 울림
@@ -163,6 +164,7 @@ class SnoozeSession {
   /// 앱 시작·복귀: 저장된 예약을 다시 읽음. iPhone 은 지난 시각이면 바로 울림
   Future<void> restore() async {
     try {
+      _watchPlaceRemoval();
       final record = await _coordinator.waiting();
       // Android 는 감시 서비스가 울림: 지난 예약은 화면에 남기지 않음 (저장 값은 둠)
       final isStale =
@@ -180,6 +182,26 @@ class SnoozeSession {
     } on Object catch (error) {
       Diagnostics.log('snooze', 'restore failed $error');
     }
+  }
+
+  // 기다리는 장소가 지워지면 예약도 취소 (삭제 경로: 화면, 밀어 지우기, 클라우드 동기화)
+  void _watchPlaceRemoval() {
+    _placeChanges ??= _ref
+        .read(placeRepositoryProvider)
+        .watchAll()
+        .listen(
+          (places) => unawaited(_cancelIfPlaceRemoved(places)),
+          onError: (Object error) =>
+              Diagnostics.log('snooze', 'place watch failed $error'),
+        );
+  }
+
+  Future<void> _cancelIfPlaceRemoved(List<AlertPlace> places) async {
+    final record = await _coordinator.waiting();
+    if (record == null) return;
+    if (places.any((place) => place.id == record.alert.placeId)) return;
+    Diagnostics.log('snooze', 'cancelled reason=place_removed');
+    await cancel();
   }
 
   // Android 는 감시 서비스가 시각을 맡음
@@ -272,6 +294,7 @@ class SnoozeSession {
 
   void dispose() {
     _timer?.cancel();
+    unawaited(_placeChanges?.cancel());
     waiting.dispose();
     delivered.dispose();
   }
