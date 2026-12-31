@@ -1088,6 +1088,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '꺼져 있으면 화면이 꺼진 채 도착했을 때 아무것도 보이지 않아요';
 
   @override
+  String get settingsTimeSensitiveTitle => '시간 민감 알림';
+
+  @override
+  String get settingsTimeSensitiveDesc => '꺼져 있으면 집중 모드에서 도착 알림이 막힐 수 있어요';
+
+  @override
   String get notificationActionDismiss => '알림 끄기';
 
   @override
@@ -2199,6 +2205,49 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get btDeviceUnnamed => '이름 없는 기기';
+
+  @override
+  String snoozeButton(int minutes) {
+    return '$minutes분 뒤 다시 깨우기';
+  }
+
+  @override
+  String snoozeButtonLast(int minutes) {
+    return '$minutes분 뒤 다시 깨우기 (마지막)';
+  }
+
+  @override
+  String snoozeCountdown(String time) {
+    return '$time 뒤 다시 깨워요';
+  }
+
+  @override
+  String snoozeWaitingBody(int minutes) {
+    return '$minutes분 뒤 다시 깨워요';
+  }
+
+  @override
+  String get snoozeMissed => '다시 깨우기를 놓쳤어요';
+
+  @override
+  String get snoozeMayMiss => '앱이 꺼지면 알림이 한 번만 와서 놓칠 수 있어요';
+
+  @override
+  String get snoozeSettingTitle => '다시 깨우기 시간';
+
+  @override
+  String get snoozeSettingHint => '도착 알림에서 누르면 이 시간 뒤에 다시 깨워요';
+
+  @override
+  String snoozeMinutesOption(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String get snoozeFailed => '다시 깨우기를 예약하지 못했어요';
+
+  @override
+  String get snoozeDelivered => '다시 깨울 시간이에요';
 
   @override
   String get settingsShareAppTitle => '친구에게 알려주기';

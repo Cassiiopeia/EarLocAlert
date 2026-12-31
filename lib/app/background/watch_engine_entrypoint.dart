@@ -24,6 +24,8 @@ import '../../features/places/domain/place_repository.dart';
 import '../../core/entitlement/place_limits.dart';
 import '../alert_place_geofence_target.dart';
 import '../geofence_history_maintenance.dart';
+import '../snooze/snooze_coordinator.dart';
+import '../snooze/snooze_store.dart';
 import 'background_alert_notifier.dart';
 import 'background_strings.dart';
 import 'decision_failure_monitor.dart';
@@ -147,6 +149,14 @@ void watchEngineMain() {
             confirmedAccuracyMeters: (args['confirmedAccuracyMeters'] as num?)?.toDouble(),
           );
           return decision.toMap();
+        case 'refireSnooze':
+          final decision = await host.onSnoozeDue(
+            SnoozeCoordinator(store: SnoozeStore()).takeDue,
+          );
+          return decision.toMap();
+        case 'cancelSnooze':
+          await SnoozeCoordinator(store: SnoozeStore()).clear();
+          return null;
         default:
           return null;
       }

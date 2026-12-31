@@ -29,6 +29,9 @@ extension _AppStartupTasks on _EarLocAlertAppState {
         unawaited(_backgroundRinger.onSessionEnded());
         unawaited(alarm.onSessionEnded());
       });
+      // 다시 깨우기: 백그라운드 재실행에서도 시각이 되면 울림 (#562)
+      ref.read(snoozeSessionProvider).deliver = _deliverSnooze;
+      await ref.read(snoozeSessionProvider).restore();
       await watch.attach();
     } on Object catch (error) {
       // 적응형 감시를 못 붙여도 영역 감시는 돈다
@@ -123,6 +126,13 @@ extension _AppStartupTasks on _EarLocAlertAppState {
     }
 
     await _resumePendingAlert('start');
+    // 기다리는 다시 깨우기가 있으면 남은 시간 화면으로 (#562)
+    final snooze = ref.read(snoozeSessionProvider)..deliver = _deliverSnooze;
+    await snooze.restore();
+    if ((snooze.waiting.value ?? snooze.delivered.value) != null &&
+        ref.read(activeAlertProvider) == null) {
+      _router.go(AppRoutes.alert);
+    }
     // 광고 동의 (이슈 #166) — 알림이 울리는 중이 아닐 때만, 기다리지 않고 받는다
     unawaited(_gatherAdConsent());
     unawaited(_checkAppUpdate());

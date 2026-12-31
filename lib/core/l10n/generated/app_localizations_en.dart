@@ -1134,6 +1134,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'When off, nothing shows if you arrive with the screen off';
 
   @override
+  String get settingsTimeSensitiveTitle => 'Time Sensitive notifications';
+
+  @override
+  String get settingsTimeSensitiveDesc =>
+      'When off, a Focus can block your arrival alert';
+
+  @override
   String get notificationActionDismiss => 'Turn off alert';
 
   @override
@@ -2295,6 +2302,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get btDeviceUnnamed => 'Unnamed device';
+
+  @override
+  String snoozeButton(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 minute',
+    );
+    return 'Wake me again in $_temp0';
+  }
+
+  @override
+  String snoozeButtonLast(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 minute',
+    );
+    return 'Wake me again in $_temp0 (last)';
+  }
+
+  @override
+  String snoozeCountdown(String time) {
+    return 'Waking you again in $time';
+  }
+
+  @override
+  String snoozeWaitingBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 minute',
+    );
+    return 'Waking you again in $_temp0';
+  }
+
+  @override
+  String get snoozeMissed => 'You missed the second alarm';
+
+  @override
+  String get snoozeMayMiss =>
+      'If the app is closed you get one notification and may miss it';
+
+  @override
+  String get snoozeSettingTitle => 'Wake-again time';
+
+  @override
+  String get snoozeSettingHint => 'Used by the button on arrival alerts';
+
+  @override
+  String snoozeMinutesOption(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get snoozeFailed => 'Couldn\'t set the wake-again alarm';
+
+  @override
+  String get snoozeDelivered => 'Time to wake up again';
 
   @override
   String get settingsShareAppTitle => 'Tell a friend';

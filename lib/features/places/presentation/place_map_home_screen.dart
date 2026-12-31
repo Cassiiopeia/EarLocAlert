@@ -261,6 +261,8 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
         _shownCoachMarkRequestId = 0;
         return;
       }
+      await _lowerSheetForCoachMarks();
+      if (!mounted) return;
       final l10n = context.l10n;
       final isCompleted = await showCoachMarks(
         context,
@@ -289,6 +291,18 @@ class _PlaceMapHomeScreenState extends ConsumerState<PlaceMapHomeScreen>
         _shownCoachMarkRequestId = 0;
       }
     });
+  }
+
+  /// 올려 둔 시트 > 기본 높이 (추가 버튼이 숨고 말풍선 자리가 없음)
+  Future<void> _lowerSheetForCoachMarks() async {
+    if (!_sheet.isAttached || _sheet.size <= _sheetInitial) return;
+    await _sheet.animateTo(
+      _sheetInitial,
+      duration: _sheetSnapDuration,
+      curve: Curves.easeOutCubic,
+    );
+    // 버튼이 새 자리에 그려진 뒤 위치를 잼
+    await WidgetsBinding.instance.endOfFrame;
   }
 
   @override

@@ -1075,6 +1075,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLockScreenNotifyDesc => '关闭时，若到达时屏幕处于关闭状态，将什么都不显示';
 
   @override
+  String get settingsTimeSensitiveTitle => '时效性通知';
+
+  @override
+  String get settingsTimeSensitiveDesc => '关闭时，专注模式可能会拦截到达提醒';
+
+  @override
   String get notificationActionDismiss => '关闭提醒';
 
   @override
@@ -2175,6 +2181,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get btDeviceUnnamed => '未命名设备';
+
+  @override
+  String snoozeButton(int minutes) {
+    return '$minutes分钟后再叫醒我';
+  }
+
+  @override
+  String snoozeButtonLast(int minutes) {
+    return '$minutes分钟后再叫醒我（最后一次）';
+  }
+
+  @override
+  String snoozeCountdown(String time) {
+    return '$time后再次叫醒您';
+  }
+
+  @override
+  String snoozeWaitingBody(int minutes) {
+    return '$minutes分钟后再次叫醒您';
+  }
+
+  @override
+  String get snoozeMissed => '您错过了再次叫醒';
+
+  @override
+  String get snoozeMayMiss => '应用关闭后只会通知一次，可能会错过';
+
+  @override
+  String get snoozeSettingTitle => '再次叫醒时间';
+
+  @override
+  String get snoozeSettingHint => '用于到达提醒上的按钮';
+
+  @override
+  String snoozeMinutesOption(int minutes) {
+    return '$minutes分钟';
+  }
+
+  @override
+  String get snoozeFailed => '未能设置再次叫醒';
+
+  @override
+  String get snoozeDelivered => '到了再次叫醒的时间';
 
   @override
   String get settingsShareAppTitle => '推荐给朋友';

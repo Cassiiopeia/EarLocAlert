@@ -1,14 +1,44 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-30T04:14:37Z",
-    "currentVersion": "1.66.0",
+    "lastUpdated": "2026-12-31T02:59:12Z",
+    "currentVersion": "1.67.0",
     "projectType": "flutter",
-    "totalReleases": 158,
+    "totalReleases": 159,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.67.0",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2026-12-31",
+      "pr_number": 579,
+      "raw_summary": "## 릴리스 노트\n\n* **새 기능**\n  * Android: 도착 알림을 1분 뒤 한 번 더 울릴 수 있어요\n\n* **개선**\n  * iPhone: 시간 민감 알림을 지원해요",
+      "parsed_changes": {
+        "새_기능": {
+          "title": "새 기능",
+          "items": [
+            "Android: 도착 알림을 1분 뒤 한 번 더 울릴 수 있어요"
+          ]
+        },
+        "개선": {
+          "title": "개선",
+          "items": [
+            "iPhone: 시간 민감 알림을 지원해요"
+          ]
+        }
+      },
+      "parse_method": "markdown",
+      "store_notes": {
+        "en-US": "- Android: arrival alarms can ring again in 1 minute\n- iPhone: now supports Time Sensitive notifications",
+        "ja-JP": "- Android：到着アラームを1分後にもう一度鳴らせます\n- iPhone：即時通知に対応しました",
+        "zh-CN": "- Android：到达提醒可在1分钟后再次响起\n- iPhone：现已支持时效性通知"
+      }
+    },
     {
       "version": "1.66.0",
       "project_type": "flutter",

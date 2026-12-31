@@ -83,12 +83,21 @@ import '../features/pro/domain/pro_offer_entry.dart';
 import '../features/pro/presentation/plan_badge_chip.dart';
 import '../features/pro/presentation/pro_offer_sheet.dart';
 import '../features/pro/presentation/pro_settings_card.dart';
+import '../core/domain/alert_direction.dart';
+import '../features/alert/domain/alert_session.dart';
+import '../features/alert/domain/snooze_rules.dart';
+import 'snooze/snooze_record.dart';
+import 'snooze/snooze_session.dart';
+import 'snooze/snooze_state.dart';
+import 'snooze/snooze_support.dart';
+import '../features/settings/presentation/snooze_minutes_sheet.dart';
 import 'package:share_plus/share_plus.dart';
 import '../core/legal/store_links.dart';
 
 // 라우트별 조립 코드는 파일을 나눴다 (아키텍처 검수 #276 — 한 파일 736줄)
 part 'routes/place_routes.dart';
 part 'routes/alert_route.dart';
+part 'routes/snooze_slot.dart';
 part 'routes/home_route.dart';
 part 'routes/pro_gate.dart';
 part 'routes/settings_route.dart';

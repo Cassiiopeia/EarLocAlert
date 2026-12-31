@@ -39,6 +39,14 @@ extension _SettingsView on SettingsScreen {
                   title: context.l10n.settingsVibrationPatternTitle,
                   onTap: onOpenVibrationPatternSettings,
                 ),
+                // 다시 깨우기를 못 쓰는 기기는 줄 없음 (#562)
+                if (onOpenSnoozeSettings != null)
+                  GroupedListRow.navigation(
+                    icon: AppRowIcons.snooze,
+                    title: context.l10n.snoozeSettingTitle,
+                    subtitle: context.l10n.snoozeMinutesOption(snoozeMinutes),
+                    onTap: onOpenSnoozeSettings,
+                  ),
                 GroupedListRow.navigation(
                   icon: AppRowIcons.alertVolume,
                   title: context.l10n.settingsVolumeTitle,
