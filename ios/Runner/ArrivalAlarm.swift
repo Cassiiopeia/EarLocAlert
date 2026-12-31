@@ -77,6 +77,8 @@ final class ArrivalAlarm {
         self.snoozeState { state in
           DispatchQueue.main.async { result(state) }
         }
+      case "isInBackground":
+        result(UIApplication.shared.applicationState == .background)
       case "openSettings":
         if let url = URL(string: UIApplication.openSettingsURLString) {
           UIApplication.shared.open(url)

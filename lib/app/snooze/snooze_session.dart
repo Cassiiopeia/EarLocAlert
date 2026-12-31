@@ -223,8 +223,8 @@ class SnoozeSession {
     }
     final action = SnoozeCoordinator.judgeDue(
       await _platform.state(),
-      isForeground:
-          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+      // 아이콘으로 막 켠 앱은 Flutter 생명주기가 아직 resumed 가 아니라 네이티브에 물음
+      isForeground: !await _platform.isInBackground(),
     );
     Diagnostics.log('snooze', 'due action=${action.name}');
     if (action != SnoozeDueAction.ring) {

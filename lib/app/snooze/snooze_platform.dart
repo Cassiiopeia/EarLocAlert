@@ -18,6 +18,9 @@ abstract interface class SnoozePlatform {
 
   /// iPhone 예약의 지금 상태
   Future<SnoozeNativeState> state();
+
+  /// iPhone 앱이 뒤에 있는가. 아이콘으로 막 켠 앱은 false
+  Future<bool> isInBackground();
 }
 
 /// 네이티브에 함께 넘기는 값: 문구(앱 언어)와 진동(첫 알람과 같은 계산)
@@ -94,6 +97,17 @@ class ChannelSnoozePlatform implements SnoozePlatform {
     } on Object catch (error) {
       Diagnostics.log('snooze', 'state read failed $error');
       return SnoozeNativeState.unknown;
+    }
+  }
+
+  @override
+  Future<bool> isInBackground() async {
+    try {
+      return await _iosChannel.invokeMethod<bool>('isInBackground') ?? true;
+    } on Object catch (error) {
+      // 모르면 뒤에 있는 것으로 보고 울림
+      Diagnostics.log('snooze', 'app state read failed $error');
+      return true;
     }
   }
 
