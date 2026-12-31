@@ -36,6 +36,9 @@ class FakeCloudSyncRemote implements CloudSyncRemote {
   /// 삭제 실패 (오프라인·인증 만료)
   bool shouldFailDelete = false;
 
+  /// 쓰기 실패 (올리는 중 끊김)
+  bool shouldFailWrite = false;
+
   /// 쓰기를 붙잡아 두는 문 (진행 중 동기화 재현)
   Future<void>? writeGate;
 
@@ -51,6 +54,7 @@ class FakeCloudSyncRemote implements CloudSyncRemote {
   @override
   Future<bool> write(String json) async {
     await writeGate;
+    if (shouldFailWrite) return false;
     writes.add(json);
     nextRead = CloudSyncReadFound(json);
     return true;

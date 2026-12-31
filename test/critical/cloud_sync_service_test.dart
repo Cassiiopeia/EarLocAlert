@@ -256,4 +256,122 @@ void main() {
 
     expect(remote.writes, hasLength(1));
   });
+
+  // 두 기기가 Drive 파일 하나를 주고받음: 순서 바뀜, 동시 쓰기, 오프라인, 쓰기 끊김, 깨진 파일
+  test('two devices never lose or revive a place', () async {
+    var current = DateTime.utc(2027);
+    void later() => current = current.add(const Duration(hours: 1));
+    final first = _Device(remote, () => current);
+    final second = _Device(remote, () => current);
+    String view(_Device device) {
+      final names = [
+        for (final saved in device.repository.places.values)
+          '${saved.id}:${saved.name}',
+      ]..sort();
+      return names.join(',');
+    }
+
+    void expectBoth(String expected, String reason) {
+      expect(view(first), expected, reason: '$reason (first)');
+      expect(view(second), expected, reason: '$reason (second)');
+    }
+
+    for (final id in ['a', 'b', 'k']) {
+      first.repository.places[id] = place(id, name: '1');
+    }
+    await first.sync();
+    later();
+    await second.service.connect();
+    await second.service.confirmImport();
+    later();
+    expectBoth('a:1,b:1,k:1', 'import');
+
+    // 순서 바뀜: 나중에 고친 쪽이 먼저 올림
+    first.repository.places['c'] = place('c', name: '1');
+    later();
+    second.repository.places['d'] = place('d', name: '1');
+    await second.sync();
+    later();
+    await first.sync();
+    later();
+    await second.sync();
+    later();
+    expectBoth('a:1,b:1,c:1,d:1,k:1', 'order');
+
+    // 동시 쓰기: 둘 다 같은 파일을 읽고 둘째가 첫째의 결과를 덮음
+    final before = remote.nextRead;
+    first.repository.places.remove('a');
+    first.repository.places['e'] = place('e', name: '1');
+    second.repository.places['b'] = place('b', name: '2');
+    await first.sync();
+    remote.nextRead = before;
+    later();
+    await second.sync();
+    for (final device in [first, second, first]) {
+      later();
+      await device.sync();
+    }
+    expectBoth('b:2,c:1,d:1,e:1,k:1', 'race');
+
+    // 올리는 중 끊김 > 다음 동기화에서 올림
+    first.repository.places.remove('c');
+    first.repository.places['f'] = place('f', name: '1');
+    remote.shouldFailWrite = true;
+    expect(await first.sync(), CloudSyncOutcome.writeFailed);
+    later();
+    remote.shouldFailWrite = false;
+    await first.sync();
+    later();
+    await second.sync();
+    later();
+    expectBoth('b:2,d:1,e:1,f:1,k:1', 'write failure');
+
+    // 오프라인에서 각각 고친 뒤 합치기 (삭제 < 더 늦은 수정 > 수정이 이김)
+    final online = remote.nextRead;
+    remote.nextRead = const CloudSyncReadFailed('offline');
+    first.repository.places.remove('d');
+    first.repository.places.remove('e');
+    await first.sync();
+    later();
+    second.repository.places['e'] = place('e', name: '2');
+    await second.sync();
+    later();
+    remote.nextRead = online;
+    for (final device in [first, second, first]) {
+      await device.sync();
+      later();
+    }
+    expectBoth('b:2,e:2,f:1,k:1', 'offline');
+
+    // 깨진 파일: 읽기 실패, 쓰지 않음, 장소 그대로
+    for (final broken in ['', '{"format":', '{"format":"other"}']) {
+      remote.nextRead = CloudSyncReadFound(broken);
+      final writeCount = remote.writes.length;
+      expect(await first.sync(), CloudSyncOutcome.readFailed);
+      expect(remote.writes.length, writeCount);
+      expectBoth('b:2,e:2,f:1,k:1', 'broken file');
+    }
+  });
+}
+
+/// 시험용 기기 한 대: 저장소·장부는 따로, Drive 는 공유
+class _Device {
+  _Device(FakeCloudSyncRemote remote, DateTime Function() nowUtc) {
+    service = CloudSyncService(
+      account: FakeCloudSyncAccount(),
+      remote: remote,
+      store: MemoryCloudSyncStateStore()..email = 'user@gmail.com',
+      repository: repository,
+      routineRepository: MemoryPlaceRoutineRepository(),
+      isPro: () => true,
+      nowUtc: nowUtc,
+      maximumPlaces: () => 30,
+      deviceLabel: 'Android',
+    );
+  }
+
+  final repository = MemoryPlaceRepository();
+  late final CloudSyncService service;
+
+  Future<CloudSyncOutcome> sync() => service.sync(reason: 'resumed');
 }
