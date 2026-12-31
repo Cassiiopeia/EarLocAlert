@@ -247,6 +247,16 @@ class WatchEngine(private val context: Context) {
         )
     }
 
+    /** 다시 깨우기 (#562): 대기 알림을 저장하고 첫 알람과 같은 판정 결과를 돌려받음 */
+    fun refireSnooze(onDecision: (AlertDecision) -> Unit) {
+        invoke("refireSnooze", emptyMap(), onDecision)
+    }
+
+    /** 알림의 끄기로 취소됨: Dart 기록도 지움 */
+    fun cancelSnooze() {
+        invoke("cancelSnooze", emptyMap()) {}
+    }
+
     private fun invoke(
         method: String,
         args: Map<String, Any?>,

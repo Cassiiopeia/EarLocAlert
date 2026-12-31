@@ -1,4 +1,5 @@
 import Flutter
+import UserNotifications
 import Foundation
 import UIKit
 
@@ -65,6 +66,19 @@ final class ArrivalAlarm {
       case "stopAll":
         self.stopAll(reason: (call.arguments as? [String: Any])?["reason"] as? String ?? "dart")
         result(nil)
+      case "scheduleSnooze":
+        self.scheduleSnooze(call.arguments as? [String: Any] ?? [:]) { isScheduled in
+          DispatchQueue.main.async { result(isScheduled) }
+        }
+      case "cancelSnooze":
+        self.cancelSnooze()
+        result(true)
+      case "snoozeState":
+        self.snoozeState { state in
+          DispatchQueue.main.async { result(state) }
+        }
+      case "isInBackground":
+        result(UIApplication.shared.applicationState == .background)
       case "openSettings":
         if let url = URL(string: UIApplication.openSettingsURLString) {
           UIApplication.shared.open(url)
@@ -127,6 +141,89 @@ final class ArrivalAlarm {
     }
     #endif
     result(FlutterError(code: "unsupported", message: nil, details: nil))
+  }
+
+  // MARK: - 다시 깨우기 (#562)
+  // iOS 25 이하 전용: 예약 알림 1번. iOS 26+ 는 Dart 가 버튼을 숨겨 예약이 생기지 않음
+
+  private static let snoozeNotificationId = "arrival_snooze"
+
+  /// 앱이 죽어도 남는 예약 알림. 앱이 살아 있으면 Dart 타이머가 먼저 돌며 이 예약을 취소함
+  private func scheduleSnooze(
+    _ args: [String: Any],
+    completion: @escaping (Bool) -> Void
+  ) {
+    cancelSnooze()
+    guard let dueAtMs = (args["dueAtMs"] as? NSNumber)?.doubleValue else {
+      completion(false)
+      return
+    }
+    // Dart 타이머에 취소할 틈을 줌
+    let dueAt = Date(timeIntervalSince1970: dueAtMs / 1000).addingTimeInterval(3)
+    let title = args["alarmTitle"] as? String ?? ""
+    postSnoozeNotification(at: dueAt, title: title, completion: completion)
+  }
+
+  /// 시각이 지난 예약의 상태 (Dart `SnoozeNativeState` 이름)
+  private func snoozeState(completion: @escaping (String) -> Void) {
+    guard let fireAt = UserDefaults.standard.object(forKey: Self.snoozeFireAtKey) as? Date else {
+      completion("unknown")
+      return
+    }
+    UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
+      if delivered.contains(where: { $0.request.identifier == Self.snoozeNotificationId }) {
+        completion("delivered")
+      } else {
+        completion(fireAt <= Date() ? "cleared" : "pending")
+      }
+    }
+  }
+
+  // 예약 알림 방식일 때만 남는 값
+  private static let snoozeFireAtKey = "arrival_snooze_notification_fire_at"
+
+  private func postSnoozeNotification(
+    at dueAt: Date,
+    title: String,
+    completion: @escaping (Bool) -> Void
+  ) {
+    let content = UNMutableNotificationContent()
+    content.title = title
+    // Dart 도착 알림과 같은 무음 파일·버튼 묶음 (소리는 내지 않고 진동만)
+    content.sound = UNNotificationSound(named: UNNotificationSoundName("silent_haptic.caf"))
+    content.categoryIdentifier = "ear_loc_alert_arrival"
+    content.interruptionLevel = .timeSensitive
+    let trigger = UNTimeIntervalNotificationTrigger(
+      timeInterval: max(1, dueAt.timeIntervalSinceNow), repeats: false)
+    let request = UNNotificationRequest(
+      identifier: Self.snoozeNotificationId, content: content, trigger: trigger)
+    let center = UNUserNotificationCenter.current()
+    center.getNotificationSettings { settings in
+      // 알림이 꺼져 있으면 add 가 성공해도 아무것도 뜨지 않음
+      guard settings.authorizationStatus == .authorized
+        || settings.authorizationStatus == .provisional
+      else {
+        NativeDiagnosticLog.write("snooze", "notification not allowed")
+        completion(false)
+        return
+      }
+      center.add(request) { error in
+        if let error {
+          NativeDiagnosticLog.write("snooze", "notification schedule failed error=\(error)")
+          completion(false)
+          return
+        }
+        UserDefaults.standard.set(dueAt, forKey: Self.snoozeFireAtKey)
+        completion(true)
+      }
+    }
+  }
+
+  private func cancelSnooze() {
+    UserDefaults.standard.removeObject(forKey: Self.snoozeFireAtKey)
+    let center = UNUserNotificationCenter.current()
+    center.removePendingNotificationRequests(withIdentifiers: [Self.snoozeNotificationId])
+    center.removeDeliveredNotifications(withIdentifiers: [Self.snoozeNotificationId])
   }
 
   private func stopAll(reason: String) {

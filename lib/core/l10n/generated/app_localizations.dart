@@ -4152,6 +4152,72 @@ abstract class AppLocalizations {
   /// **'이름 없는 기기'**
   String get btDeviceUnnamed;
 
+  /// No description provided for @snoozeButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'{minutes}분 뒤 다시 깨우기'**
+  String snoozeButton(int minutes);
+
+  /// No description provided for @snoozeButtonLast.
+  ///
+  /// In ko, this message translates to:
+  /// **'{minutes}분 뒤 다시 깨우기 (마지막)'**
+  String snoozeButtonLast(int minutes);
+
+  /// No description provided for @snoozeCountdown.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time} 뒤 다시 깨워요'**
+  String snoozeCountdown(String time);
+
+  /// No description provided for @snoozeWaitingBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'{minutes}분 뒤 다시 깨워요'**
+  String snoozeWaitingBody(int minutes);
+
+  /// No description provided for @snoozeMissed.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 깨우기를 놓쳤어요'**
+  String get snoozeMissed;
+
+  /// No description provided for @snoozeMayMiss.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱이 꺼지면 알림이 한 번만 와서 놓칠 수 있어요'**
+  String get snoozeMayMiss;
+
+  /// No description provided for @snoozeSettingTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 깨우기 시간'**
+  String get snoozeSettingTitle;
+
+  /// No description provided for @snoozeSettingHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'도착 알림에서 누르면 이 시간 뒤에 다시 깨워요'**
+  String get snoozeSettingHint;
+
+  /// No description provided for @snoozeMinutesOption.
+  ///
+  /// In ko, this message translates to:
+  /// **'{minutes}분'**
+  String snoozeMinutesOption(int minutes);
+
+  /// No description provided for @snoozeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 깨우기를 예약하지 못했어요'**
+  String get snoozeFailed;
+
+  /// No description provided for @snoozeDelivered.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 깨울 시간이에요'**
+  String get snoozeDelivered;
+
   /// No description provided for @settingsShareAppTitle.
   ///
   /// In ko, this message translates to:

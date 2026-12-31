@@ -51,6 +51,7 @@ import '../core/entitlement/feature_access_controller.dart';
 import 'router.dart';
 import 'splash_overlay.dart';
 import '../features/alert/data/alert_providers.dart';
+import 'snooze/snooze_session.dart';
 
 part 'startup/app_startup_tasks.dart';
 
@@ -101,6 +102,35 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
   /// 도는 타이머라 이 간격이면 체감 지연이 없다.
   static const _pollInterval = Duration(seconds: 3);
 
+  /// 예약을 다시 읽고, 보일 것이 있으면 그 화면으로 (#562)
+  Future<void> _restoreSnooze() async {
+    final snooze = ref.read(snoozeSessionProvider);
+    await snooze.restore();
+    final hasScreen = (snooze.waiting.value ?? snooze.delivered.value) != null;
+    if (mounted && hasScreen && ref.read(activeAlertProvider) == null) {
+      _router.go(AppRoutes.alert);
+    }
+  }
+
+  /// 다시 깨우기 시각 (#562, iPhone): 첫 알람과 같은 전달 (화면 있으면 승격, 없으면 알림 + 세션)
+  Future<void> _deliverSnooze(PendingAlert alert) async {
+    final foreground =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if (foreground) {
+      await ref.read(pendingAlertStoreProvider).save(alert);
+      await _resumePendingAlert('snooze');
+      return;
+    }
+    final plugin = ref.read(notificationsPluginProvider);
+    // 백그라운드 재실행에서는 플러그인이 아직 초기화 전일 수 있음
+    await ensureNotificationsInitialized(plugin);
+    await BackgroundAlertNotifier(
+      plugin: plugin,
+      store: ref.read(pendingAlertStoreProvider),
+    ).notify(alert);
+    await _backgroundRinger.ring(alert);
+  }
+
   /// 화면이 떠 있을 때 결정된 iOS 감시 알림 (이슈 #231)
   StreamSubscription<void>? _iosAlerts;
 
@@ -146,6 +176,8 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
     stopAlarms: () =>
         ref.read(arrivalAlarmPlatformProvider).stopAll('notification_action'),
     clearPending: () async {
+      // 다시 깨우기 예약 알림에서 누른 끄기도 여기로 옴 (#562)
+      await ref.read(snoozeSessionProvider).cancel();
       await ref.read(pendingAlertLauncherProvider).takeRequest();
     },
     clearNotifications: () async {
@@ -198,6 +230,8 @@ class _EarLocAlertAppState extends ConsumerState<EarLocAlertApp>
 
     // 백그라운드 알림 뒤 앱을 열면(탭이든 직접이든) 풀 세션으로 잇는다
     if (state == AppLifecycleState.resumed) {
+      // 알림에서 취소됐거나 시각이 지난 다시 깨우기를 다시 읽음 (#562)
+      unawaited(_restoreSnooze());
       // 화면 없이 울리던 세션이면 알림 화면이 반복 알림을 대신한다 (이슈 #233)
       unawaited(_backgroundRinger.onForeground());
       // 확인 못 한 구매 마저 확인·환불 반영 (#294) — 엔진이 며칠 살아 있어도 3일 자동 환불 전에 닿게

@@ -119,6 +119,10 @@ class WatchEngineHost {
     );
   }
 
+  /// 다시 깨우기 시각 (#562): 첫 알람과 같은 저장·진동 계산을 거침
+  Future<AlertDecision> onSnoozeDue(Future<PendingAlert?> Function() takeDue) =>
+      _decide(takeDue);
+
   Future<AlertDecision> _decide(
     Future<PendingAlert?> Function() evaluate,
   ) async {

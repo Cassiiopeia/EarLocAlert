@@ -60,10 +60,28 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
     with WidgetsBindingObserver {
   /// 광고 동의 선택을 다시 열어야 하는 지역인가 (이슈 #188). 모르면 false 라 항목이 없다
   bool _adPrivacyRequired = false;
+  int _snoozeMinutes = SnoozeRules.defaultMinutes;
+
+  Future<void> _loadSnoozeMinutes() async {
+    final minutes = await ref.read(snoozeStoreProvider).minutes();
+    if (mounted) setState(() => _snoozeMinutes = minutes);
+  }
+
+  Future<void> _pickSnoozeMinutes(BuildContext context) async {
+    final picked = await showSnoozeMinutesSheet(
+      context,
+      current: _snoozeMinutes,
+      options: SnoozeRules.minuteOptions,
+    );
+    if (picked == null) return;
+    await ref.read(snoozeStoreProvider).saveMinutes(picked);
+    if (mounted) setState(() => _snoozeMinutes = picked);
+  }
 
   @override
   void initState() {
     super.initState();
+    unawaited(_loadSnoozeMinutes());
     WidgetsBinding.instance.addObserver(this);
     unawaited(_loadAdPrivacyRequirement());
   }
@@ -205,6 +223,11 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
           showProOfferSheet(context, entry: ProOfferEntry.vibrationPattern),
         ),
       ),
+      // 다시 깨우기 시간 (#562)
+      snoozeMinutes: _snoozeMinutes,
+      onOpenSnoozeSettings: isSnoozeSupported()
+          ? () => unawaited(_pickSnoozeMinutes(context))
+          : null,
       onOpenDiagnostics: () => context.push(AppRoutes.diagnostics),
       // 홈으로 돌아가 코치마크를 다시 보여 준다 (#326)
       onReplayCoachMarks: () {
