@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:ear_loc_alert/core/domain/alert_direction.dart';
 import 'package:ear_loc_alert/features/places/domain/alert_place.dart';
@@ -351,6 +352,10 @@ void main() {
       expect(remote.writes.length, writeCount);
       expectBoth('b:2,e:2,f:1,k:1', 'broken file');
     }
+
+    // 적용 도중 끊김, 일부 항목만 깨짐 (각각 새 기기·새 파일로)
+    await _expectInterruptedApplySafe(() => current, later, place);
+    await _expectUnreadableEntriesKept(() => current, later, place);
   });
 }
 
@@ -360,7 +365,7 @@ class _Device {
     service = CloudSyncService(
       account: FakeCloudSyncAccount(),
       remote: remote,
-      store: MemoryCloudSyncStateStore()..email = 'user@gmail.com',
+      store: store,
       repository: repository,
       routineRepository: MemoryPlaceRoutineRepository(),
       isPro: () => true,
@@ -371,7 +376,180 @@ class _Device {
   }
 
   final repository = MemoryPlaceRepository();
+  final store = MemoryCloudSyncStateStore()..email = 'user@gmail.com';
   late final CloudSyncService service;
 
   Future<CloudSyncOutcome> sync() => service.sync(reason: 'resumed');
+}
+
+typedef _PlaceOf = AlertPlace Function(String id, {String name});
+
+/// 적용 도중 끊는 지점 4곳 > 다른 기기의 삭제·되살림이 그대로 남음
+Future<void> _expectInterruptedApplySafe(
+  DateTime Function() nowUtc,
+  void Function() later,
+  _PlaceOf place,
+) async {
+  final cuts = <String, void Function(_Device)>{
+    'before first save': (device) => device.repository.remainingChanges = 0,
+    'between saves': (device) => device.repository.remainingChanges = 1,
+    'before ledger': (device) => device.store.shouldFailSaveLedger = true,
+    'before clear': (device) => device.store.shouldFailClearApplying = true,
+  };
+  void heal(_Device device) {
+    device.repository.remainingChanges = null;
+    device.store
+      ..shouldFailSaveLedger = false
+      ..shouldFailClearApplying = false;
+  }
+
+  for (final MapEntry(key: cut, value: interrupt) in cuts.entries) {
+    final remote = FakeCloudSyncRemote();
+    final first = _Device(remote, nowUtc);
+    final second = _Device(remote, nowUtc);
+    first.repository.places['k'] = place('k');
+    await first.sync();
+    later();
+    await second.service.connect();
+    await second.service.confirmImport();
+    later();
+    first.repository.places['n1'] = place('n1');
+    first.repository.places['n2'] = place('n2');
+    await first.sync();
+    later();
+
+    // 가져오다 끊김 > 다른 기기에서 둘 다 삭제 > 다시 동기화
+    interrupt(second);
+    await second.sync();
+    heal(second);
+    later();
+    first.repository.places
+      ..remove('n1')
+      ..remove('n2');
+    await first.sync();
+    for (final device in [second, first, second]) {
+      later();
+      await device.sync();
+    }
+    expect(first.repository.places.keys, ['k'], reason: 'import $cut');
+    expect(second.repository.places.keys, ['k'], reason: 'import $cut');
+
+    // 원격 삭제를 적용하다 끊김 > 다른 기기에서 되살림 > 다시 동기화
+    first.repository.places['r'] = place('r');
+    await first.sync();
+    later();
+    await second.sync();
+    later();
+    first.repository.places.remove('r');
+    await first.sync();
+    later();
+    interrupt(second);
+    await second.sync();
+    heal(second);
+    later();
+    first.repository.places['r'] = place('r', name: 'again');
+    await first.sync();
+    for (final device in [second, first]) {
+      later();
+      await device.sync();
+    }
+    expect(first.repository.places['r']?.name, 'again', reason: 'delete $cut');
+    expect(second.repository.places['r']?.name, 'again', reason: 'delete $cut');
+  }
+
+  // 끊긴 뒤에 사용자가 한 수정은 남음
+  final remote = FakeCloudSyncRemote();
+  final first = _Device(remote, nowUtc);
+  final second = _Device(remote, nowUtc);
+  first.repository.places['k'] = place('k');
+  await first.sync();
+  later();
+  await second.service.connect();
+  await second.service.confirmImport();
+  later();
+  first.repository.places['n1'] = place('n1');
+  first.repository.places['n2'] = place('n2');
+  await first.sync();
+  later();
+  second.repository.remainingChanges = 1;
+  await second.sync();
+  heal(second);
+  later();
+  final uploaded = remote.nextRead;
+  remote.nextRead = const CloudSyncReadFailed('offline');
+  final imported = second.repository.places.keys.firstWhere((id) => id != 'k');
+  second.repository.places[imported] = place(imported, name: 'mine');
+  await second.sync();
+  later();
+  remote.nextRead = uploaded;
+  await second.sync();
+  expect(
+    second.repository.places[imported]?.name,
+    'mine',
+    reason: 'later edit',
+  );
+}
+
+/// 읽지 못한 항목은 원본 그대로 남고, 읽을 수 있는 장소는 계속 가져옴
+Future<void> _expectUnreadableEntriesKept(
+  DateTime Function() nowUtc,
+  void Function() later,
+  _PlaceOf place,
+) async {
+  final remote = FakeCloudSyncRemote();
+  final first = _Device(remote, nowUtc);
+  final second = _Device(remote, nowUtc);
+  first.repository.places['k'] = place('k');
+  first.repository.places['held'] = place('held');
+  await first.sync();
+  later();
+  await second.service.connect();
+  await second.service.confirmImport();
+  later();
+
+  // 아무도 없는 항목 1개, 첫 기기가 가진 항목의 더 새로운 깨진 판 1개
+  final json =
+      jsonDecode((remote.nextRead as CloudSyncReadFound).json)
+          as Map<String, Object?>;
+  final lonely = {
+    'syncId': 'lonely',
+    'updatedAt': nowUtc().toIso8601String(),
+    'deleted': false,
+    'place': {'name': 'no coordinates'},
+  };
+  final newerHeld = {
+    'syncId': 'held',
+    'updatedAt': nowUtc().toIso8601String(),
+    'deleted': false,
+    'place': {'name': 'future shape'},
+  };
+  final places = (json['places']! as List<Object?>)
+      .cast<Map<String, Object?>>()
+      .where((entry) => entry['syncId'] != 'held')
+      .toList();
+  json['places'] = [...places, lonely, newerHeld];
+  remote.nextRead = CloudSyncReadFound(jsonEncode(json));
+
+  later();
+  second.repository.places['added'] = place('added');
+  await second.sync();
+  later();
+  await first.sync();
+
+  final written =
+      jsonDecode((remote.nextRead as CloudSyncReadFound).json)
+          as Map<String, Object?>;
+  final byId = {
+    for (final entry
+        in (written['places']! as List<Object?>).cast<Map<String, Object?>>())
+      entry['syncId']: entry,
+  };
+  expect(byId['lonely'], lonely);
+  expect(byId['held'], newerHeld);
+  expect(first.repository.places.keys, containsAll(['k', 'held', 'added']));
+  // 내 항목을 뺀 채로도 바뀐 것이 없으면 다시 쓰지 않음
+  final writeCount = remote.writes.length;
+  await first.sync();
+  await second.sync();
+  expect(remote.writes.length, writeCount, reason: 'no rewrite');
 }

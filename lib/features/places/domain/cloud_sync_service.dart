@@ -215,6 +215,12 @@ class CloudSyncService {
     } on Object catch (error) {
       // 동기화 실패가 앱을 멈추면 안 됨 > 기록만
       Diagnostics.log('cloudsync', 'sync error reason=$reason error=$error');
+      // 앱이 살아 있으면 바로 정리 (그 뒤의 사용자 수정이 원격에 덮이지 않게)
+      try {
+        await _recoverInterruptedApply();
+      } on Object catch (recoveryError) {
+        Diagnostics.log('cloudsync', 'recovery failed error=$recoveryError');
+      }
       return CloudSyncOutcome.writeFailed;
     }
   }
@@ -225,6 +231,8 @@ class CloudSyncService {
     if (await store.accountEmail() == null) {
       return CloudSyncOutcome.notConnected;
     }
+
+    await _recoverInterruptedApply();
 
     // 원격을 못 읽어도 수정·삭제 시각은 지금으로 남김
     await _recordLocalChanges();
@@ -279,6 +287,12 @@ class CloudSyncService {
       remote: remoteDocument,
       maximumPlaces: maximumPlaces(),
     );
+    // 적용 표시 > 장소 저장·삭제 > 장부 저장 > 표시 해제
+    // (장소와 장부 중 어느 쪽을 먼저 저장해도 그 사이에서 끊기면 되살아나거나 사라짐)
+    await store.saveApplyingIds({
+      for (final place in mergeResult.toSave) place.id,
+      ...mergeResult.toDelete,
+    });
     await _apply(mergeResult);
     await store.saveLedger(mergeResult.ledger);
     // 루틴 (#394): 장소와 같은 규칙. 장소를 먼저 적용해 루틴이 가리킬 장소가 있게 함
@@ -288,6 +302,7 @@ class CloudSyncService {
       isFirstRead: isFirstRead,
     );
     await store.markFirstReadDone();
+    await store.saveApplyingIds(const {});
 
     // 쓰기 (로컬 장소 0개면 절대 올리지 않음)
     final placeCountAfter =
@@ -308,8 +323,10 @@ class CloudSyncService {
         deviceLabel: deviceLabel,
         entries: mergeResult.mergedEntries,
         routineEntries: routineMergeResult.mergedEntries,
-      );
-      if (!await remote.write(document.toJson())) {
+      ).keepingUnreadableOf(remoteDocument);
+      // 깨진 원본이 더 늦어 내 항목을 뺀 경우 등: Drive 와 같으면 쓰지 않음
+      if (!document.hasSameEntriesAs(remoteDocument) &&
+          !await remote.write(document.toJson())) {
         return CloudSyncOutcome.writeFailed;
       }
     }
@@ -379,6 +396,47 @@ class CloudSyncService {
     );
   }
 
+  /// 적용이 끊겼으면: 그 항목의 시각을 가장 이른 값으로 장부에 저장 > 표시 해제
+  ///
+  /// 원격의 수정·삭제를 따름. 한 번만 하므로 그 뒤 사용자가 고친 것은 평소처럼 비교
+  Future<void> _recoverInterruptedApply() async {
+    final interrupted = await store.applyingIds();
+    if (interrupted.isEmpty) return;
+    final now = nowUtc();
+    final isFirstRead = !await store.hasCompletedFirstRead();
+    List<SyncLedgerEntry> distrust(List<SyncLedgerEntry> tracked) => [
+      for (final entry in tracked)
+        interrupted.contains(entry.syncId)
+            ? SyncLedgerEntry(
+                syncId: entry.syncId,
+                signature: entry.signature,
+                updatedAt: CloudSyncMerge.unknownEditTime,
+                isDeleted: entry.isDeleted,
+              )
+            : entry,
+    ];
+    await store.saveLedger(
+      distrust(
+        await _trackPlaces(
+          await repository.findAll(),
+          nowUtc: now,
+          isFirstRead: isFirstRead,
+        ),
+      ),
+    );
+    await store.saveRoutineLedger(
+      distrust(
+        await _trackRoutines(
+          await routineRepository.findAll(),
+          nowUtc: now,
+          isFirstRead: isFirstRead,
+        ),
+      ),
+    );
+    await store.saveApplyingIds(const {});
+    Diagnostics.log('cloudsync', 'interrupted apply recovered');
+  }
+
   /// 루틴 병합 (#394): 변화 감지 > 병합 > 적용(저장, 삭제) > 장부 저장
   Future<CloudSyncRoutineMergeResult> _mergeRoutines({
     required CloudSyncDocument? remoteDocument,
@@ -396,6 +454,10 @@ class CloudSyncService {
       localRoutines: localRoutines,
       remote: remoteDocument?.routineEntries ?? const [],
     );
+    await store.saveApplyingIds({
+      for (final routine in routineMergeResult.toSave) routine.id,
+      ...routineMergeResult.toDelete,
+    });
     for (final routine in routineMergeResult.toSave) {
       await routineRepository.save(routine);
     }
