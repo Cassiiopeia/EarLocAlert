@@ -71,5 +71,10 @@ abstract interface class CloudSyncStateStore {
 
   Future<void> markFirstReadDone();
 
+  /// 원격 내용을 이 기기에 적용하는 중인 id (장소, 루틴). 비어 있지 않으면 적용이 끊긴 것
+  Future<Set<String>> applyingIds();
+
+  Future<void> saveApplyingIds(Set<String> ids);
+
   Future<void> clear();
 }

@@ -57,6 +57,8 @@ class CloudSyncDocument {
     required this.deviceLabel,
     required this.entries,
     this.routineEntries = const [],
+    this.unreadablePlaces = const [],
+    this.unreadableRoutines = const [],
   });
 
   /// 우리 동기화 파일 표식
@@ -80,6 +82,52 @@ class CloudSyncDocument {
   /// 루틴 항목 (#394). 옛 앱이 쓴 파일에는 없음
   final List<CloudSyncRoutineEntry> routineEntries;
 
+  /// 검증을 통과하지 못한 항목의 원본. 버리지 않고 다시 씀 (장소, 루틴)
+  final List<Object?> unreadablePlaces;
+  final List<Object?> unreadableRoutines;
+
+  /// [remote] 의 읽지 못한 항목을 이어받음. 같은 id 는 더 늦은 쪽 하나만 남김
+  CloudSyncDocument keepingUnreadableOf(CloudSyncDocument? remote) {
+    if (remote == null) return this;
+    final places = _settle(entries, remote.unreadablePlaces);
+    final routines = _settle(routineEntries, remote.unreadableRoutines);
+    return CloudSyncDocument(
+      updatedAt: updatedAt,
+      deviceLabel: deviceLabel,
+      entries: places.entries,
+      routineEntries: routines.entries,
+      unreadablePlaces: places.unreadable,
+      unreadableRoutines: routines.unreadable,
+    );
+  }
+
+  static ({List<E> entries, List<Object?> unreadable})
+  _settle<E extends SyncRecord>(List<E> entries, List<Object?> unreadable) {
+    final entryById = {for (final entry in entries) entry.syncId: entry};
+    final kept = <Object?>[];
+    for (final raw in unreadable) {
+      final syncId = raw is Map<String, Object?> ? raw['syncId'] : null;
+      final mine = entryById[syncId];
+      if (mine == null) {
+        // 이 기기 것이 없음 (또는 이미 원본을 남긴 id)
+        kept.add(raw);
+        continue;
+      }
+      final rawTime = _parseTime((raw as Map<String, Object?>)['updatedAt']);
+      if (rawTime != null && rawTime.isAfter(mine.updatedAt)) {
+        kept.add(raw);
+        entryById.remove(syncId);
+      }
+    }
+    return (
+      entries: [
+        for (final entry in entries)
+          if (entryById.containsKey(entry.syncId)) entry,
+      ],
+      unreadable: kept,
+    );
+  }
+
   /// 살아 있는 장소 수 (삭제 표시 제외)
   int get placeCount => entries.where((entry) => !entry.isDeleted).length;
 
@@ -100,6 +148,7 @@ class CloudSyncDocument {
               'createdAt': entry.place!.createdAt.toUtc().toIso8601String(),
             },
         },
+      ...unreadablePlaces,
     ],
     _routinesField: [
       for (final entry in routineEntries)
@@ -116,10 +165,11 @@ class CloudSyncDocument {
               'createdAt': entry.routine!.createdAt.toUtc().toIso8601String(),
             },
         },
+      ...unreadableRoutines,
     ],
   });
 
-  /// 파일 내용 읽기. 던지지 않음: 깨진 파일은 실패, 깨진 항목은 세고 건너뜀
+  /// 파일 내용 읽기. 던지지 않음: 깨진 파일은 실패, 깨진 항목은 원본을 따로 둠
   static CloudSyncDecoded fromJson(String raw) {
     final Object? root;
     try {
@@ -142,23 +192,24 @@ class CloudSyncDocument {
     }
 
     final entries = <CloudSyncEntry>[];
-    var invalid = 0;
+    final unreadablePlaces = <Object?>[];
+    final unreadableRoutines = <Object?>[];
     for (final entryJson in list) {
       final entry = _decodeEntry(entryJson);
       if (entry == null) {
-        invalid++;
+        unreadablePlaces.add(entryJson);
       } else {
         entries.add(entry);
       }
     }
-    // 루틴 영역 (#394): 없으면 빈 목록, 깨진 항목은 세고 건너뜀
+    // 루틴 영역 (#394): 없으면 빈 목록, 깨진 항목은 원본을 따로 둠
     final routineEntries = <CloudSyncRoutineEntry>[];
     final rawRoutines = root[_routinesField];
     if (rawRoutines is List<Object?>) {
       for (final entryJson in rawRoutines) {
         final entry = _decodeRoutineEntry(entryJson);
         if (entry == null) {
-          invalid++;
+          unreadableRoutines.add(entryJson);
         } else {
           routineEntries.add(entry);
         }
@@ -172,8 +223,10 @@ class CloudSyncDocument {
             : '',
         entries: entries,
         routineEntries: routineEntries,
+        unreadablePlaces: unreadablePlaces,
+        unreadableRoutines: unreadableRoutines,
       ),
-      invalidCount: invalid,
+      invalidCount: unreadablePlaces.length + unreadableRoutines.length,
     );
   }
 

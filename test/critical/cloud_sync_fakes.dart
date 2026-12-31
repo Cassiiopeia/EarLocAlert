@@ -76,12 +76,33 @@ class MemoryCloudSyncStateStore implements CloudSyncStateStore {
   String? email;
   DateTime? lastSynced;
   bool isFirstReadDone = false;
+  Set<String> applying = const {};
+
+  /// 장부 저장 직전에 끊김
+  bool shouldFailSaveLedger = false;
+
+  /// 적용 표시 해제 직전에 끊김
+  bool shouldFailClearApplying = false;
 
   @override
   Future<List<SyncLedgerEntry>> ledger() async => entries;
 
   @override
-  Future<void> saveLedger(List<SyncLedgerEntry> value) async => entries = value;
+  Future<void> saveLedger(List<SyncLedgerEntry> value) async {
+    if (shouldFailSaveLedger) throw StateError('interrupted');
+    entries = value;
+  }
+
+  @override
+  Future<Set<String>> applyingIds() async => applying;
+
+  @override
+  Future<void> saveApplyingIds(Set<String> ids) async {
+    if (ids.isEmpty && shouldFailClearApplying) {
+      throw StateError('interrupted');
+    }
+    applying = ids;
+  }
 
   @override
   Future<List<SyncLedgerEntry>> routineLedger() async => routineEntries;
@@ -115,20 +136,37 @@ class MemoryCloudSyncStateStore implements CloudSyncStateStore {
     email = null;
     lastSynced = null;
     isFirstReadDone = false;
+    applying = const {};
   }
 }
 
 class MemoryPlaceRepository implements PlaceRepository {
   final places = <String, AlertPlace>{};
 
+  /// 남은 저장·삭제 횟수. 넘으면 끊김 (null = 제한 없음)
+  int? remainingChanges;
+
+  void _spendChange() {
+    final remaining = remainingChanges;
+    if (remaining == null) return;
+    if (remaining <= 0) throw StateError('interrupted');
+    remainingChanges = remaining - 1;
+  }
+
   @override
   Future<List<AlertPlace>> findAll() async => places.values.toList();
 
   @override
-  Future<void> save(AlertPlace place) async => places[place.id] = place;
+  Future<void> save(AlertPlace place) async {
+    _spendChange();
+    places[place.id] = place;
+  }
 
   @override
-  Future<void> delete(String id) async => places.remove(id);
+  Future<void> delete(String id) async {
+    _spendChange();
+    places.remove(id);
+  }
 
   @override
   Future<AlertPlace?> findById(String id) async => places[id];

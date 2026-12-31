@@ -14,6 +14,8 @@ class PrefsCloudSyncStateStore implements CloudSyncStateStore {
   static const _ledgerKey = 'cloud_sync_ledger';
   // prefs: 루틴 변경 장부 (#394, 장소 장부와 같은 모양)
   static const _routineLedgerKey = 'cloud_sync_routine_ledger';
+  // prefs: 적용 중인 장소·루틴 id 목록
+  static const _applyingKey = 'cloud_sync_applying_ids';
   // prefs: 연결한 구글 계정 이메일
   static const _accountKey = 'cloud_sync_account_email';
   // prefs: 마지막 동기화 시각 (UTC ISO-8601)
@@ -112,6 +114,23 @@ class PrefsCloudSyncStateStore implements CloudSyncStateStore {
       (await SharedPreferences.getInstance()).setBool(_firstReadKey, true);
 
   @override
+  Future<Set<String>> applyingIds() async =>
+      (await SharedPreferences.getInstance())
+          .getStringList(_applyingKey)
+          ?.toSet() ??
+      const {};
+
+  @override
+  Future<void> saveApplyingIds(Set<String> ids) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (ids.isEmpty) {
+      await prefs.remove(_applyingKey);
+    } else {
+      await prefs.setStringList(_applyingKey, ids.toList());
+    }
+  }
+
+  @override
   Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
     for (final key in [
@@ -120,6 +139,7 @@ class PrefsCloudSyncStateStore implements CloudSyncStateStore {
       _accountKey,
       _lastSyncedKey,
       _firstReadKey,
+      _applyingKey,
     ]) {
       await prefs.remove(key);
     }
