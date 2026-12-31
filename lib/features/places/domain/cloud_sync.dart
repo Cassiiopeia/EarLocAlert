@@ -47,7 +47,7 @@ final class CloudSyncReadFailed extends CloudSyncRead {
   final String reason;
 }
 
-/// 동기화 로컬 상태: 장소 장부, 루틴 장부, 연결 계정, 마지막 동기화, 첫 읽기 완료 여부
+/// 동기화 로컬 상태: 장소 장부, 루틴 장부, 연결 계정, 마지막 동기화, 첫 읽기 완료 여부, 적용 중 id
 abstract interface class CloudSyncStateStore {
   Future<List<SyncLedgerEntry>> ledger();
 
