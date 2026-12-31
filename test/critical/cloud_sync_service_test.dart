@@ -547,4 +547,9 @@ Future<void> _expectUnreadableEntriesKept(
   expect(byId['lonely'], lonely);
   expect(byId['held'], newerHeld);
   expect(first.repository.places.keys, containsAll(['k', 'held', 'added']));
+  // 내 항목을 뺀 채로도 바뀐 것이 없으면 다시 쓰지 않음
+  final writeCount = remote.writes.length;
+  await first.sync();
+  await second.sync();
+  expect(remote.writes.length, writeCount, reason: 'no rewrite');
 }

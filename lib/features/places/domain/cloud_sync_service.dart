@@ -324,7 +324,9 @@ class CloudSyncService {
         entries: mergeResult.mergedEntries,
         routineEntries: routineMergeResult.mergedEntries,
       ).keepingUnreadableOf(remoteDocument);
-      if (!await remote.write(document.toJson())) {
+      // 깨진 원본이 더 늦어 내 항목을 뺀 경우 등: Drive 와 같으면 쓰지 않음
+      if (!document.hasSameEntriesAs(remoteDocument) &&
+          !await remote.write(document.toJson())) {
         return CloudSyncOutcome.writeFailed;
       }
     }

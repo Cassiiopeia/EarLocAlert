@@ -101,6 +101,19 @@ class CloudSyncDocument {
     );
   }
 
+  /// 장소·루틴 항목이 [other] 와 같은가 (순서, 저장 시각, 기기 이름은 보지 않음)
+  bool hasSameEntriesAs(CloudSyncDocument? other) =>
+      other != null && _entryLines() == other._entryLines();
+
+  String _entryLines() {
+    final root = jsonDecode(toJson()) as Map<String, Object?>;
+    return [
+      for (final field in ['places', _routinesField])
+        ((root[field]! as List<Object?>).map(jsonEncode).toList()..sort())
+            .join(),
+    ].join('|');
+  }
+
   static ({List<E> entries, List<Object?> unreadable})
   _settle<E extends SyncRecord>(List<E> entries, List<Object?> unreadable) {
     final entryById = {for (final entry in entries) entry.syncId: entry};
