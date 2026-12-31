@@ -47,6 +47,7 @@ abstract final class CloudSyncRoutineMerge {
     required List<SyncLedgerEntry> previous,
     required DateTime nowUtc,
     DateTime? unknownRoutinesUpdatedAt,
+    DateTime? lastUploadedAtUtc,
   }) => CloudSyncMergeCore.trackLocal(
     signatureById: {
       for (final routine in routines) routine.id: signatureOf(routine),
@@ -54,6 +55,7 @@ abstract final class CloudSyncRoutineMerge {
     previous: previous,
     nowUtc: nowUtc,
     unknownItemsUpdatedAt: unknownRoutinesUpdatedAt,
+    lastUploadedAtUtc: lastUploadedAtUtc,
   );
 
   /// 로컬 장부·루틴 <-> 원격 루틴 항목 병합

@@ -65,11 +65,13 @@ abstract final class CloudSyncMerge {
     required List<SyncLedgerEntry> previous,
     required DateTime nowUtc,
     DateTime? unknownPlacesUpdatedAt,
+    DateTime? lastUploadedAtUtc,
   }) => CloudSyncMergeCore.trackLocal(
     signatureById: {for (final place in places) place.id: signatureOf(place)},
     previous: previous,
     nowUtc: nowUtc,
     unknownItemsUpdatedAt: unknownPlacesUpdatedAt,
+    lastUploadedAtUtc: lastUploadedAtUtc,
   );
 
   /// 로컬 장부·장소 <-> 원격 문서 병합. [remote] null = Drive 에 파일 없음

@@ -67,6 +67,7 @@ abstract final class CloudSyncMergeCore {
     required List<SyncLedgerEntry> previous,
     required DateTime nowUtc,
     DateTime? unknownItemsUpdatedAt,
+    DateTime? lastUploadedAtUtc,
   }) {
     final previousById = {for (final entry in previous) entry.syncId: entry};
     final tracked = <SyncLedgerEntry>[];
@@ -93,8 +94,10 @@ abstract final class CloudSyncMergeCore {
     // 사라진 항목 (이미 삭제 표시면 보존 기간만 확인)
     for (final before in previousById.values) {
       if (before.isDeleted) {
+        // 아직 못 올린 삭제 표시는 만료하지 않음 (버리면 원격 사본이 되살아남)
         final isExpired =
-            nowUtc.difference(before.updatedAt) > tombstoneRetention;
+            (lastUploadedAtUtc ?? nowUtc).difference(before.updatedAt) >
+            tombstoneRetention;
         if (!isExpired) tracked.add(before);
         continue;
       }

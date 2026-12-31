@@ -340,6 +340,8 @@ class CloudSyncService {
       unknownPlacesUpdatedAt: isFirstRead || previousLedger.isEmpty
           ? CloudSyncMerge.unknownEditTime
           : null,
+      lastUploadedAtUtc:
+          await store.lastSyncedAtUtc() ?? CloudSyncMerge.unknownEditTime,
     );
   }
 
@@ -357,6 +359,8 @@ class CloudSyncService {
       unknownRoutinesUpdatedAt: isFirstRead || previousLedger.isEmpty
           ? CloudSyncMerge.unknownEditTime
           : null,
+      lastUploadedAtUtc:
+          await store.lastSyncedAtUtc() ?? CloudSyncMerge.unknownEditTime,
     );
   }
 

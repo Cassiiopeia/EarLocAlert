@@ -191,4 +191,35 @@ void main() {
 
     expect(repository.places['a']!.name, 'Later');
   });
+
+  test('delete not uploaded for 90 days still wins', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    repository.places['b'] = place('b');
+    var current = DateTime.utc(2026, 11, 5);
+    final shared = CloudSyncService(
+      account: account,
+      remote: remote,
+      store: store,
+      repository: repository,
+      routineRepository: routineRepository,
+      isPro: () => true,
+      nowUtc: () => current,
+      maximumPlaces: () => 30,
+      deviceLabel: 'Android',
+    );
+    await shared.sync(reason: 'manual');
+    final uploaded = remote.nextRead;
+
+    // 오프라인 삭제 > 100일 동안 읽기 실패 > 온라인
+    repository.places.remove('a');
+    remote.nextRead = const CloudSyncReadFailed('offline');
+    await shared.sync(reason: 'places_changed');
+    current = current.add(const Duration(days: 100));
+    remote.nextRead = uploaded;
+    await shared.sync(reason: 'resumed');
+
+    expect(repository.places.keys, ['b']);
+  });
 }
