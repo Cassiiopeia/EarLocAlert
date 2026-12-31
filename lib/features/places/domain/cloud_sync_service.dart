@@ -215,6 +215,12 @@ class CloudSyncService {
     } on Object catch (error) {
       // 동기화 실패가 앱을 멈추면 안 됨 > 기록만
       Diagnostics.log('cloudsync', 'sync error reason=$reason error=$error');
+      // 앱이 살아 있으면 바로 정리 (그 뒤의 사용자 수정이 원격에 덮이지 않게)
+      try {
+        await _recoverInterruptedApply();
+      } on Object catch (recoveryError) {
+        Diagnostics.log('cloudsync', 'recovery failed error=$recoveryError');
+      }
       return CloudSyncOutcome.writeFailed;
     }
   }
@@ -225,6 +231,8 @@ class CloudSyncService {
     if (await store.accountEmail() == null) {
       return CloudSyncOutcome.notConnected;
     }
+
+    await _recoverInterruptedApply();
 
     // 원격을 못 읽어도 수정·삭제 시각은 지금으로 남김
     await _recordLocalChanges();
@@ -281,10 +289,10 @@ class CloudSyncService {
     );
     // 적용 표시 > 장소 저장·삭제 > 장부 저장 > 표시 해제
     // (장소와 장부 중 어느 쪽을 먼저 저장해도 그 사이에서 끊기면 되살아나거나 사라짐)
-    await _markApplying([
+    await store.saveApplyingIds({
       for (final place in mergeResult.toSave) place.id,
       ...mergeResult.toDelete,
-    ]);
+    });
     await _apply(mergeResult);
     await store.saveLedger(mergeResult.ledger);
     // 루틴 (#394): 장소와 같은 규칙. 장소를 먼저 적용해 루틴이 가리킬 장소가 있게 함
@@ -355,7 +363,7 @@ class CloudSyncService {
     required bool isFirstRead,
   }) async {
     final previousLedger = await store.ledger();
-    final tracked = CloudSyncMerge.trackLocal(
+    return CloudSyncMerge.trackLocal(
       places: places,
       previous: previousLedger,
       nowUtc: nowUtc,
@@ -365,7 +373,6 @@ class CloudSyncService {
       lastUploadedAtUtc:
           await store.lastSyncedAtUtc() ?? CloudSyncMerge.unknownEditTime,
     );
-    return _distrustInterrupted(tracked);
   }
 
   /// 루틴 변화 감지 (#394): 장소와 같은 규칙
@@ -375,7 +382,7 @@ class CloudSyncService {
     required bool isFirstRead,
   }) async {
     final previousLedger = await store.routineLedger();
-    final tracked = CloudSyncRoutineMerge.trackLocal(
+    return CloudSyncRoutineMerge.trackLocal(
       routines: routines,
       previous: previousLedger,
       nowUtc: nowUtc,
@@ -385,15 +392,17 @@ class CloudSyncService {
       lastUploadedAtUtc:
           await store.lastSyncedAtUtc() ?? CloudSyncMerge.unknownEditTime,
     );
-    return _distrustInterrupted(tracked);
   }
 
-  /// 적용이 끊긴 항목은 이 기기의 시각을 믿지 않음 > 원격의 수정·삭제를 따름
-  Future<List<SyncLedgerEntry>> _distrustInterrupted(
-    List<SyncLedgerEntry> tracked,
-  ) async {
+  /// 적용이 끊겼으면: 그 항목의 시각을 가장 이른 값으로 장부에 저장 > 표시 해제
+  ///
+  /// 원격의 수정·삭제를 따름. 한 번만 하므로 그 뒤 사용자가 고친 것은 평소처럼 비교
+  Future<void> _recoverInterruptedApply() async {
     final interrupted = await store.applyingIds();
-    return [
+    if (interrupted.isEmpty) return;
+    final now = nowUtc();
+    final isFirstRead = !await store.hasCompletedFirstRead();
+    List<SyncLedgerEntry> distrust(List<SyncLedgerEntry> tracked) => [
       for (final entry in tracked)
         interrupted.contains(entry.syncId)
             ? SyncLedgerEntry(
@@ -404,12 +413,26 @@ class CloudSyncService {
               )
             : entry,
     ];
-  }
-
-  /// 적용할 id 를 먼저 남김 (이전에 끊긴 표시는 유지)
-  Future<void> _markApplying(Iterable<String> ids) async {
-    final marked = {...await store.applyingIds(), ...ids};
-    await store.saveApplyingIds(marked);
+    await store.saveLedger(
+      distrust(
+        await _trackPlaces(
+          await repository.findAll(),
+          nowUtc: now,
+          isFirstRead: isFirstRead,
+        ),
+      ),
+    );
+    await store.saveRoutineLedger(
+      distrust(
+        await _trackRoutines(
+          await routineRepository.findAll(),
+          nowUtc: now,
+          isFirstRead: isFirstRead,
+        ),
+      ),
+    );
+    await store.saveApplyingIds(const {});
+    Diagnostics.log('cloudsync', 'interrupted apply recovered');
   }
 
   /// 루틴 병합 (#394): 변화 감지 > 병합 > 적용(저장, 삭제) > 장부 저장
@@ -429,10 +452,10 @@ class CloudSyncService {
       localRoutines: localRoutines,
       remote: remoteDocument?.routineEntries ?? const [],
     );
-    await _markApplying([
+    await store.saveApplyingIds({
       for (final routine in routineMergeResult.toSave) routine.id,
       ...routineMergeResult.toDelete,
-    ]);
+    });
     for (final routine in routineMergeResult.toSave) {
       await routineRepository.save(routine);
     }

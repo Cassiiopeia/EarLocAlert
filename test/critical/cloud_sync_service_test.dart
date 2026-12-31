@@ -456,6 +456,38 @@ Future<void> _expectInterruptedApplySafe(
     expect(first.repository.places['r']?.name, 'again', reason: 'delete $cut');
     expect(second.repository.places['r']?.name, 'again', reason: 'delete $cut');
   }
+
+  // 끊긴 뒤에 사용자가 한 수정은 남음
+  final remote = FakeCloudSyncRemote();
+  final first = _Device(remote, nowUtc);
+  final second = _Device(remote, nowUtc);
+  first.repository.places['k'] = place('k');
+  await first.sync();
+  later();
+  await second.service.connect();
+  await second.service.confirmImport();
+  later();
+  first.repository.places['n1'] = place('n1');
+  first.repository.places['n2'] = place('n2');
+  await first.sync();
+  later();
+  second.repository.remainingChanges = 1;
+  await second.sync();
+  heal(second);
+  later();
+  final uploaded = remote.nextRead;
+  remote.nextRead = const CloudSyncReadFailed('offline');
+  final imported = second.repository.places.keys.firstWhere((id) => id != 'k');
+  second.repository.places[imported] = place(imported, name: 'mine');
+  await second.sync();
+  later();
+  remote.nextRead = uploaded;
+  await second.sync();
+  expect(
+    second.repository.places[imported]?.name,
+    'mine',
+    reason: 'later edit',
+  );
 }
 
 /// 읽지 못한 항목은 원본 그대로 남고, 읽을 수 있는 장소는 계속 가져옴
