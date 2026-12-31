@@ -9,6 +9,7 @@ import 'package:ear_loc_alert/features/places/domain/place_routine.dart';
 class FakeCloudSyncAccount implements CloudSyncAccount {
   String? nextEmail = 'user@gmail.com';
   bool isSignedOut = false;
+  bool shouldFailSignOut = false;
 
   @override
   Future<String?> signIn() async => nextEmail;
@@ -17,7 +18,10 @@ class FakeCloudSyncAccount implements CloudSyncAccount {
   Future<String?> signInSilently() async => nextEmail;
 
   @override
-  Future<void> signOut() async => isSignedOut = true;
+  Future<void> signOut() async {
+    if (shouldFailSignOut) throw StateError('sign out failed');
+    isSignedOut = true;
+  }
 
   @override
   Future<Map<String, String>?> authHeaders() async => const {};
@@ -34,6 +38,9 @@ class FakeCloudSyncRemote implements CloudSyncRemote {
 
   /// 쓰기를 붙잡아 두는 문 (진행 중 동기화 재현)
   Future<void>? writeGate;
+
+  /// 삭제를 붙잡아 두는 문 (끊는 중 들어온 변화 재현)
+  Future<void>? deleteGate;
 
   @override
   Future<CloudSyncRead> read() async {
@@ -52,6 +59,7 @@ class FakeCloudSyncRemote implements CloudSyncRemote {
   @override
   Future<bool> deleteAll() async {
     deleteAllCount++;
+    await deleteGate;
     if (shouldFailDelete) return false;
     nextRead = const CloudSyncReadEmpty();
     return true;

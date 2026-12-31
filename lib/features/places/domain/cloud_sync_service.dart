@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/diagnostics/diagnostics.dart';
 import 'alert_place.dart';
 import 'cloud_sync.dart';
@@ -118,8 +120,8 @@ class CloudSyncService {
     if (read is CloudSyncReadFailed &&
         !await store.hasCompletedFirstRead() &&
         (await repository.findAll()).isEmpty) {
-      await account.signOut();
       await store.saveAccountEmail(null);
+      await _signOutQuietly();
       Diagnostics.log('cloudsync', 'connect failed reason=first_read');
       return const CloudSyncConnectDone(CloudSyncOutcome.readFailed);
     }
@@ -156,9 +158,10 @@ class CloudSyncService {
 
   /// 연결 끊기: 진행 중 동기화 대기 > Drive 삭제(선택) > 로그아웃 > 로컬 상태 지움 (장소는 그대로)
   ///
-  /// Drive 삭제 실패 > 연결 유지, false
+  /// Drive 삭제 실패 > 연결 유지, false, 끊는 동안 버린 동기화를 다시 돌림
   Future<bool> disconnect({required bool deleteRemote}) async {
     _isDisconnecting = true;
+    var isDisconnected = false;
     try {
       // 진행 중인 쓰기가 삭제 뒤에 도착하지 않게
       await _running;
@@ -166,12 +169,15 @@ class CloudSyncService {
         Diagnostics.log('cloudsync', 'disconnect stopped reason=delete_failed');
         return false;
       }
-      await account.signOut();
+      // 로컬 상태 먼저 (로그아웃이 실패해도 끊김 > 지운 데이터를 다시 올리지 않음)
       await store.clear();
+      isDisconnected = true;
+      await _signOutQuietly();
       Diagnostics.log('cloudsync', 'disconnected delete_remote=$deleteRemote');
       return true;
     } finally {
       _isDisconnecting = false;
+      if (!isDisconnected) unawaited(sync(reason: 'disconnect_failed'));
     }
   }
 
@@ -182,11 +188,20 @@ class CloudSyncService {
       if (email == null) return false;
       // 다른 계정 > 그 계정의 Drive 를 지우거나 그곳에 올리지 않게 되돌림
       if (email != await store.accountEmail()) {
-        await account.signOut();
+        await _signOutQuietly();
         return false;
       }
     }
     return remote.deleteAll();
+  }
+
+  /// 로그아웃. 실패는 기록만 (연결 상태는 로컬 저장값이 정함)
+  Future<void> _signOutQuietly() async {
+    try {
+      await account.signOut();
+    } on Object catch (error) {
+      Diagnostics.log('cloudsync', 'sign out failed error=$error');
+    }
   }
 
   Future<CloudSyncOutcome> _syncOnce(String reason) async {

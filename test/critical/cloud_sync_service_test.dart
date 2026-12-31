@@ -222,4 +222,38 @@ void main() {
 
     expect(repository.places.keys, ['b']);
   });
+
+  test('sign out failure after delete still disconnects', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    account.shouldFailSignOut = true;
+    final shared = service();
+
+    await shared.disconnect(deleteRemote: true).catchError((_) => false);
+    await shared.sync(reason: 'resumed');
+
+    expect(store.email, isNull);
+    expect(remote.writes, isEmpty);
+  });
+
+  test('change made during a failed disconnect is uploaded', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    final gate = Completer<void>();
+    remote
+      ..shouldFailDelete = true
+      ..deleteGate = gate.future;
+    final shared = service();
+
+    final disconnecting = shared.disconnect(deleteRemote: true);
+    await pumpEventQueue();
+    await shared.sync(reason: 'places_changed');
+    gate.complete();
+    await disconnecting;
+    await pumpEventQueue();
+
+    expect(remote.writes, hasLength(1));
+  });
 }
