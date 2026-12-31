@@ -1212,5 +1212,7 @@
   "snoozeMinutesOption": "{minutes}분",
   "@snoozeMinutesOption": {"placeholders": {"minutes": {"type": "int"}}},
   "snoozeFailed": "다시 깨우기를 예약하지 못했어요",
-  "snoozeDelivered": "다시 깨울 시간이에요"
+  "snoozeDelivered": "다시 깨울 시간이에요",
+  "settingsShareAppTitle": "친구에게 알려주기",
+  "shareAppIntroduction": "내릴 곳에 다 오면 이어폰과 진동으로 알려 주는 앱이에요."
 }

@@ -16,6 +16,7 @@ abstract final class AppRowIcons {
   static const IconData alertSound = Icons.music_note_outlined;
   static const IconData lockScreenAlarm = Icons.alarm_outlined;
   static const IconData snooze = Icons.snooze_outlined;
+  static const IconData shareApp = Icons.ios_share_outlined;
   static const IconData vibrationCheck = Icons.troubleshoot_outlined;
   static const IconData watch = Icons.watch_outlined;
   static const IconData schedule = Icons.schedule_outlined;

@@ -2228,4 +2228,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get snoozeDelivered => 'もう一度起きる時間です';
+
+  @override
+  String get settingsShareAppTitle => '友だちに教える';
+
+  @override
+  String get shareAppIntroduction => '降りる場所に着くと、イヤホンや振動で知らせてくれるアプリです。';
 }

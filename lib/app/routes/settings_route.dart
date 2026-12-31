@@ -192,6 +192,18 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
     }
   }
 
+  /// 공유 창을 염. 취소·실패는 조용히 끝남
+  Future<void> _shareApp(BuildContext context, Rect origin) async {
+    try {
+      await Share.share(
+        StoreLinks.shareText(context.l10n.shareAppIntroduction),
+        sharePositionOrigin: origin,
+      );
+    } on Object catch (error) {
+      Diagnostics.log('app', 'share app failed error=$error');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final snapshot = ref.watch(permissionControllerProvider).valueOrNull;
@@ -286,6 +298,8 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
         collectAppState: ref.read(appStateReporterProvider).collect,
       ),
       // 약관·방침 (이슈 #188) — 한국어는 한국어 문서, 나머지는 영어 문서
+      // 친구에게 알려주기 (#564)
+      onShareApp: (origin) => unawaited(_shareApp(context, origin)),
       onOpenTerms: () => _openLink(
         LegalLinks.terms(Localizations.localeOf(context).languageCode),
       ),

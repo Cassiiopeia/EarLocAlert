@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 
 import '../../core/diagnostics/diagnostics.dart';
 import '../../core/platform/channel_names.dart';
-import '../snooze/snooze_store.dart';
 
 /// 잠금 화면 알람 권한 상태 (이슈 #235). 네이티브 문자열과 1:1 이다
 enum ArrivalAlarmAuthorization {
@@ -167,11 +166,6 @@ class ArrivalAlarmChannel implements ArrivalAlarmPlatform {
   @override
   void setStopHandler(Future<void> Function(String id) onStopped) {
     _channel.setMethodCallHandler((call) async {
-      // 잠금 화면에서 다시 깨우기 알람을 끔 (#562)
-      if (call.method == 'onSnoozeStopped') {
-        await SnoozeStore().clearRecord();
-        return null;
-      }
       if (call.method != 'onAlarmStopped') return null;
       final id = (call.arguments as Map?)?['id'] as String?;
       // 경계를 넘어온 순간을 남긴다 — 처리기가 실패해도 받았다는 사실은 남는다

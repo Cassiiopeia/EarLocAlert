@@ -797,5 +797,7 @@
   "snoozeSettingHint": "Used by the button on arrival alerts",
   "snoozeMinutesOption": "{minutes} min",
   "snoozeFailed": "Couldn't set the wake-again alarm",
-  "snoozeDelivered": "Time to wake up again"
+  "snoozeDelivered": "Time to wake up again",
+  "settingsShareAppTitle": "Tell a friend",
+  "shareAppIntroduction": "This app wakes you through your earphones or vibration when you reach your stop."
 }

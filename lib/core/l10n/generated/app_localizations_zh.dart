@@ -2209,4 +2209,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get snoozeDelivered => '到了再次叫醒的时间';
+
+  @override
+  String get settingsShareAppTitle => '推荐给朋友';
+
+  @override
+  String get shareAppIntroduction => '到达下车地点时，这款应用会通过耳机或振动提醒你。';
 }

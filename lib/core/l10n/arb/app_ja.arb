@@ -797,5 +797,7 @@
   "snoozeSettingHint": "到着アラートのボタンで使います",
   "snoozeMinutesOption": "{minutes}分",
   "snoozeFailed": "再アラームを設定できませんでした",
-  "snoozeDelivered": "もう一度起きる時間です"
+  "snoozeDelivered": "もう一度起きる時間です",
+  "settingsShareAppTitle": "友だちに教える",
+  "shareAppIntroduction": "降りる場所に着くと、イヤホンや振動で知らせてくれるアプリです。"
 }

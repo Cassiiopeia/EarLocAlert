@@ -89,7 +89,10 @@ import '../features/alert/domain/snooze_rules.dart';
 import 'snooze/snooze_record.dart';
 import 'snooze/snooze_session.dart';
 import 'snooze/snooze_state.dart';
+import 'snooze/snooze_support.dart';
 import '../features/settings/presentation/snooze_minutes_sheet.dart';
+import 'package:share_plus/share_plus.dart';
+import '../core/legal/store_links.dart';
 
 // 라우트별 조립 코드는 파일을 나눴다 (아키텍처 검수 #276 — 한 파일 736줄)
 part 'routes/place_routes.dart';

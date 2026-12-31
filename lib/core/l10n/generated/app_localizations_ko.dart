@@ -2232,4 +2232,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get snoozeDelivered => '다시 깨울 시간이에요';
+
+  @override
+  String get settingsShareAppTitle => '친구에게 알려주기';
+
+  @override
+  String get shareAppIntroduction => '내릴 곳에 다 오면 이어폰과 진동으로 알려 주는 앱이에요.';
 }

@@ -797,5 +797,7 @@
   "snoozeSettingHint": "用于到达提醒上的按钮",
   "snoozeMinutesOption": "{minutes}分钟",
   "snoozeFailed": "未能设置再次叫醒",
-  "snoozeDelivered": "到了再次叫醒的时间"
+  "snoozeDelivered": "到了再次叫醒的时间",
+  "settingsShareAppTitle": "推荐给朋友",
+  "shareAppIntroduction": "到达下车地点时，这款应用会通过耳机或振动提醒你。"
 }
