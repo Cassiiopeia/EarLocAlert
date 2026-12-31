@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ear_loc_alert/core/domain/alert_direction.dart';
 import 'package:ear_loc_alert/features/places/domain/alert_place.dart';
 import 'package:ear_loc_alert/features/places/domain/cloud_sync.dart';
@@ -115,5 +117,78 @@ void main() {
     expect(account.isSignedOut, isTrue);
     expect(store.email, isNull);
     expect(store.isFirstReadDone, isFalse);
+  });
+
+  test('disconnect during sync does not bring the drive file back', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    final gate = Completer<void>();
+    remote.writeGate = gate.future;
+    final shared = service();
+
+    final running = shared.sync(reason: 'places_changed');
+    await pumpEventQueue();
+    final disconnecting = shared.disconnect(deleteRemote: true);
+    await pumpEventQueue();
+    gate.complete();
+    await Future.wait([running, disconnecting]);
+
+    expect(remote.nextRead, isA<CloudSyncReadEmpty>());
+    expect(store.email, isNull);
+    expect(store.entries, isEmpty);
+    expect(store.isFirstReadDone, isFalse);
+  });
+
+  test('failed drive delete keeps the connection', () async {
+    store.email = 'user@gmail.com';
+    remote.shouldFailDelete = true;
+
+    await service().disconnect(deleteRemote: true);
+
+    expect(store.email, 'user@gmail.com');
+    expect(account.isSignedOut, isFalse);
+  });
+
+  test('failed first read on an empty device does not connect', () async {
+    remote.nextRead = const CloudSyncReadFailed('offline');
+
+    await service().connect();
+
+    expect(store.email, isNull);
+  });
+
+  test('offline edit does not override a later edit elsewhere', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    var current = DateTime.utc(2026, 11, 5, 12);
+    final shared = CloudSyncService(
+      account: account,
+      remote: remote,
+      store: store,
+      repository: repository,
+      routineRepository: routineRepository,
+      isPro: () => true,
+      nowUtc: () => current,
+      maximumPlaces: () => 30,
+      deviceLabel: 'Android',
+    );
+    await shared.sync(reason: 'manual');
+
+    // 13시 오프라인 수정 > 14시 다른 기기 수정 > 15시 온라인
+    current = DateTime.utc(2026, 11, 5, 13);
+    repository.places['a'] = place('a', name: 'Offline');
+    remote.nextRead = const CloudSyncReadFailed('offline');
+    await shared.sync(reason: 'places_changed');
+    current = DateTime.utc(2026, 11, 5, 15);
+    remote.nextRead = CloudSyncReadFound(
+      remoteJson([
+        place('a', name: 'Later'),
+      ], updatedAt: DateTime.utc(2026, 11, 5, 14)),
+    );
+    await shared.sync(reason: 'resumed');
+
+    expect(repository.places['a']!.name, 'Later');
   });
 }

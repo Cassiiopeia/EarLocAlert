@@ -29,6 +29,12 @@ class FakeCloudSyncRemote implements CloudSyncRemote {
   int readCount = 0;
   int deleteAllCount = 0;
 
+  /// 삭제 실패 (오프라인·인증 만료)
+  bool shouldFailDelete = false;
+
+  /// 쓰기를 붙잡아 두는 문 (진행 중 동기화 재현)
+  Future<void>? writeGate;
+
   @override
   Future<CloudSyncRead> read() async {
     readCount++;
@@ -37,6 +43,7 @@ class FakeCloudSyncRemote implements CloudSyncRemote {
 
   @override
   Future<bool> write(String json) async {
+    await writeGate;
     writes.add(json);
     nextRead = CloudSyncReadFound(json);
     return true;
@@ -45,6 +52,8 @@ class FakeCloudSyncRemote implements CloudSyncRemote {
   @override
   Future<bool> deleteAll() async {
     deleteAllCount++;
+    if (shouldFailDelete) return false;
+    nextRead = const CloudSyncReadEmpty();
     return true;
   }
 }

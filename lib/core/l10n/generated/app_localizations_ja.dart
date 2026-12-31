@@ -1807,6 +1807,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cloudSyncDisconnectDelete => '削除';
 
   @override
+  String get cloudSyncDeleteFailedTitle => 'Drive のデータを削除できませんでした';
+
+  @override
+  String get cloudSyncDeleteFailedMessage =>
+      '接続はそのままです。インターネット接続を確認して、もう一度お試しください';
+
+  @override
+  String get cloudSyncDeleteClose => '閉じる';
+
+  @override
   String get cloudSyncDone => '同期しました';
 
   @override
