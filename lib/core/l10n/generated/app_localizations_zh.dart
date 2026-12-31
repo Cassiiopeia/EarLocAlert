@@ -1075,6 +1075,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLockScreenNotifyDesc => '关闭时，若到达时屏幕处于关闭状态，将什么都不显示';
 
   @override
+  String get settingsTimeSensitiveTitle => '时效性通知';
+
+  @override
+  String get settingsTimeSensitiveDesc => '关闭时，专注模式可能会拦截到达提醒';
+
+  @override
   String get notificationActionDismiss => '关闭提醒';
 
   @override

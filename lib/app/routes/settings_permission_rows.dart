@@ -87,6 +87,15 @@ List<SettingsPermissionRow> _iosNotificationRows(
         granted: settings.lockScreen == IosNotificationSetting.enabled,
         onTap: openSettings,
       ),
+    // 집중 모드를 뚫는 항목 (#575)
+    if (settings.timeSensitive != IosNotificationSetting.notSupported &&
+        settings.timeSensitive != IosNotificationSetting.unknown)
+      SettingsPermissionRow(
+        title: l10n.settingsTimeSensitiveTitle,
+        description: l10n.settingsTimeSensitiveDesc,
+        granted: settings.timeSensitive == IosNotificationSetting.enabled,
+        onTap: openSettings,
+      ),
   ];
 }
 

@@ -2094,6 +2094,18 @@ abstract class AppLocalizations {
   /// **'꺼져 있으면 화면이 꺼진 채 도착했을 때 아무것도 보이지 않아요'**
   String get settingsLockScreenNotifyDesc;
 
+  /// No description provided for @settingsTimeSensitiveTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'시간 민감 알림'**
+  String get settingsTimeSensitiveTitle;
+
+  /// No description provided for @settingsTimeSensitiveDesc.
+  ///
+  /// In ko, this message translates to:
+  /// **'꺼져 있으면 집중 모드에서 도착 알림이 막힐 수 있어요'**
+  String get settingsTimeSensitiveDesc;
+
   /// No description provided for @notificationActionDismiss.
   ///
   /// In ko, this message translates to:

@@ -1134,6 +1134,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'When off, nothing shows if you arrive with the screen off';
 
   @override
+  String get settingsTimeSensitiveTitle => 'Time Sensitive notifications';
+
+  @override
+  String get settingsTimeSensitiveDesc =>
+      'When off, a Focus can block your arrival alert';
+
+  @override
   String get notificationActionDismiss => 'Turn off alert';
 
   @override

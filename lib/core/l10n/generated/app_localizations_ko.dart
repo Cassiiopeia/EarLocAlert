@@ -1088,6 +1088,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '꺼져 있으면 화면이 꺼진 채 도착했을 때 아무것도 보이지 않아요';
 
   @override
+  String get settingsTimeSensitiveTitle => '시간 민감 알림';
+
+  @override
+  String get settingsTimeSensitiveDesc => '꺼져 있으면 집중 모드에서 도착 알림이 막힐 수 있어요';
+
+  @override
   String get notificationActionDismiss => '알림 끄기';
 
   @override
