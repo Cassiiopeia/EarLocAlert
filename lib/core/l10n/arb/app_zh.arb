@@ -346,6 +346,8 @@
   "locationAccessWarningBody": "请在 iPhone 设置 > 本应用 > 定位中选择“始终”并开启“精确位置”。",
   "settingsLockScreenNotifyTitle": "在锁定屏幕上显示",
   "settingsLockScreenNotifyDesc": "关闭时，若到达时屏幕处于关闭状态，将什么都不显示",
+  "settingsTimeSensitiveTitle": "时效性通知",
+  "settingsTimeSensitiveDesc": "关闭时，专注模式可能会拦截到达提醒",
   "notificationActionDismiss": "关闭提醒",
   "settingsReportTitle": "反馈问题",
   "reportSheetTitle": "反馈问题",

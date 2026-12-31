@@ -346,6 +346,8 @@
   "locationAccessWarningBody": "In iPhone Settings > this app > Location, choose Always and turn on Precise Location.",
   "settingsLockScreenNotifyTitle": "Show on Lock Screen",
   "settingsLockScreenNotifyDesc": "When off, nothing shows if you arrive with the screen off",
+  "settingsTimeSensitiveTitle": "Time Sensitive notifications",
+  "settingsTimeSensitiveDesc": "When off, a Focus can block your arrival alert",
   "notificationActionDismiss": "Turn off alert",
   "settingsReportTitle": "Report a problem",
   "reportSheetTitle": "Report a problem",

@@ -1086,6 +1086,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsLockScreenNotifyDesc => 'オフだと、画面が消えたまま到着しても何も表示されません';
 
   @override
+  String get settingsTimeSensitiveTitle => '即時通知';
+
+  @override
+  String get settingsTimeSensitiveDesc => 'オフだと、集中モード中は到着の通知が届かないことがあります';
+
+  @override
   String get notificationActionDismiss => 'アラートを止める';
 
   @override
