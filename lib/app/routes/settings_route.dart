@@ -225,7 +225,9 @@ class _SettingsRouteState extends ConsumerState<_SettingsRoute>
       ),
       // 다시 깨우기 시간 (#562)
       snoozeMinutes: _snoozeMinutes,
-      onOpenSnoozeSettings: () => unawaited(_pickSnoozeMinutes(context)),
+      onOpenSnoozeSettings: isSnoozeSupported()
+          ? () => unawaited(_pickSnoozeMinutes(context))
+          : null,
       onOpenDiagnostics: () => context.push(AppRoutes.diagnostics),
       // 홈으로 돌아가 코치마크를 다시 보여 준다 (#326)
       onReplayCoachMarks: () {

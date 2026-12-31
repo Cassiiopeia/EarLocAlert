@@ -138,7 +138,7 @@ class SettingsScreen extends StatelessWidget {
 
   /// 다시 깨우기 시간 (#562)
   final int snoozeMinutes;
-  final VoidCallback onOpenSnoozeSettings;
+  final VoidCallback? onOpenSnoozeSettings;
   final VoidCallback onOpenDiagnostics;
 
   /// 홈 코치마크 다시 보기 (#326)

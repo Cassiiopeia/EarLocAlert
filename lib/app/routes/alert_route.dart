@@ -45,7 +45,8 @@ class _AlertRoute extends ConsumerWidget {
                 onAnswered: ref.read(alertControllerProvider).recheckAudio,
               )
             : null,
-        snoozeSlot: session.direction == AlertDirection.enter
+        snoozeSlot:
+            session.direction == AlertDirection.enter && isSnoozeSupported()
             ? _SnoozeSlot(key: ValueKey(session.placeId), session: session)
             : null,
         onDismiss: () {

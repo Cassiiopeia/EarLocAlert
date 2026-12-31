@@ -95,9 +95,6 @@ final class ArrivalAlarm {
         // 사용자가 잠금 화면에서 껐다 — Dart 가 세션(진동·이어폰 소리)을 끈다
         self?.channel?.invokeMethod("onAlarmStopped", arguments: ["id": id.uuidString])
       }
-      (bridge as? ArrivalAlarmKitBridge)?.onSnoozeStopped = { [weak self] in
-        self?.channel?.invokeMethod("onSnoozeStopped", arguments: nil)
-      }
     }
     #endif
   }
@@ -145,11 +142,11 @@ final class ArrivalAlarm {
   }
 
   // MARK: - 다시 깨우기 (#562)
+  // iOS 25 이하 전용: 예약 알림 1번. iOS 26+ 는 Dart 가 버튼을 숨겨 예약이 생기지 않음
 
   private static let snoozeNotificationId = "arrival_snooze"
 
-  /// 앱이 죽어도 남는 예약. 알람 권한이 있으면 AlarmKit, 아니면 예약 알림 1번.
-  /// 앱이 살아 있으면 Dart 타이머가 먼저 돌며 이 예약을 취소함
+  /// 앱이 죽어도 남는 예약 알림. 앱이 살아 있으면 Dart 타이머가 먼저 돌며 이 예약을 취소함
   private func scheduleSnooze(
     _ args: [String: Any],
     completion: @escaping (Bool) -> Void
@@ -162,37 +159,11 @@ final class ArrivalAlarm {
     // Dart 타이머에 취소할 틈을 줌
     let dueAt = Date(timeIntervalSince1970: dueAtMs / 1000).addingTimeInterval(3)
     let title = args["alarmTitle"] as? String ?? ""
-    let stopLabel = args["stopLabel"] as? String ?? "Stop"
-    let openLabel = args["openLabel"] as? String ?? "Open"
-    #if canImport(AlarmKit)
-    if #available(iOS 26.0, *), let bridge = bridge as? ArrivalAlarmKitBridge,
-      bridge.authorization() == "authorized"
-    {
-      bridge.scheduleSnooze(at: dueAt, title: title, stopLabel: stopLabel, openLabel: openLabel) {
-        [weak self] isScheduled in
-        if isScheduled {
-          completion(true)
-          return
-        }
-        // 알람이 안 되면 예약 알림. 그것도 안 되면 실패
-        self?.postSnoozeNotification(at: dueAt, title: title, completion: completion)
-      }
-      return
-    }
-    #endif
     postSnoozeNotification(at: dueAt, title: title, completion: completion)
   }
 
   /// 시각이 지난 예약의 상태 (Dart `SnoozeNativeState` 이름)
   private func snoozeState(completion: @escaping (String) -> Void) {
-    #if canImport(AlarmKit)
-    if #available(iOS 26.0, *), let bridge = bridge as? ArrivalAlarmKitBridge,
-      let state = bridge.snoozeState()
-    {
-      completion(state)
-      return
-    }
-    #endif
     guard let fireAt = UserDefaults.standard.object(forKey: Self.snoozeFireAtKey) as? Date else {
       completion("unknown")
       return
@@ -251,11 +222,6 @@ final class ArrivalAlarm {
     let center = UNUserNotificationCenter.current()
     center.removePendingNotificationRequests(withIdentifiers: [Self.snoozeNotificationId])
     center.removeDeliveredNotifications(withIdentifiers: [Self.snoozeNotificationId])
-    #if canImport(AlarmKit)
-    if #available(iOS 26.0, *), let bridge = bridge as? ArrivalAlarmKitBridge {
-      bridge.cancelSnooze()
-    }
-    #endif
   }
 
   private func stopAll(reason: String) {
@@ -285,9 +251,6 @@ struct OpenArrivalAlertIntent: LiveActivityIntent {
   static var openAppWhenRun = true
   static var isDiscoverable = false
 
-  /// 마지막으로 "앱 열기"를 누른 알람 id
-  static let openedIdKey = "arrival_alarm_opened_id"
-
   @Parameter(title: "Alarm ID")
   var alarmID: String
 
@@ -300,7 +263,6 @@ struct OpenArrivalAlertIntent: LiveActivityIntent {
   }
 
   func perform() async throws -> some IntentResult {
-    UserDefaults.standard.set(alarmID, forKey: Self.openedIdKey)
     NativeDiagnosticLog.write("alarm", "open app tapped id=\(alarmID)")
     return .result()
   }
@@ -326,33 +288,6 @@ final class ArrivalAlarmKitBridge {
   private var lastState: [UUID: String] = [:]
 
   private var observer: Task<Void, Never>?
-
-  // 다시 깨우기 알람 id: 앱이 다시 떠도 알아보게 저장. stopAll 은 건드리지 않음
-  private static let snoozeIdKey = "arrival_snooze_alarm_id"
-  private var isSnoozeSeen = false
-  var onSnoozeStopped: (() -> Void)?
-
-  private var snoozeId: UUID? {
-    UserDefaults.standard.string(forKey: Self.snoozeIdKey).flatMap(UUID.init(uuidString:))
-  }
-
-  private static let snoozeFireAtKey = "arrival_snooze_alarm_fire_at"
-
-  /// 알람 방식 예약의 상태. 알람 방식이 아니면 nil
-  func snoozeState() -> String? {
-    guard let id = snoozeId,
-      let fireAt = UserDefaults.standard.object(forKey: Self.snoozeFireAtKey) as? Date
-    else { return nil }
-    // "앱 열기"를 누르면 알람이 사라져도 끈 것이 아님
-    if UserDefaults.standard.string(forKey: OpenArrivalAlertIntent.openedIdKey) == id.uuidString {
-      return "alerting"
-    }
-    guard let alarms = try? manager.alarms else { return "unknown" }
-    if let alarm = alarms.first(where: { $0.id == id }) {
-      return alarm.state == .alerting ? "alerting" : "pending"
-    }
-    return fireAt <= Date() ? "stopped" : "unknown"
-  }
 
   init(onStopped: @escaping (UUID) -> Void) {
     self.onStopped = onStopped
@@ -389,34 +324,6 @@ final class ArrivalAlarmKitBridge {
     openLabel: String,
     completion: @escaping (Result<UUID, Error>) -> Void
   ) {
-    let id = UUID()
-    let configuration = configuration(
-      id: id, at: Date().addingTimeInterval(1),
-      title: title, stopLabel: stopLabel, openLabel: openLabel)
-
-    presented.insert(id)
-    // 예약 요청 직전을 남긴다 (이슈 #241) — 이 뒤에 앱이 죽으면 "어디까지 갔나"가 이 줄로 갈린다
-    NativeDiagnosticLog.write("alarm", "schedule requested id=\(id.uuidString)")
-    Task { @MainActor [weak self] in
-      do {
-        _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
-        NativeDiagnosticLog.write("alarm", "scheduled id=\(id.uuidString)")
-        completion(.success(id))
-      } catch {
-        self?.presented.remove(id)
-        completion(.failure(error))
-      }
-    }
-  }
-
-  /// 도착 알람 화면·소리 구성: 첫 알람과 다시 깨우기가 함께 씀
-  private func configuration(
-    id: UUID,
-    at dueAt: Date,
-    title: String,
-    stopLabel: String,
-    openLabel: String
-  ) -> AlarmManager.AlarmConfiguration<ArrivalAlarmMetadata> {
     // 런타임 문자열을 그대로 쓴다 — 키로 찾지 못하면 그 문자열이 보인다.
     // 번역은 Dart 가 앱 언어로 해서 넘긴다
     let stopButton = AlarmButton(
@@ -444,54 +351,32 @@ final class ArrivalAlarmKitBridge {
       metadata: ArrivalAlarmMetadata(),
       tintColor: .orange
     )
+    let id = UUID()
     // **거의 무음 파일** — 스피커로 새지 않게 한다 (CLAUDE.md 규칙 2, 결정 057).
     // 표본이 전부 0 인 파일(silent_haptic.caf)이었을 때는 알람이 울려도 진동이 느껴지지
     // 않았다 (이슈 #252, 실기기). Apple 포럼에서는 "거의 무음" 파일에서도 알람 진동이
     // 났다고 한다 — 시스템이 완전한 무(無)를 소리 없음으로 보고 진동을 건너뛰는지 가린다.
     // alarm_haptic.caf 는 진폭 3/32768(약 -80dBFS)의 40Hz 라 들리지 않는다
-    return AlarmManager.AlarmConfiguration<ArrivalAlarmMetadata>.alarm(
-      schedule: .fixed(dueAt),
+    let configuration = AlarmManager.AlarmConfiguration<ArrivalAlarmMetadata>.alarm(
+      schedule: .fixed(Date().addingTimeInterval(1)),
       attributes: attributes,
       secondaryIntent: OpenArrivalAlertIntent(alarmID: id),
       sound: .named("alarm_haptic.caf")
     )
-  }
 
-  /// [dueAt] 에 울릴 다시 깨우기 알람 (#562). 모양·소리는 도착 알람과 같음
-  func scheduleSnooze(
-    at dueAt: Date,
-    title: String,
-    stopLabel: String,
-    openLabel: String,
-    completion: @escaping (Bool) -> Void
-  ) {
-    let id = UUID()
-    UserDefaults.standard.set(id.uuidString, forKey: Self.snoozeIdKey)
-    UserDefaults.standard.set(dueAt, forKey: Self.snoozeFireAtKey)
-    isSnoozeSeen = false
-    let configuration = configuration(
-      id: id, at: dueAt, title: title, stopLabel: stopLabel, openLabel: openLabel)
-    Task { @MainActor in
+    presented.insert(id)
+    // 예약 요청 직전을 남긴다 (이슈 #241) — 이 뒤에 앱이 죽으면 "어디까지 갔나"가 이 줄로 갈린다
+    NativeDiagnosticLog.write("alarm", "schedule requested id=\(id.uuidString)")
+    Task { @MainActor [weak self] in
       do {
         _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
-        NativeDiagnosticLog.write("snooze", "alarm scheduled id=\(id.uuidString)")
-        completion(true)
+        NativeDiagnosticLog.write("alarm", "scheduled id=\(id.uuidString)")
+        completion(.success(id))
       } catch {
-        NativeDiagnosticLog.write("snooze", "alarm schedule failed error=\(error)")
-        // 알람 방식 기록을 남기지 않음 > 예약 알림이 대신
-        UserDefaults.standard.removeObject(forKey: Self.snoozeIdKey)
-        UserDefaults.standard.removeObject(forKey: Self.snoozeFireAtKey)
-        completion(false)
+        self?.presented.remove(id)
+        completion(.failure(error))
       }
     }
-  }
-
-  func cancelSnooze() {
-    guard let id = snoozeId else { return }
-    UserDefaults.standard.removeObject(forKey: Self.snoozeIdKey)
-    UserDefaults.standard.removeObject(forKey: Self.snoozeFireAtKey)
-    try? manager.stop(id: id)
-    try? manager.cancel(id: id)
   }
 
   /// 이 앱의 알람을 모두 끈다. 먼저 집합에서 빼므로 그 뒤 갱신이 와도
@@ -500,7 +385,7 @@ final class ArrivalAlarmKitBridge {
     var ids = presented
     // 지난 실행이 남긴 알람도 끈다 — 집합은 프로세스와 함께 사라진다
     do {
-      ids.formUnion(try manager.alarms.map(\.id).filter { $0 != snoozeId })
+      ids.formUnion(try manager.alarms.map(\.id))
     } catch {
       NativeDiagnosticLog.write("alarm", "previous alarms read failed error=\(error)")
     }
@@ -527,18 +412,6 @@ final class ArrivalAlarmKitBridge {
 
   private func handle(_ alarms: [Alarm]) {
     let current = Dictionary(alarms.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    // 다시 깨우기 알람이 사라짐 = 잠금 화면에서 끔
-    if let id = snoozeId {
-      if current[id] != nil {
-        isSnoozeSeen = true
-      } else if isSnoozeSeen,
-        UserDefaults.standard.string(forKey: OpenArrivalAlertIntent.openedIdKey) != id.uuidString
-      {
-        isSnoozeSeen = false
-        UserDefaults.standard.removeObject(forKey: Self.snoozeIdKey)
-        onSnoozeStopped?()
-      }
-    }
     for id in presented {
       if let alarm = current[id] {
         seen.insert(id)
