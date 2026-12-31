@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/diagnostics/diagnostics.dart';
 import 'alert_place.dart';
 import 'cloud_sync.dart';
@@ -50,7 +52,7 @@ final class CloudSyncConnectDone extends CloudSyncConnectResult {
 
 /// 구글 드라이브 동기화 흐름 (#330): 프로 확인 > 연결 확인 > 읽기 > 변경 감지·병합 > 적용 > 쓰기
 ///
-/// 읽지 못하면 쓰지 않음. 로컬 장소 0개면 올리지 않음. 첫 읽기 전엔 빈 기기에 묻고 기다림
+/// 읽지 못하면 쓰지 않음. 연결 끊기와 동기화는 겹치지 않음. 로컬 장소 0개면 올리지 않음. 첫 읽기 전엔 빈 기기에 묻고 기다림
 class CloudSyncService {
   CloudSyncService({
     required this.account,
@@ -84,11 +86,17 @@ class CloudSyncService {
   /// 진행 중 동기화 뒤에 한 번 더 돌 예약 (#468)
   Future<CloudSyncOutcome>? _followUp;
 
+  /// 끊는 중: 새 동기화는 시작하지 않고, 진행 중인 것은 적용·쓰기 전에 멈춤
+  bool _isDisconnecting = false;
+
   // 진행 중 동기화의 결과를 함께 쓰는 사유 (로컬 변화 없음)
   static const _joinableReasons = {'resumed', 'manual'};
 
   /// 동기화 1회. 겹친 호출: 진행 중 결과 공유, 로컬 변화 사유는 끝난 뒤 한 번 더
   Future<CloudSyncOutcome> sync({required String reason}) {
+    if (_isDisconnecting) {
+      return Future.value(CloudSyncOutcome.notConnected);
+    }
     final running = _running;
     if (running != null) {
       if (_joinableReasons.contains(reason)) return running;
@@ -102,15 +110,24 @@ class CloudSyncService {
     return next;
   }
 
-  /// 연결: 로그인 > 저장 > 원격 확인 (빈 기기 + 원격 장소 > 확인 요청) > 동기화
+  /// 연결: 로그인 > 원격 확인 (빈 기기 + 원격 장소 > 확인 요청) > 저장 > 동기화
   Future<CloudSyncConnectResult> connect() async {
     if (!isPro()) return const CloudSyncConnectDone(CloudSyncOutcome.notPro);
     final email = await account.signIn();
     if (email == null) return const CloudSyncConnectCancelled();
+    final read = await remote.read();
+    // 빈 기기의 첫 읽기 실패 > 연결하지 않음 (연결만 남으면 가져올지 다시 묻지 않음)
+    if (read is CloudSyncReadFailed &&
+        !await store.hasCompletedFirstRead() &&
+        (await repository.findAll()).isEmpty) {
+      await store.saveAccountEmail(null);
+      await _signOutQuietly();
+      Diagnostics.log('cloudsync', 'connect failed reason=first_read');
+      return const CloudSyncConnectDone(CloudSyncOutcome.readFailed);
+    }
     await store.saveAccountEmail(email);
     Diagnostics.log('cloudsync', 'connected account=${_domainOf(email)}');
 
-    final read = await remote.read();
     if (read is CloudSyncReadFound) {
       final decoded = CloudSyncDocument.fromJson(read.json);
       final localPlaces = await repository.findAll();
@@ -139,12 +156,52 @@ class CloudSyncService {
     return sync(reason: 'import_confirmed');
   }
 
-  /// 연결 끊기 (Drive 데이터 지우기 선택) > 로그아웃 > 로컬 상태 지움 (장소는 그대로)
-  Future<void> disconnect({required bool deleteRemote}) async {
-    if (deleteRemote) await remote.deleteAll();
-    await account.signOut();
-    await store.clear();
-    Diagnostics.log('cloudsync', 'disconnected delete_remote=$deleteRemote');
+  /// 연결 끊기: 진행 중 동기화 대기 > Drive 삭제(선택) > 로그아웃 > 로컬 상태 지움 (장소는 그대로)
+  ///
+  /// Drive 삭제 실패 > 연결 유지, false, 끊는 동안 버린 동기화를 다시 돌림
+  Future<bool> disconnect({required bool deleteRemote}) async {
+    _isDisconnecting = true;
+    var isDisconnected = false;
+    try {
+      // 진행 중인 쓰기가 삭제 뒤에 도착하지 않게
+      await _running;
+      if (deleteRemote && !await _deleteRemoteData()) {
+        Diagnostics.log('cloudsync', 'disconnect stopped reason=delete_failed');
+        return false;
+      }
+      // 로컬 상태 먼저 (로그아웃이 실패해도 끊김 > 지운 데이터를 다시 올리지 않음)
+      await store.clear();
+      isDisconnected = true;
+      await _signOutQuietly();
+      Diagnostics.log('cloudsync', 'disconnected delete_remote=$deleteRemote');
+      return true;
+    } finally {
+      _isDisconnecting = false;
+      if (!isDisconnected) unawaited(sync(reason: 'disconnect_failed'));
+    }
+  }
+
+  /// Drive 삭제. 로그인이 만료됐으면 연결한 계정으로 다시 로그인한 뒤 삭제
+  Future<bool> _deleteRemoteData() async {
+    if (await account.authHeaders() == null) {
+      final email = await account.signIn();
+      if (email == null) return false;
+      // 다른 계정 > 그 계정의 Drive 를 지우거나 그곳에 올리지 않게 되돌림
+      if (email != await store.accountEmail()) {
+        await _signOutQuietly();
+        return false;
+      }
+    }
+    return remote.deleteAll();
+  }
+
+  /// 로그아웃. 실패는 기록만 (연결 상태는 로컬 저장값이 정함)
+  Future<void> _signOutQuietly() async {
+    try {
+      await account.signOut();
+    } on Object catch (error) {
+      Diagnostics.log('cloudsync', 'sign out failed error=$error');
+    }
   }
 
   Future<CloudSyncOutcome> _syncOnce(String reason) async {
@@ -169,8 +226,12 @@ class CloudSyncService {
       return CloudSyncOutcome.notConnected;
     }
 
+    // 원격을 못 읽어도 수정·삭제 시각은 지금으로 남김
+    await _recordLocalChanges();
+
     // 원격 읽기 (실패면 여기서 끝, 쓰지 않음)
     final read = await remote.read();
+    if (_isDisconnecting) return CloudSyncOutcome.notConnected;
     final CloudSyncDocument? remoteDocument;
     switch (read) {
       case CloudSyncReadFailed():
@@ -197,15 +258,11 @@ class CloudSyncService {
     // 로컬 변화 감지 (첫 읽기 전·장부 유실이면 장부에 없는 장소는 시각 모름 > 원격이 이김)
     final now = nowUtc();
     final localPlaces = await repository.findAll();
-    final previousLedger = await store.ledger();
     final isFirstRead = !await store.hasCompletedFirstRead();
-    final ledger = CloudSyncMerge.trackLocal(
-      places: localPlaces,
-      previous: previousLedger,
+    final ledger = await _trackPlaces(
+      localPlaces,
       nowUtc: now,
-      unknownPlacesUpdatedAt: isFirstRead || previousLedger.isEmpty
-          ? CloudSyncMerge.unknownEditTime
-          : null,
+      isFirstRead: isFirstRead,
     );
 
     // 재설치 보호: 첫 읽기 전 빈 기기 + 원격 장소 > 사용자 확인까지 대기
@@ -244,6 +301,7 @@ class CloudSyncService {
     if (shouldWrite && placeCountAfter <= 0) {
       return CloudSyncOutcome.skippedEmpty;
     }
+    if (_isDisconnecting) return CloudSyncOutcome.notConnected;
     if (shouldWrite) {
       final document = CloudSyncDocument(
         updatedAt: now,
@@ -263,23 +321,75 @@ class CloudSyncService {
         : CloudSyncOutcome.unchanged;
   }
 
+  /// 로컬 수정·삭제를 지금 시각으로 장부에 저장 (첫 읽기 전엔 비교 기준이 없어 남기지 않음)
+  Future<void> _recordLocalChanges() async {
+    if (!await store.hasCompletedFirstRead()) return;
+    final now = nowUtc();
+    await store.saveLedger(
+      await _trackPlaces(
+        await repository.findAll(),
+        nowUtc: now,
+        isFirstRead: false,
+      ),
+    );
+    await store.saveRoutineLedger(
+      await _trackRoutines(
+        await routineRepository.findAll(),
+        nowUtc: now,
+        isFirstRead: false,
+      ),
+    );
+  }
+
+  /// 장소 변화 감지. 첫 읽기 전·장부가 비었으면 장부에 없는 장소는 시각 모름 > 원격이 이김
+  Future<List<SyncLedgerEntry>> _trackPlaces(
+    List<AlertPlace> places, {
+    required DateTime nowUtc,
+    required bool isFirstRead,
+  }) async {
+    final previousLedger = await store.ledger();
+    return CloudSyncMerge.trackLocal(
+      places: places,
+      previous: previousLedger,
+      nowUtc: nowUtc,
+      unknownPlacesUpdatedAt: isFirstRead || previousLedger.isEmpty
+          ? CloudSyncMerge.unknownEditTime
+          : null,
+      lastUploadedAtUtc:
+          await store.lastSyncedAtUtc() ?? CloudSyncMerge.unknownEditTime,
+    );
+  }
+
+  /// 루틴 변화 감지 (#394): 장소와 같은 규칙
+  Future<List<SyncLedgerEntry>> _trackRoutines(
+    List<PlaceRoutine> routines, {
+    required DateTime nowUtc,
+    required bool isFirstRead,
+  }) async {
+    final previousLedger = await store.routineLedger();
+    return CloudSyncRoutineMerge.trackLocal(
+      routines: routines,
+      previous: previousLedger,
+      nowUtc: nowUtc,
+      unknownRoutinesUpdatedAt: isFirstRead || previousLedger.isEmpty
+          ? CloudSyncMerge.unknownEditTime
+          : null,
+      lastUploadedAtUtc:
+          await store.lastSyncedAtUtc() ?? CloudSyncMerge.unknownEditTime,
+    );
+  }
+
   /// 루틴 병합 (#394): 변화 감지 > 병합 > 적용(저장, 삭제) > 장부 저장
-  ///
-  /// 첫 읽기 전·루틴 장부가 비었으면 장부에 없는 루틴은 시각 모름 > 원격이 이김 (장소와 같음)
   Future<CloudSyncRoutineMergeResult> _mergeRoutines({
     required CloudSyncDocument? remoteDocument,
     required DateTime now,
     required bool isFirstRead,
   }) async {
     final localRoutines = await routineRepository.findAll();
-    final previousLedger = await store.routineLedger();
-    final ledger = CloudSyncRoutineMerge.trackLocal(
-      routines: localRoutines,
-      previous: previousLedger,
+    final ledger = await _trackRoutines(
+      localRoutines,
       nowUtc: now,
-      unknownRoutinesUpdatedAt: isFirstRead || previousLedger.isEmpty
-          ? CloudSyncMerge.unknownEditTime
-          : null,
+      isFirstRead: isFirstRead,
     );
     final routineMergeResult = CloudSyncRoutineMerge.merge(
       local: ledger,

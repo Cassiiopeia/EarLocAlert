@@ -1887,6 +1887,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudSyncDisconnectDelete => 'Delete';
 
   @override
+  String get cloudSyncDeleteFailedTitle => 'Couldn\'t delete your Drive data';
+
+  @override
+  String get cloudSyncDeleteFailedMessage =>
+      'You\'re still connected. Check your internet connection and try again';
+
+  @override
+  String get cloudSyncDeleteClose => 'Close';
+
+  @override
   String get cloudSyncDone => 'Synced';
 
   @override

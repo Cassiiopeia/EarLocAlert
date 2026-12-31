@@ -1817,6 +1817,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cloudSyncDisconnectDelete => '지우기';
 
   @override
+  String get cloudSyncDeleteFailedTitle => 'Drive 데이터를 지우지 못했어요';
+
+  @override
+  String get cloudSyncDeleteFailedMessage =>
+      '연결은 그대로 두었어요. 인터넷 연결을 확인하고 다시 시도해 주세요';
+
+  @override
+  String get cloudSyncDeleteClose => '닫기';
+
+  @override
   String get cloudSyncDone => '동기화했어요';
 
   @override

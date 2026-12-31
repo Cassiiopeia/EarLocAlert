@@ -20,7 +20,7 @@ typedef CloudSyncActions = ({
   Future<CloudSyncConnectResult> Function() connect,
   Future<CloudSyncOutcome> Function() confirmImport,
   Future<CloudSyncOutcome> Function() syncNow,
-  Future<void> Function({required bool deleteRemote}) disconnect,
+  Future<bool> Function({required bool deleteRemote}) disconnect,
 });
 
 /// 구글 드라이브 동기화 시트 (#330): 연결, 지금 동기화, 연결 끊기
@@ -72,8 +72,10 @@ class _CloudSyncSheetState extends ConsumerState<_CloudSyncSheet> {
     }
   }
 
+  Future<void> _connect() => _runBusy(_connectSteps);
+
   /// 연결 > (빈 기기 + Drive 장소) 가져오기 확인 > 결과 안내
-  Future<void> _connect() => _runBusy(() async {
+  Future<void> _connectSteps() async {
     final connectResult = await widget.actions.connect();
     if (!mounted) return;
     switch (connectResult) {
@@ -90,10 +92,18 @@ class _CloudSyncSheetState extends ConsumerState<_CloudSyncSheet> {
       case CloudSyncConnectDone(:final outcome):
         _showOutcome(outcome);
     }
-  });
+  }
 
-  Future<void> _syncNow() =>
-      _runBusy(() async => _showOutcome(await widget.actions.syncNow()));
+  Future<void> _syncNow() => _runBusy(() async {
+    final outcome = await widget.actions.syncNow();
+    if (!mounted) return;
+    // 가져오기를 아직 안 정한 연결 > 다시 물음
+    if (outcome == CloudSyncOutcome.awaitingImport) {
+      await _connectSteps();
+    } else {
+      _showOutcome(outcome);
+    }
+  });
 
   /// 연결 끊기 > Drive 데이터도 지울지 묻기 (닫으면 취소)
   Future<void> _disconnect() async {
@@ -114,7 +124,37 @@ class _CloudSyncSheetState extends ConsumerState<_CloudSyncSheet> {
       ),
     );
     if (deleteRemote == null) return;
-    await _runBusy(() => widget.actions.disconnect(deleteRemote: deleteRemote));
+    await _runBusy(() => _disconnectSteps(deleteRemote: deleteRemote));
+  }
+
+  /// 끊기 > Drive 삭제 실패면 알리고 다시 시도할지 물음
+  Future<void> _disconnectSteps({required bool deleteRemote}) async {
+    while (!await widget.actions.disconnect(deleteRemote: deleteRemote)) {
+      if (!mounted || !await _askDeleteRetry()) return;
+    }
+  }
+
+  /// Drive 삭제 실패 안내: 다시 시도 / 닫기 (닫으면 연결 유지)
+  Future<bool> _askDeleteRetry() async {
+    final l10n = context.l10n;
+    final answer = await showAppBottomSheet<bool>(
+      context,
+      builder: (context) => BottomSheetWithHeaderLayout(
+        headerIcon: Icons.cloud_off_outlined,
+        title: l10n.cloudSyncDeleteFailedTitle,
+        description: l10n.cloudSyncDeleteFailedMessage,
+        body: const SizedBox.shrink(),
+        primaryAction: FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.commonRetry),
+        ),
+        secondaryAction: TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cloudSyncDeleteClose),
+        ),
+      ),
+    );
+    return answer ?? false;
   }
 
   /// 가져오기 확인: Drive 장소 수·저장 기기·날짜 > 가져오기 / 나중에

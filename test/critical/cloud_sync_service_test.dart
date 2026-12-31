@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ear_loc_alert/core/domain/alert_direction.dart';
 import 'package:ear_loc_alert/features/places/domain/alert_place.dart';
 import 'package:ear_loc_alert/features/places/domain/cloud_sync.dart';
@@ -115,5 +117,143 @@ void main() {
     expect(account.isSignedOut, isTrue);
     expect(store.email, isNull);
     expect(store.isFirstReadDone, isFalse);
+  });
+
+  test('disconnect during sync does not bring the drive file back', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    final gate = Completer<void>();
+    remote.writeGate = gate.future;
+    final shared = service();
+
+    final running = shared.sync(reason: 'places_changed');
+    await pumpEventQueue();
+    final disconnecting = shared.disconnect(deleteRemote: true);
+    await pumpEventQueue();
+    gate.complete();
+    await Future.wait([running, disconnecting]);
+
+    expect(remote.nextRead, isA<CloudSyncReadEmpty>());
+    expect(store.email, isNull);
+    expect(store.entries, isEmpty);
+    expect(store.isFirstReadDone, isFalse);
+  });
+
+  test('failed drive delete keeps the connection', () async {
+    store.email = 'user@gmail.com';
+    remote.shouldFailDelete = true;
+
+    await service().disconnect(deleteRemote: true);
+
+    expect(store.email, 'user@gmail.com');
+    expect(account.isSignedOut, isFalse);
+  });
+
+  test('failed first read on an empty device does not connect', () async {
+    remote.nextRead = const CloudSyncReadFailed('offline');
+
+    await service().connect();
+
+    expect(store.email, isNull);
+  });
+
+  test('offline edit does not override a later edit elsewhere', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    var current = DateTime.utc(2026, 11, 5, 12);
+    final shared = CloudSyncService(
+      account: account,
+      remote: remote,
+      store: store,
+      repository: repository,
+      routineRepository: routineRepository,
+      isPro: () => true,
+      nowUtc: () => current,
+      maximumPlaces: () => 30,
+      deviceLabel: 'Android',
+    );
+    await shared.sync(reason: 'manual');
+
+    // 13시 오프라인 수정 > 14시 다른 기기 수정 > 15시 온라인
+    current = DateTime.utc(2026, 11, 5, 13);
+    repository.places['a'] = place('a', name: 'Offline');
+    remote.nextRead = const CloudSyncReadFailed('offline');
+    await shared.sync(reason: 'places_changed');
+    current = DateTime.utc(2026, 11, 5, 15);
+    remote.nextRead = CloudSyncReadFound(
+      remoteJson([
+        place('a', name: 'Later'),
+      ], updatedAt: DateTime.utc(2026, 11, 5, 14)),
+    );
+    await shared.sync(reason: 'resumed');
+
+    expect(repository.places['a']!.name, 'Later');
+  });
+
+  test('delete not uploaded for 90 days still wins', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    repository.places['b'] = place('b');
+    var current = DateTime.utc(2026, 11, 5);
+    final shared = CloudSyncService(
+      account: account,
+      remote: remote,
+      store: store,
+      repository: repository,
+      routineRepository: routineRepository,
+      isPro: () => true,
+      nowUtc: () => current,
+      maximumPlaces: () => 30,
+      deviceLabel: 'Android',
+    );
+    await shared.sync(reason: 'manual');
+    final uploaded = remote.nextRead;
+
+    // 오프라인 삭제 > 100일 동안 읽기 실패 > 온라인
+    repository.places.remove('a');
+    remote.nextRead = const CloudSyncReadFailed('offline');
+    await shared.sync(reason: 'places_changed');
+    current = current.add(const Duration(days: 100));
+    remote.nextRead = uploaded;
+    await shared.sync(reason: 'resumed');
+
+    expect(repository.places.keys, ['b']);
+  });
+
+  test('sign out failure after delete still disconnects', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    account.shouldFailSignOut = true;
+    final shared = service();
+
+    await shared.disconnect(deleteRemote: true).catchError((_) => false);
+    await shared.sync(reason: 'resumed');
+
+    expect(store.email, isNull);
+    expect(remote.writes, isEmpty);
+  });
+
+  test('change made during a failed disconnect is uploaded', () async {
+    store.email = 'user@gmail.com';
+    store.isFirstReadDone = true;
+    repository.places['a'] = place('a');
+    final gate = Completer<void>();
+    remote
+      ..shouldFailDelete = true
+      ..deleteGate = gate.future;
+    final shared = service();
+
+    final disconnecting = shared.disconnect(deleteRemote: true);
+    await pumpEventQueue();
+    await shared.sync(reason: 'places_changed');
+    gate.complete();
+    await disconnecting;
+    await pumpEventQueue();
+
+    expect(remote.writes, hasLength(1));
   });
 }

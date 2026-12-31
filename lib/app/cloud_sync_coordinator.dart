@@ -86,9 +86,10 @@ class CloudSyncCoordinator {
     return outcome;
   }
 
-  Future<void> disconnect({required bool deleteRemote}) async {
-    await service.disconnect(deleteRemote: deleteRemote);
+  Future<bool> disconnect({required bool deleteRemote}) async {
+    final isDisconnected = await service.disconnect(deleteRemote: deleteRemote);
     _ref.invalidate(cloudSyncStatusProvider);
+    return isDisconnected;
   }
 
   void dispose() {

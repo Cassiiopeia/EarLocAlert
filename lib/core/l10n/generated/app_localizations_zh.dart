@@ -1796,6 +1796,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudSyncDisconnectDelete => '删除';
 
   @override
+  String get cloudSyncDeleteFailedTitle => '无法删除云端硬盘中的数据';
+
+  @override
+  String get cloudSyncDeleteFailedMessage => '连接仍然保留。请检查网络连接后重试';
+
+  @override
+  String get cloudSyncDeleteClose => '关闭';
+
+  @override
   String get cloudSyncDone => '已同步';
 
   @override

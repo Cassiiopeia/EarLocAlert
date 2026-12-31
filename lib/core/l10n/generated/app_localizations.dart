@@ -3426,6 +3426,24 @@ abstract class AppLocalizations {
   /// **'지우기'**
   String get cloudSyncDisconnectDelete;
 
+  /// No description provided for @cloudSyncDeleteFailedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Drive 데이터를 지우지 못했어요'**
+  String get cloudSyncDeleteFailedTitle;
+
+  /// No description provided for @cloudSyncDeleteFailedMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결은 그대로 두었어요. 인터넷 연결을 확인하고 다시 시도해 주세요'**
+  String get cloudSyncDeleteFailedMessage;
+
+  /// No description provided for @cloudSyncDeleteClose.
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get cloudSyncDeleteClose;
+
   /// No description provided for @cloudSyncDone.
   ///
   /// In ko, this message translates to:
