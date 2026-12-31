@@ -2288,12 +2288,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String snoozeButton(int minutes) {
-    return 'Wake me again in $minutes min';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 minute',
+    );
+    return 'Wake me again in $_temp0';
   }
 
   @override
   String snoozeButtonLast(int minutes) {
-    return 'Wake me again in $minutes min (last)';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 minute',
+    );
+    return 'Wake me again in $_temp0 (last)';
   }
 
   @override
@@ -2303,7 +2315,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String snoozeWaitingBody(int minutes) {
-    return 'Waking you again in $minutes min';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 minute',
+    );
+    return 'Waking you again in $_temp0';
   }
 
   @override
@@ -2321,7 +2339,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String snoozeMinutesOption(int minutes) {
-    return '$minutes min';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 minute',
+    );
+    return '$_temp0';
   }
 
   @override
