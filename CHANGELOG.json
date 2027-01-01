@@ -1,14 +1,39 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-31T02:59:12Z",
-    "currentVersion": "1.67.0",
+    "lastUpdated": "2027-01-01T00:01:19Z",
+    "currentVersion": "1.67.1",
     "projectType": "flutter",
-    "totalReleases": 159,
+    "totalReleases": 160,
     "projectTypes": [
       "flutter"
     ]
   },
   "releases": [
+    {
+      "version": "1.67.1",
+      "project_type": "flutter",
+      "project_types": [
+        "flutter"
+      ],
+      "date": "2027-01-01",
+      "pr_number": 585,
+      "raw_summary": "## 릴리스 노트\n\n* **개선**\n  * 집중 모드에서도 도착을 알 수 있게 '긴급한 알림' 안내를 더했어요\n  * 구글 드라이브 동기화가 더 안정돼요. 연결을 끊거나 인터넷이 끊겼을 때도 장소를 지켜요",
+      "parsed_changes": {
+        "개선": {
+          "title": "개선",
+          "items": [
+            "집중 모드에서도 도착을 알 수 있게 '긴급한 알림' 안내를 더했어요",
+            "구글 드라이브 동기화가 더 안정돼요. 연결을 끊거나 인터넷이 끊겼을 때도 장소를 지켜요"
+          ]
+        }
+      },
+      "parse_method": "markdown",
+      "store_notes": {
+        "en-US": "- Added guidance on Time Sensitive Notifications so you still get arrival alerts during a Focus\n- Google Drive sync is more reliable and protects your places when you disconnect or go offline",
+        "ja-JP": "- 集中モード中でも到着に気づけるよう、「即時通知」の案内を追加しました\n- Google ドライブ同期の安定性を高めました。接続を解除したりオフラインになったりしても、場所を守ります",
+        "zh-CN": "- 新增“时效性通知”说明，开启专注模式时也能收到到达提醒\n- Google 云端硬盘同步更稳定，断开连接或离线时也能保护你的地点"
+      }
+    },
     {
       "version": "1.67.0",
       "project_type": "flutter",
